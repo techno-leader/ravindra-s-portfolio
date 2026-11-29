@@ -543,8 +543,10 @@
   .pair img{display:block;width:100%;height:auto;border-radius:var(--r-md);border:1px solid var(--line);}
 
   /* the gap: the argument on the left, the page's own myth card on the right */
-  .gap-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:56px;align-items:start;margin-top:44px;}
-  .gap-row > p{margin:0;}
+  .gap-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:56px;align-items:start;}
+  .gap-row p{margin:0;}
+  /* the product: the jars stand over the paragraph that names them */
+  .product .pair + p{margin-top:28px;}
 
   /* the category shelf: competitors' own product shots, brand marks blurred */
   figure.shelf{display:block;margin:0 0 56px;padding:0;border:0;background:none;overflow:visible;border-radius:0;}
@@ -578,7 +580,7 @@
   .legend span{display:inline-flex;align-items:center;gap:8px;}
   .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--ink);}
   .legend i.oth{background:var(--chart-other);}
-  .bars{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;height:300px;align-items:end;
+  .bars{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;height:300px;align-items:end;
     border-bottom:1px solid var(--line);}
   .bar{position:relative;height:100%;display:flex;flex-direction:column-reverse;gap:2px;outline:none;}
   .bar i{display:block;flex:none;}
@@ -586,7 +588,7 @@
   .bar .oth{height:calc(var(--oth) / 80 * 100%);background:var(--chart-other);border-radius:4px 4px 0 0;}
   .bar .val{position:relative;flex:none;text-align:center;font-family:var(--mono);font-size:var(--t-label);color:var(--ink-2);padding-bottom:6px;}
   .bar .val b{color:var(--ink);font-weight:600;}
-  .months{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:10px;}
+  .months{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:10px;}
   .months span{text-align:center;font-family:var(--mono);font-size:var(--t-label);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);}
   .tip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:5;width:max-content;max-width:280px;
     background:var(--paper);border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:var(--shadow-pop);padding:10px 12px;
@@ -817,9 +819,6 @@
       <div><small>Role</small><b>Designer + strategist</b></div>
       <div><small>Team</small><b>3 designers · 2 copywriters</b></div>
       <div><small>Brand</small><b><a href="https://theayurvedaexperience.com" target="_blank" rel="noopener noreferrer">The Ayurveda Experience</a> - 2.1M customers, 25+ countries</b></div>
-      <div><small>Products</small><b>Herbius Ashwa Resin, Herbius Shilajit</b></div>
-      <div><small>Markets</small><b>US, UK, IT, NL, FR, HK</b></div>
-      <div><small>Timeline</small><b>10 months, ongoing</b></div>
     </div>
   </div>
 </header>
@@ -829,14 +828,16 @@
   <section>
     <div class="wrap">
       <div class="sec-label rv">The Product</div>
-      <div class="cols">
-        <div class="pair rv">
-          <img src="assets/ashwa-studio.jpg" alt="Herbius Ashwa Resin: orange carton with three amber jars and a spoon" width="900" height="900">
-          <img src="assets/shilajit-studio.jpg" alt="Herbius Shilajit: cream carton with a brown mountain illustration beside a glass jar" width="900" height="900">
+      <div class="cols product">
+        <div class="rv">
+          <h2>A women's brand, <em>in a men's aisle.</em></h2>
+          <p>The Ayurveda Experience (TAE) is a global house of brands that has sold Ayurvedic skincare for over 12 years, mostly to women over 50. Supplements were still new ground.</p>
         </div>
         <div class="rv rv-d1">
-          <h2>A new product line <em>for a skincare brand.</em></h2>
-          <p>The Ayurveda Experience (TAE) is a global house of brands that has sold Ayurvedic skincare for over 12 years, mostly to women over 50. Supplements were still new ground: TAE had sold a few before, but closed them when their back-end cohort revenue fell short.</p>
+          <div class="pair">
+            <img src="assets/ashwa-studio.jpg" alt="Herbius Ashwa Resin: orange carton with three amber jars and a spoon" width="900" height="900">
+            <img src="assets/shilajit-studio.jpg" alt="Herbius Shilajit: cream carton with a brown mountain illustration beside a glass jar" width="900" height="900">
+          </div>
           <p>Herbius is TAE's second attempt, and so far it has worked. It had to earn trust from scratch. <strong>Ashwa Resin</strong> blends purified Himalayan Shilajit with KSM-66 ashwagandha, honey and real vanilla, so it tastes good enough to take every day. <strong>Herbius Shilajit</strong> is the pure resin.</p>
         </div>
       </div>
@@ -847,9 +848,11 @@
   <section>
     <div class="wrap">
       <div class="sec-label rv">The Gap</div>
-      <h2 class="rv">Every Shilajit on the shelf was talking <em>to the same man.</em></h2>
       <div class="gap-row">
-        <p class="rv">Shilajit is sold for muscle, testosterone and stamina, in black jars with gold labels. Its traditional benefits are not gendered, and TAE's customers are women over 40 who already trust the brand with their skin.</p>
+        <div class="rv">
+          <h2>Every Shilajit on the shelf was talking <em>to the same man.</em></h2>
+          <p>Shilajit is sold for muscle, testosterone and stamina, in black jars with gold labels. Its traditional benefits are not gendered, and TAE's customers are women over 40 who already trust the brand with their skin.</p>
+        </div>
         <figure class="mat rv rv-d1">
           <img src="assets/lp/myth.jpg" alt="Landing page section headed Isn't Shilajit Just for Men?, with a myth card and a truth card" width="600" height="931" loading="lazy">
         </figure>
@@ -867,11 +870,11 @@
       </figure>
       <div class="cols">
         <div class="rv">
-          <h2>A jar that doesn't look <em>like the shelf.</em></h2>
+          <h2>Creating a distinct identity for the products</h2>
         </div>
         <div class="rv rv-d1">
-          <p>The category is dominated with black and gold packaging. We went warm instead: a sunlit orange carton for Ashwa Resin, cream and mountain brown for the pure Shilajit, so a woman scrolling past would never read it as a gym product.</p>
-          <p>We followed both cartons from dieline to press check.</p>
+          <p>The category is dominated with black and gold packaging. We went with a sunlit orange carton for Ashwa Resin, cream and mountain brown for the pure Shilajit, so a woman scrolling past never reads it as a gym product.</p>
+          <p>I got the opportunity to visit the press in person for print proofing.</p>
         </div>
       </div>
       <div class="steps">
@@ -901,8 +904,8 @@
   <section>
     <div class="wrap">
       <div class="sec-label rv">GTM Strategy</div>
-      <h2 class="rv">Same jar, five angles. <em>Libido won.</em></h2>
-      <p class="rv rv-d1">After initial demographic and secondary research on the category. The team decided to go with four angles targeting women and one to men. Each angle was deeply targeted with micro moments from persona's life: third coffee by 11am, hot flushes at 2am, with creaky knees, or no longer wanting sex. I designed the page for libido which resonated the most with the TG. <br><br>After initial positive results in Italy, we quickly expanded to other EU markets (UK, NL, FR &amp; US)</p>
+      <h2 class="rv">Testing five angles for same product</h2>
+      <p class="rv rv-d1">After initial demographic and secondary research on the category. The team decided to go with four angles targeting women and one to men. Each angle was deeply targeted with micro moments from persona's life: third coffee by 11am, hot flushes at 2am, with creaky knees, or no longer wanting sex. I designed the page for libido which resonated the most with the TG. <br><br>After initial positive results in Italy, we quickly expanded to other markets (UK, NL, FR &amp; US)</p>
 
       <div class="angles">
         <figure class="rv">
@@ -936,16 +939,14 @@
           <div class="bar" tabindex="0" style="--lib:35;--oth:3"><i class="lib"></i><i class="oth"></i><span class="val"><b>35</b> / 38</span><span class="tip">July: 35 libido, 2 energy, 1 menopause</span></div>
           <div class="bar" tabindex="0" style="--lib:43;--oth:30"><i class="lib"></i><i class="oth"></i><span class="val"><b>43</b> / 73</span><span class="tip">August: 43 libido, 12 customer videos, 11 energy, 5 menopause, 2 men</span></div>
           <div class="bar" tabindex="0" style="--lib:61;--oth:15"><i class="lib"></i><i class="oth"></i><span class="val"><b>61</b> / 76</span><span class="tip">September: 61 libido, 7 energy, 5 customer videos, 3 men</span></div>
-          <div class="bar" tabindex="0" style="--lib:12;--oth:1"><i class="lib"></i><i class="oth"></i><span class="val"><b>12</b> / 13</span><span class="tip">October, to the 13th: 12 libido, 1 energy</span></div>
         </div>
-        <div class="months" aria-hidden="true"><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span></div>
+        <div class="months" aria-hidden="true"><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span></div>
         <table class="sr">
           <caption>Herbius creatives by first-run month: libido versus every other angle</caption>
           <tr><th>Month</th><th>Libido</th><th>Other angles</th></tr>
           <tr><td>May</td><td>4</td><td>9</td></tr><tr><td>June</td><td>7</td><td>5</td></tr><tr><td>July</td><td>35</td><td>3</td></tr>
-          <tr><td>August</td><td>43</td><td>30</td></tr><tr><td>September</td><td>61</td><td>15</td></tr><tr><td>October (to the 13th)</td><td>12</td><td>1</td></tr>
-        </table>
-        <p class="note">Source: Meta Ad Library. 225 Herbius creatives, May to early October 2026. Libido grew from 4 creatives to 61 a month.</p>
+          <tr><td>August</td><td>43</td><td>30</td></tr><tr><td>September</td><td>61</td><td>15</td></tr>        </table>
+        <p class="note">Source: Meta Ad Library. 212 Herbius creatives, May to Sept. 2026. Libido grew from 4 creatives to 61 a month.</p>
       </figure>
 
       <div class="slot rv"><i>Result to add</i><p>What the libido angle did against the others - for example ROAS, CPA or conversion rate by angle.</p></div>
