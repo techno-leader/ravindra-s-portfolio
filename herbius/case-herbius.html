@@ -286,6 +286,7 @@
     display:grid;grid-template-columns:repeat(3,1fr);gap:34px;align-items:start;
   }
   .impact > div + div{border-left:1px solid var(--line);padding-left:34px;}
+  .impact.two{grid-template-columns:repeat(2,1fr);}
   .impact b{display:block;font-family:var(--sans);font-size:var(--t-sub-lg);letter-spacing:-.03em;font-weight:var(--w-head);font-variant-numeric:tabular-nums;line-height:1;margin-bottom:12px;}
   .impact .lead b{color:var(--ink-2);}
   /* the labels are read, not scanned, so they are body copy rather than chrome */
@@ -329,7 +330,7 @@
   footer .sig img{display:block;height:32px;width:auto;}
 
   /* --- annotated phone-scroll showcase --- */
-  .scrolly{position:relative;height:560vh;}
+  .scrolly{position:relative;height:640vh;}
   /* notes sit in a rail to the left of the phone and read into it, so each one
      lines up with the stretch of page it is talking about */
   .scrolly .stage{
@@ -483,7 +484,7 @@
     .pull{font-size:var(--t-sub);}
     .cols{grid-template-columns:1fr;gap:26px;}
     .facts{grid-template-columns:repeat(2,1fr);}
-    .impact{grid-template-columns:1fr;gap:28px;}
+    .impact,.impact.two{grid-template-columns:1fr;gap:28px;}
     .impact > div + div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:28px;}
     /* four across in a 812px column is ~190px per ad, below the point where
        the headline inside each one is legible. Two rows of two instead. */
@@ -702,7 +703,8 @@
   .sys .iso .tube-i{fill:none;stroke:var(--paper);stroke-linecap:round;stroke-linejoin:round;}
   .sys .iso .tube-fill{fill:var(--paper);stroke:var(--paper);stroke-width:.18;stroke-linejoin:round;}
   /* comet: hidden until its tube is live, then the head runs and the tail fades behind it */
-  .sys .iso .comet path{fill:none;stroke:var(--ink);stroke-linecap:round;opacity:0;transition:opacity .3s ease;}
+  .sys .iso .comet path{fill:none;stroke:var(--ink);stroke-linecap:butt;opacity:0;transition:opacity .3s ease;}
+  .sys .iso .comet path:last-child{stroke-linecap:round;}
   .sys .iso .tube.on .comet path{opacity:var(--o);animation-duration:1.7s;animation-timing-function:linear;animation-iteration-count:infinite;}
   .sys .iso .bus .comet path,.sys .iso .feed .comet path{opacity:calc(var(--o) * .45);animation-duration:3.4s;animation-timing-function:linear;animation-iteration-count:infinite;}
   .sys .iso .pill rect{fill:var(--paper);stroke:var(--ink-3);stroke-width:1;vector-effect:non-scaling-stroke;transition:fill .35s ease,stroke .35s ease;}
@@ -1024,7 +1026,7 @@
   <section>
     <div class="wrap">
       <div class="sec-label rv">Every Market</div>
-      <h2 class="rv">One page, <em>four markets.</em></h2>
+      <h2 class="rv">Localisation <em>for each market.</em></h2>
       <p class="rv rv-d1">Every ad and page had to exist in each market's language, and none of it was translated word for word: the UK page says "Intimate Life" where the US says "Sex Life", because the same line reads differently in each market.</p>
       <!-- two loops side by side: the same ad in each language, the same page in each country -->
       <div class="loops">
@@ -1067,10 +1069,9 @@
           </div>
         </figure>
       </div>
-      <div class="impact rv">
+      <div class="impact two rv">
         <div class="lead"><b class="static">5-6h → under 1h</b><span>Designer time to translate one landing page</span></div>
         <div><b class="static">3-4h saved</b><span>Designer time on every 15-20 ads translated</span></div>
-        <div><b class="static">107 · 92 · 26</b><span>Dutch, Italian and English creatives in the Ad Library</span></div>
       </div>
     </div>
   </section>
@@ -1220,13 +1221,26 @@
   const pfill = document.getElementById('pfill');
   const anns = [...sc.querySelectorAll('.ann')];
 
-  /* snap the walk-through the way the evidence reels snap: one stop parked at the
-     offset where each note takes over, so a flick settles on a beat instead of
-     halfway between two. The notes already declare those offsets as data-from. */
-  const marks = anns.map(a => {
+  /* the notes say which stretch of the page each one is about (data-from, data-to,
+     fractions of the page). The scroll is shared out between them by that length,
+     but never less than MIN each, so a short beat - "Not alone", a single statistic -
+     holds long enough to stop on. Inside its share, a beat moves the page through
+     its own stretch, so the note and the page stay together. */
+  const MIN = .09;
+  const beats = anns.map(a => ({ f: parseFloat(a.dataset.from), t: Math.min(1, parseFloat(a.dataset.to)) }));
+  const weights = beats.map(b => Math.max(b.t - b.f, MIN)), total = weights.reduce((x, y) => x + y, 0);
+  let acc = 0;
+  beats.forEach((b, i) => { b.s = acc; acc += weights[i] / total; b.e = acc; });
+  beats[beats.length - 1].e = 1.0001;
+  const beatAt = p => beats.findIndex(b => p < b.e);
+  const pageAt = p => { const b = beats[beatAt(p)] || beats[beats.length - 1]; return b.f + (Math.min(p, b.e) - b.s) / (b.e - b.s) * (b.t - b.f); };
+
+  /* snap the walk-through the way the evidence reels snap: one stop parked where
+     each note takes over, so a flick settles on a beat instead of halfway between two */
+  const marks = beats.map(b => {
     const d = document.createElement('div');
     d.className = 'snap-stop';
-    d.dataset.at = a.dataset.from;
+    d.dataset.at = b.s;
     sc.insertBefore(d, sc.firstChild);
     return d;
   });
@@ -1242,13 +1256,11 @@
     const rect = sc.getBoundingClientRect();
     const span = sc.offsetHeight - innerHeight;
     const p = Math.min(Math.max(-rect.top / (span || 1), 0), 1);
+    const q = pageAt(p), now = beatAt(p);
     const max = feed.scrollHeight - screen.clientHeight;
-    if(max > 0) feed.style.transform = 'translateY(' + (-p * max) + 'px)';
-    pfill.style.height = (p * 100) + '%';
-    anns.forEach(a => {
-      const f = parseFloat(a.dataset.from), t = parseFloat(a.dataset.to);
-      a.classList.toggle('on', p >= f && p < t);
-    });
+    if(max > 0) feed.style.transform = 'translateY(' + (-q * max) + 'px)';
+    pfill.style.height = (q * 100) + '%';
+    anns.forEach((a, i) => a.classList.toggle('on', i === now));
   }
   /* stops only move when the span does, so they are placed on load and resize
      rather than on every scroll frame - rewriting a snap target mid-scroll can
@@ -1647,10 +1659,12 @@ function deviceDetails(g, x, y, w, d, h, z0 = 0){
 function floorText(g, x, y, str, size = .5, cls = 'lab'){
   const t = el('text', {transform:floorM(x, y), class:cls, 'font-size':size}, g); t.textContent = str; return t;
 }
-/* a tube is an outline, a hollow core and a comet: five dashes sharing one head,
-   longer and fainter towards the tail - the same transparent-to-ink fade as the
-   site's scroll progress bar */
-const COMET = [[34,.10,.5],[24,.2,.55],[15,.38,.62],[8,.65,.7],[3,1,.8]];
+/* a tube is an outline, a hollow core and a comet: twenty dashes sharing one head,
+   each a little shorter than the one under it. Dash k (of n) has opacity 1/(n-k), so
+   wherever m of them overlap the ink adds up to exactly m/n: a straight ramp from
+   almost clear at the tail to full ink at the head - one smooth gradient, the same
+   transparent-to-ink fade as the site's scroll progress bar, with no bands */
+const COMET = Array.from({ length: 20 }, (_, k, n = 20) => [+(40 * (n - k) / n).toFixed(2), +(1 / (n - k)).toFixed(3), +(.45 + .35 * k / (n - 1)).toFixed(3)]);
 function tube(g, d, z, wide, cls, name){
   const fg = el('g', {transform:floorM(0, 0, z), class:'tube ' + cls, 'data-name':name || cls}, g);
   el('path', {d, class:'tube-o', 'stroke-width':wide}, fg);

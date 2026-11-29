@@ -56,7 +56,8 @@
   .iso .tube-i{fill:none;stroke:var(--paper);stroke-linecap:round;stroke-linejoin:round;}
   .iso .tube-fill{fill:var(--paper);stroke:var(--paper);stroke-width:.18;stroke-linejoin:round;}
   /* comet: hidden until its tube is live, then the head runs and the tail fades behind it */
-  .iso .comet path{fill:none;stroke:var(--ink);stroke-linecap:round;opacity:0;transition:opacity .3s ease;}
+  .iso .comet path{fill:none;stroke:var(--ink);stroke-linecap:butt;opacity:0;transition:opacity .3s ease;}
+  .iso .comet path:last-child{stroke-linecap:round;}
   .iso .tube.on .comet path{opacity:var(--o);animation-duration:1.7s;animation-timing-function:linear;animation-iteration-count:infinite;}
   .iso .bus .comet path,.iso .feed .comet path{opacity:calc(var(--o) * .45);animation-duration:3.4s;animation-timing-function:linear;animation-iteration-count:infinite;}
   .iso .pill rect{fill:var(--paper);stroke:var(--ink-3);stroke-width:1;vector-effect:non-scaling-stroke;transition:fill .35s ease,stroke .35s ease;}
