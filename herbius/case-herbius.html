@@ -178,17 +178,11 @@
   @media (hover:hover) and (pointer:fine){.facts a:hover{color:var(--ink);border-bottom-color:var(--ink-3);}}
 
   section{padding:84px 0 10px;}
-  .sec-label{
-    display:flex;align-items:center;gap:14px;margin-bottom:30px;
-    font-family:var(--mono);font-size:var(--t-label);letter-spacing:.24em;color:var(--ink-3);text-transform:uppercase;
-  }
-  .sec-label::after{content:"";flex:1;height:1px;background:var(--line);}
   h2{
     font-family:var(--sans);
     font-size:var(--t-head);letter-spacing:-.03em;font-weight:var(--w-head);line-height:1.12;
     max-width:22ch;margin-bottom:22px;
   }
-  h2 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--ink-2);}
   .cols{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;}
   p{color:var(--ink-body);font-size:var(--t-body);line-height:1.7;margin-bottom:18px;max-width:62ch;}
   p strong{color:var(--ink);font-weight:600;}
@@ -228,18 +222,6 @@
     font-size:var(--t-sub-lg);line-height:1.3;color:var(--ink);letter-spacing:-.01em;
     margin:34px 0;max-width:26ch;
   }
-
-  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:26px 0 20px;}
-  /* cards are read, not clicked - flat surface, hairline border, no hover state */
-  .card{
-    border:1px solid var(--line);border-radius:var(--r-md);padding:20px;
-    background:var(--paper);
-  }
-  .card i{display:block;font-style:normal;font-family:var(--mono);font-size:var(--t-label);letter-spacing:.14em;color:var(--ink-3);margin-bottom:10px;text-transform:uppercase;}
-  .card b{display:block;font-family:var(--sans);font-size:var(--t-sub);font-weight:var(--w-head);line-height:1.2;margin-bottom:10px;letter-spacing:-.015em;}
-  .card p{font-size:var(--t-body);line-height:1.6;margin:0;color:var(--mut);}
-  /* no subhead, so the sentence itself has to carry the card */
-  .card.plain p{color:var(--ink);}
 
   figure{
     position:relative;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;margin:38px 0;
@@ -502,7 +484,6 @@
     header{padding:140px 0 60px}
     /* two columns leaves a ragged orphan and splits short labels across lines */
     .facts{grid-template-columns:1fr;gap:20px;}
-    .cards{grid-template-columns:1fr;}
     figure{padding:20px;}
     /* four 1:1 ads in a 276px column are ~57px each - unreadable. Stack them. */
     .ads img{flex:1 1 100%;}
@@ -535,8 +516,6 @@
   .slot{border:1px dashed var(--ink-3);border-radius:var(--r-md);padding:18px 20px;margin:28px 0 0;}
   .slot i{display:block;font-style:normal;font-family:var(--mono);font-size:var(--t-label);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px;}
   .slot p{margin:0;color:var(--mut);}
-  .todo{display:inline-block;font-family:var(--mono);font-size:var(--t-label);letter-spacing:.1em;text-transform:uppercase;
-    color:var(--ink-2);border:1px dashed var(--ink-3);border-radius:var(--r-sm);padding:1px 6px;margin-left:6px;vertical-align:.1em;}
 
   /* two product shots side by side */
   .pair{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
@@ -546,8 +525,9 @@
   /* the gap: the argument on the left, the page's own myth card on the right */
   .gap-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:56px;align-items:start;}
   .gap-row p{margin:0;}
-  /* the product: the jars stand over the paragraph that names them */
-  .product .pair + p{margin-top:28px;}
+  .gap-row p + p{margin-top:18px;}
+  /* the product: the two jars beside the paragraph that names them */
+  .product{margin-top:56px;}
 
   /* the category shelf: competitors' own product shots, brand marks blurred */
   figure.shelf{display:block;margin:0 0 56px;padding:0;border:0;background:none;overflow:visible;border-radius:0;}
@@ -621,8 +601,9 @@
   .chip small{font-size:var(--t-body);color:var(--mut);text-align:right;}
   /* figures that are ranges, not counts, so they do not count up */
   .impact b.static{font-size:var(--t-sub-md);}
+  header .impact{margin:56px 0 0;}
+  header .impact + .facts{margin-top:44px;}
 
-  .cards.three{grid-template-columns:repeat(3,1fr);}
   /* the feed images carry width/height attributes; without height:auto the
      height hint wins and the page inside the phone is squashed sideways */
   .feed img{height:auto;}
@@ -635,7 +616,6 @@
     .gap-row .mat{max-width:420px;}
     .steps{grid-template-columns:repeat(3,1fr);gap:12px;}
     .angles{grid-template-columns:repeat(3,1fr);}
-    .cards.three{grid-template-columns:repeat(2,1fr);}
     .bars,.months{gap:10px;}
   }
   @media (max-width:640px){
@@ -644,7 +624,6 @@
     .chip b{font-size:var(--t-sub);}
     .steps{grid-template-columns:1fr;max-width:360px;gap:28px;}
     .angles{grid-template-columns:repeat(2,1fr);}
-    .cards.three{grid-template-columns:1fr;}
     figure.chart{padding:18px 0;}
     .bars{height:240px;gap:6px;}
     .months{gap:6px;}
@@ -663,7 +642,7 @@
   .sys{--face-l:#f3f3f3;--face-r:#e6e6e6;--grid:#f1f1f1;--idle:#bdbdbd;--ease:cubic-bezier(.22,1,.36,1);margin-top:44px;}
   .sys button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;}
   .sys button:disabled{opacity:.35;cursor:default;}
-  .sys h2{max-width:none;margin:8px 0 0;}
+  .sys h3{font-family:var(--sans);max-width:none;margin:8px 0 0;}
   .sys p{margin:0;max-width:none;}
   /* ---------- the stage: one map; a click moves the camera to a station and its story slides in beside it ---------- */
   .sys .stage{margin-top:0;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--paper);overflow:hidden;}
@@ -719,7 +698,7 @@
   /* ---------- map face ---------- */
   .sys .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;align-items:start;border-top:1px solid var(--line);padding:24px clamp(16px,3vw,32px) 28px;}
   .sys .num{font-family:var(--mono);font-size:var(--t-label);letter-spacing:.16em;color:var(--ink-3);}
-  .sys .panel h2,.sys .dtext h2{font-weight:var(--w-head);font-size:var(--t-sub-md);letter-spacing:-.025em;line-height:1.1;margin-top:8px;}
+  .sys .panel h3,.sys .dtext h3{font-weight:var(--w-head);font-size:var(--t-sub-md);letter-spacing:-.025em;line-height:1.1;margin-top:8px;}
   .sys .panel p{font-size:var(--t-body);line-height:1.55;color:var(--ink-body);}
   .sys .stat{margin-top:12px;font-family:var(--mono);font-size:15px;color:var(--ink);}
   .sys .stations{display:flex;flex-wrap:wrap;gap:8px;padding:0 clamp(16px,3vw,32px) 24px;align-items:center;}
@@ -801,48 +780,44 @@
   <canvas id="orb" width="520" height="520"></canvas>
   <div class="wrap">
     <h1 class="rv">Shilajit was sold to men. <em>We sold it to women.</em></h1>
-    <p class="lede rv rv-d1">The Ayurveda Experience sells Ayurvedic skincare to 2.1M customers in 25+ countries. Our team of five was asked to launch its first supplements, Herbius Ashwa Resin and Herbius Shilajit, and find them room in a category built for men.</p>
+    <p class="lede rv rv-d1">The Ayurveda Experience (TAE), an Ayurvedic skincare brand, launched Herbius supplements into a category built for men. I led design and helped shape the strategy: we tested five angles, took the winner from one market to five, and cut page translation from 5–6 hours to under one.</p>
+    <div class="impact rv rv-d2">
+      <div class="lead"><b class="static">31% → 80%</b><span>Libido's share of new creatives, May to September</span></div>
+      <div><b class="static">1 → 5</b><span>Markets, from Italy to the UK, Netherlands, France and the US</span></div>
+      <div><b class="static">225</b><span>Ads and pages, made by a team of five</span></div>
+    </div>
     <div class="facts rv rv-d2">
-      <div><small>Role</small><b>Designer + strategist</b></div>
+      <div><small>Role</small><b>Design lead: packaging, landing pages, ads, AI workflow</b></div>
       <div><small>Team</small><b>3 designers · 2 copywriters</b></div>
-      <div><small>Brand</small><b><a href="https://theayurvedaexperience.com" target="_blank" rel="noopener noreferrer">The Ayurveda Experience</a> - 2.1M customers, 25+ countries</b></div>
+      <div><small>Brand</small><b><a href="https://theayurvedaexperience.com" target="_blank" rel="noopener noreferrer">The Ayurveda Experience</a></b></div>
+      <div><small>Timeline</small><b>May–Sep 2026</b></div>
+      <div><small>Markets</small><b>IT, UK, NL, FR, US</b></div>
     </div>
   </div>
 </header>
 
 <main>
-  <!-- PRODUCT -->
+  <!-- THE GAP, with the product -->
   <section>
     <div class="wrap">
-      <div class="sec-label rv">The Product</div>
-      <div class="cols product">
-        <div class="rv">
-          <h2>A women's brand, <em>in a men's aisle.</em></h2>
-          <p>The Ayurveda Experience (TAE) is a global house of brands that has sold Ayurvedic skincare for over 12 years, mostly to women over 50. Supplements were still new ground.</p>
-        </div>
-        <div class="rv rv-d1">
-          <div class="pair">
-            <img src="assets/ashwa-studio.jpg" alt="Herbius Ashwa Resin: orange carton with three amber jars and a spoon" width="900" height="900">
-            <img src="assets/shilajit-studio.jpg" alt="Herbius Shilajit: cream carton with a brown mountain illustration beside a glass jar" width="900" height="900">
-          </div>
-          <p>Herbius is TAE's second attempt, and so far it has worked. It had to earn trust from scratch. <strong>Ashwa Resin</strong> blends purified Himalayan Shilajit with KSM-66 ashwagandha, honey and real vanilla, so it tastes good enough to take every day. <strong>Herbius Shilajit</strong> is the pure resin.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- THE GAP -->
-  <section>
-    <div class="wrap">
-      <div class="sec-label rv">The Gap</div>
       <div class="gap-row">
         <div class="rv">
-          <h2>Every Shilajit on the shelf was talking <em>to the same man.</em></h2>
-          <p>Shilajit is sold for muscle, testosterone and stamina, in black jars with gold labels. Its traditional benefits are not gendered, and TAE's customers are women over 40 who already trust the brand with their skin.</p>
+          <h2>Every Shilajit brand was targeting men.</h2>
+          <p>Shilajit is sold for muscle, testosterone and stamina, in black jars with gold labels. Its traditional benefits aren't gendered.</p>
+          <p>The Ayurveda Experience (TAE) is a global house of brands that has sold Ayurvedic skincare for over 12 years to 2.1M customers in 25+ countries. Its customers, mostly women over 40, already trusted the brand with their skin. Supplements were new ground, and Herbius was TAE's second try at them.</p>
         </div>
         <figure class="mat rv rv-d1">
           <img src="assets/lp/myth.jpg" alt="Landing page section headed Isn't Shilajit Just for Men?, with a myth card and a truth card" width="600" height="931" loading="lazy">
         </figure>
+      </div>
+      <div class="cols product">
+        <div class="rv">
+          <p><strong>Ashwa Resin</strong> blends purified Himalayan Shilajit with KSM-66 ashwagandha, honey and real vanilla, so it tastes good enough to take every day. <strong>Herbius Shilajit</strong> is the pure resin.</p>
+        </div>
+        <div class="pair rv rv-d1">
+          <img src="assets/ashwa-studio.jpg" alt="Herbius Ashwa Resin: orange carton with three amber jars and a spoon" width="900" height="900">
+          <img src="assets/shilajit-studio.jpg" alt="Herbius Shilajit: cream carton with a brown mountain illustration beside a glass jar" width="900" height="900">
+        </div>
       </div>
     </div>
   </section>
@@ -850,7 +825,6 @@
   <!-- PACKAGING -->
   <section>
     <div class="wrap">
-      <div class="sec-label rv">Packaging</div>
       <figure class="shelf rv">
         <img src="assets/category-shelf.jpg" alt="Herbius Shilajit and Ashwa Resin, cream and orange, in the middle of a shelf of competing Shilajit brands in black jars, black boxes and gold lids, their brand marks blurred" width="1916" height="821" loading="lazy">
         <figcaption>Herbius on the shelf, between the brands we studied.</figcaption>
@@ -860,7 +834,7 @@
           <h2>Creating a distinct identity for the products</h2>
         </div>
         <div class="rv rv-d1">
-          <p>The category is dominated with black and gold packaging. We went with a sunlit orange carton for Ashwa Resin, cream and mountain brown for the pure Shilajit, so a woman scrolling past never reads it as a gym product.</p>
+          <p>We went with a sunlit orange carton for Ashwa Resin, cream and mountain brown for the pure Shilajit, so a woman scrolling past never reads it as a gym product.</p>
           <p>I got the opportunity to visit the press in person for print proofing.</p>
         </div>
       </div>
@@ -890,9 +864,8 @@
   <!-- ANGLES -->
   <section>
     <div class="wrap">
-      <div class="sec-label rv">GTM Strategy</div>
       <h2 class="rv">Testing five angles for same product</h2>
-      <p class="rv rv-d1">After initial demographic and secondary research on the category. The team decided to go with four angles targeting women and one to men. Each angle was deeply targeted with micro moments from persona's life: third coffee by 11am, hot flushes at 2am, with creaky knees, or no longer wanting sex. <strong>I designed the page for libido which resonated the most with the TG. </strong><br><br>After initial positive results in Italy, we quickly expanded to other markets (UK, NL, FR &amp; US)</p>
+      <p class="rv rv-d1">After desk research on the category and audience, we tested five angles: four for women, one for men. Each angle was deeply targeted with micro-moments from the persona's life: the third coffee by 11am, hot flushes at 2am, creaky knees, or no longer wanting sex. <strong>Libido beat the other angles on CVR and CPA, so we put our spend and my landing page behind it.</strong><br><br>After initial positive results in Italy, we quickly expanded to other markets (UK, NL, FR &amp; US).</p>
 
       <div class="angles">
         <figure class="rv">
@@ -918,7 +891,7 @@
       </div>
 
       <figure class="chart rv" aria-labelledby="chart-t">
-        <div class="lbl"><b id="chart-t">Herbius creatives by the month they first ran</b></div>
+        <div class="lbl"><b id="chart-t">Libido went from 31% of new creatives in May to 80% in September</b></div>
         <div class="legend"><span><i></i>Libido</span><span><i class="oth"></i>Every other angle</span></div>
         <div class="bars" aria-hidden="true">
           <div class="bar" tabindex="0" style="--lib:4;--oth:9"><i class="lib"></i><i class="oth"></i><span class="val"><b>4</b> / 13</span><span class="tip">May: 4 libido, 6 energy, 3 menopause</span></div>
@@ -943,13 +916,12 @@
   <!-- THE PAGE -->
   <section>
     <div class="wrap">
-      <div class="sec-label rv">The Page</div>
       <div class="cols">
         <div class="rv">
-          <h2>From embarrassed <em>to checkout.</em></h2>
+          <h2>From embarrassed to checkout.</h2>
         </div>
         <div class="rv rv-d1">
-          <p>The libido page I designed is long on purpose. Each section answers the next thing she is thinking, in the order she would think it. This is the US version of the page; the notes break down the psychology and decisions behind every section.</p>
+          <p>The libido page I designed is long on purpose. Each section is made to answer the next thing she is thinking.</p>
         </div>
       </div>
     </div>
@@ -1006,9 +978,8 @@
   <!-- EVERY MARKET -->
   <section>
     <div class="wrap">
-      <div class="sec-label rv">Every Market</div>
-      <h2 class="rv">Localisation <em>for each market.</em></h2>
-      <p class="rv rv-d1">Every ad and page was adapted into the market's language, the UK page says "Intimate Life" where the US with a little stronger language says "Sex Life", because the same idea in each country is perceived differently in each market.</p>
+      <h2 class="rv">Localisation for each market.</h2>
+      <p class="rv rv-d1">Every ad and page was adapted for its market, not just translated. The US page says "Sex Life"; the UK page softens it to "Intimate Life".</p>
       <!-- two loops side by side: the same ad in each language, the same page in each country -->
       <div class="loops">
         <figure class="loop-card rv">
@@ -1056,10 +1027,9 @@
   <!-- THE SYSTEM -->
   <section>
     <div class="wrap">
-      <div class="sec-label rv">The System</div>
       <div class="cols">
         <div class="rv">
-          <h2>Five people, 225 ads. <em>So I built a system.</em></h2>
+          <h2>Five people, 225 ads and pages. So I built a system.</h2>
         </div>
         <div class="rv rv-d1">
           <p>Five people can't hand-make every ad and page in three languages. I built AI skills the team used every day, and moved our pages off page builders onto coded HTML, which loads faster and translates in under an hour.</p>
@@ -1067,8 +1037,8 @@
         </div>
       </div>
       <div class="impact two rv">
-        <div class="lead"><b class="static">5-6h → under 1h</b><span>Designer time to translate one landing page</span></div>
-        <div><b class="static">3-4h saved</b><span>Designer time on every 15-20 ads translated</span></div>
+        <div class="lead"><b class="static">5–6h → under 1h</b><span>Designer time to translate one landing page</span></div>
+        <div><b class="static">20–30 ads → under 1h</b><span>Designer time to translate a batch of ads</span></div>
       </div>
       <div class="sys rv">
         <div class="stage" id="stage">
@@ -1081,7 +1051,7 @@
                 </div>
                 <div class="dtext" aria-live="polite">
                   <span class="num" id="dNum">01 / 05</span>
-                  <h2 id="dName">Research</h2>
+                  <h3 id="dName">Research</h3>
                   <p id="dText"></p>
                   <p class="stat" id="dStat"></p>
                   <p class="stack-h">Stack</p>
@@ -1090,7 +1060,7 @@
               </aside>
             </div>
             <div class="panel" aria-live="polite">
-              <div><span class="num" id="pNum">01 / 05</span><h2 id="pName">Research</h2></div>
+              <div><span class="num" id="pNum">01 / 05</span><h3 id="pName">Research</h3></div>
               <div><p id="pText"></p><p class="stat" id="pStat"></p></div>
             </div>
             <div class="stations" id="stations"></div>
@@ -1099,41 +1069,26 @@
     </div>
   </section>
 
-  <!-- EBOOKS -->
-
   <!-- ALSO SHIPPED -->
   <section>
     <div class="wrap">
-      <div class="sec-label rv">Also Shipped</div>
-      <h2 class="rv">Everything else <em>a launch needs.</em></h2>
-      <div class="cards three rv">
-        <div class="card"><i>Pricing</i><b>Three bundles</b><p>One, two or three jars, anchored on the 90-day supply at 15% off.</p></div>
-        <div class="card"><i>Retention</i><b>Upsells &amp; cross-sells</b><p>Upsells and cross-sells around the checkout.<span class="todo">add detail</span></p></div>
-        <div class="card"><i>CRM</i><b>Email &amp; SMS</b><p>Flows planned and built for each market.<span class="todo">confirm</span></p></div>
-        <div class="card"><i>Subscriptions</i><b>Subscribe &amp; save</b><p>A daily ritual turned into a repeat order.<span class="todo">confirm</span></p></div>
-        <div class="card"><i>Marketplaces</i><b>Amazon &amp; TikTok Shop</b><p>Listings I designed for both marketplaces.</p></div>
-        <div class="card"><i>Creators</i><b>Influencer videos</b><p>The copywriters ran the outreach; I edited the raw footage creators sent back.</p></div>
-      </div>
+      <h2 class="rv">Everything else a launch needs.</h2>
+      <p class="rv rv-d1">Each market and angle had its own funnel, from the first touchpoint on Meta to post-purchase upsells and email journeys. The copywriters ran the influencer outreach; I edited the raw footage creators sent back.</p>
     </div>
   </section>
 
   <!-- RESULTS -->
   <section>
     <div class="wrap">
-      <div class="sec-label rv">Results</div>
-      <h2 class="rv">Results <em>to come.</em></h2>
-      <div class="impact rv">
-        <div class="lead"><b class="static">[RESULT]</b><span>Headline outcome, e.g. revenue or orders</span></div>
-        <div><b class="static">[RESULT]</b><span>Libido angle vs the rest</span></div>
-        <div><b class="static">[RESULT]</b><span>Subscription or repeat rate</span></div>
-      </div>
+      <h2 class="rv">What we learned.</h2>
+      <p class="rv rv-d1">One honest moment beat five general ones: the libido angle spoke to something most brands avoid, and by September it carried 80% of new creatives. Translation was only half of localisation, since the same line had to be softened market by market. And once pages were coded and AI skills did the first pass, a new market took under an hour per page instead of most of a day.</p>
     </div>
   </section>
 
   <div class="wrap">
     <div class="case-nav rv">
-      <a href="../case-irbs.html"><small><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg> Previous case</small><b>IRBS - room booking at IIT Guwahati</b></a>
-      <a class="next" href="../case-viewryt.html"><small>Next case <svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></small><b>ViewRyt - landing page CRO</b></a>
+      <a href="../case-irbs.html"><small><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg> Previous case</small><b>IRBS – room booking at IIT Guwahati</b></a>
+      <a class="next" href="../case-viewryt.html"><small>Next case <svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></small><b>ViewRyt – landing page CRO</b></a>
     </div>
     <footer>
       <a class="sig" href="../index.html"><img src="../assets/brand/lockup.webp" alt="Ravindra Pratap - home" width="387" height="125"></a>
@@ -1573,11 +1528,11 @@ const STATIONS = [
   {name:'Translations', icon:'translate',
    subs:['EN','IT','NL'],
    text:'Ads translated in Ad Studio, pages with a Claude skill, and every market read by a native reviewer before it went live.',
-   stat:'One page: 5-6h \u2192 under 1h \u00b7 3-4h saved per 15-20 ads', stack:['adstudio','claude','reviewer']},
+   stat:'One page: 5\u20136h \u2192 under 1h \u00b7 20\u201330 ads in under 1h', stack:['adstudio','claude','reviewer']},
   {name:'Launch', icon:'rocket-launch',
-   subs:['US','UK','IT','NL','FR','HK','Email flows'],
-   text:'The same campaign live in six markets through Meta Ads Manager, sold on Shopify, followed up with email and SMS flows in Klaviyo, then listed on Amazon and TikTok Shop.',
-   stat:'6 markets', stack:['metaads','shopify','klaviyo','amazon','tiktok']}
+   subs:['US','UK','IT','NL','FR','Email flows'],
+   text:'The same campaign live in five markets through Meta Ads Manager, sold on Shopify, followed up with email and SMS flows in Klaviyo, then listed on Amazon and TikTok Shop.',
+   stat:'5 markets', stack:['metaads','shopify','klaviyo','amazon','tiktok']}
 ];
 /* marks drawn here rather than taken from Simple Icons: Figma's real five-colour mark,
    and the TAE Ad Studio app icon as it appears in the film (lime sparkle on green) */
