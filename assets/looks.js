@@ -97,6 +97,7 @@
     @media (hover:hover) and (pointer:fine){.hr-tag-b:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent);}}
     @keyframes hr-tag-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
     @media (prefers-reduced-motion:reduce){.hr-tag,.hr-tag.hr-tag-out{animation:none;}}
+    @media (max-width:640px){.hr-tag{gap:4px;}.hr-tag-n{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}.hr-tag-b{width:44px;height:44px;}}
     @media print{.hr-tag{display:none;}}`;
     document.head.append(st);
   }
