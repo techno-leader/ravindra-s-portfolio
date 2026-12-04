@@ -6,7 +6,7 @@
    - the water filter (#sk-water) every picture is seen through: red light is absorbed first,
      then everything fades into the haze; both grow with depth;
    - fits each picture of the closing grid to its own shape, so it can have a rim like glass;
-   - the word that converts answers in bubbles. */
+   - the word that converts answers in bubbles, and so do the closing asks. */
 (() => {
   window.HR_SKINS = window.HR_SKINS || {};
   window.HR_SKINS.sunken = (ctx, world) => {
@@ -15,7 +15,7 @@
 
     /* ---------- the module's anchors on this site ---------- */
     mark('.case-info, .about-grid > div:first-child, [data-sk-pane]', 'data-w-glass');
-    mark('.sec-head h2, main section > .wrap > h2, main .sec-title', 'data-w-h');
+    mark('.sec-head h2, main .sec-title, main .sec-label', 'data-w-h');
     world && world.refresh && world.refresh();
 
     /* ---------- seen through water ---------- */
@@ -75,6 +75,12 @@
       const hint = () => { if (!asked && !doc.hidden && scrollY < innerHeight * .5) world.nudge && world.nudge(trigger); };
       ctx.later(hint, 2200); const hi = setInterval(hint, 6500); ctx.cleanup(() => clearInterval(hi));
     }
+
+    /* ---------- the closing asks answer a press in bubbles ---------- */
+    if (world && world.nudge) ctx.on(doc, 'click', e => {
+      const a = e.target.closest && e.target.closest('.contact-actions a, .contact-actions button, .back');
+      if (a) world.nudge(a);
+    });
 
     return {};
   };

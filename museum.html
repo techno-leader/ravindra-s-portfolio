@@ -151,7 +151,7 @@ window.HR_LOOK=l;})();</script>
 <!-- owner-only copy editor: loads only on a device that has unlocked it, or with #edit -->
 <script>(function(){try{if(localStorage.getItem('hr-edit')||/(^|[#&?])edit($|[&=])/.test(location.hash+location.search)){var E=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8125/':'https://system.heyrav.in/';window.HR_EDIT={repo:'ravindra-s-portfolio',site:'heyrav.in',scope:'body',src:'museum.html',slug:'museum',root:'/',css:E+'heyrav.css'};var s=document.createElement('script');s.src=E+'js/edit.bundle.js'+(E.indexOf('localhost')>0?'?t='+Date.now():'');document.head.appendChild(s)}}catch(e){}})();</script>
 <!-- the look's world, after the page's own styles so its tokens win -->
-<script>(function(){var l=window.HR_LOOK;if(l&&l.world&&l.world!=='studio'){document.write('<link rel="stylesheet" crossorigin="anonymous" id="hr-worlds-css" href="'+window.HR_SYS+'worlds.css'+window.HR_SYSV+'">');if(['sunken'].indexOf(l.world)>-1)document.write('<link rel="stylesheet" id="hr-skin-'+l.world+'" href="/assets/worlds/'+l.world+'.css'+(window.HR_SYSV||'?v=86c3b347cd')+'">');}})();</script>
+<script>(function(){var l=window.HR_LOOK;if(l&&l.world&&l.world!=='studio'){document.write('<link rel="stylesheet" crossorigin="anonymous" id="hr-worlds-css" href="'+window.HR_SYS+'worlds.css'+window.HR_SYSV+'">');if(['sunken'].indexOf(l.world)>-1)document.write('<link rel="stylesheet" id="hr-skin-'+l.world+'" href="/assets/worlds/'+l.world+'.css'+(window.HR_SYSV||'?v=dc826cabb0')+'">');}})();</script>
 </head>
 <body>
 
@@ -280,6 +280,28 @@ window.HR_LOOK=l;})();</script>
       gl_FragColor = vec4(uFill, 1.0);
     }`;
 
+  /* In a world from the design system the drawings take that world's ink: --mu-line for the
+     line work, --mu-fill for the parasol, --mu-pane for the window glass. Read again as the
+     world changes (Sunken turns its ink over with depth); without them, the room's own chalk. */
+  const INKS = [], inkProbe = document.createElement('canvas').getContext('2d');
+  function inkOf(v, fallback){
+    if (!v) return fallback;
+    inkProbe.fillStyle = '#000'; inkProbe.fillStyle = v;
+    return new THREE.Color(inkProbe.fillStyle.startsWith('#') ? inkProbe.fillStyle : fallback);
+  }
+  let inkKey = '';
+  function paintInks(){
+    const cs = getComputedStyle(document.documentElement), on = !!document.documentElement.dataset.world;
+    const vals = ['--mu-line', '--mu-fill', '--mu-pane'].map(k => on ? cs.getPropertyValue(k).trim() : '');
+    const key = vals.join('|'); if (key === inkKey) return; inkKey = key;
+    for (const [mat, k, base] of INKS) {
+      const v = vals[['--mu-line', '--mu-fill', '--mu-pane'].indexOf(k)];
+      const c = v ? inkOf(v, base) : new THREE.Color(base);
+      (mat.uniforms.uTint || mat.uniforms.uFill).value.copy(c);
+    }
+  }
+  setInterval(paintInks, 400);
+
   function plane(url, w, h, x, y, z, o){
     o = o || {};
     const mat = new THREE.ShaderMaterial({
@@ -293,6 +315,7 @@ window.HR_LOOK=l;})();</script>
         uKey:{value:new THREE.Vector2(o.key[0], o.key[1])}
       }
     });
+    INKS.push([mat, o.tint === 0x8f7ff0 ? '--mu-pane' : '--mu-line', o.tint || 0xf4f2ff]);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h), mat);
     m.position.set(x,y,z);
     scene.add(m);
@@ -305,6 +328,7 @@ window.HR_LOOK=l;})();</script>
       transparent:false, depthWrite:true, side:THREE.DoubleSide,
       uniforms:{ uMap:{value:tex(url)}, uFill:{value:new THREE.Color(fill)} }
     });
+    INKS.push([mat, '--mu-fill', fill]);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h), mat);
     m.position.set(x,y,z);
     scene.add(m);
@@ -475,6 +499,6 @@ window.HR_LOOK=l;})();</script>
   });
 })();
 </script>
-<script src="assets/looks.js?v=594b72fded" defer></script>
+<script src="assets/looks.js?v=ca5a89396a" defer></script>
 </body>
 </html>
