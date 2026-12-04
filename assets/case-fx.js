@@ -698,7 +698,8 @@
     paper:  {shape:1, snap:0},
     kolam:  {shape:0, snap:7, edge:.2, alpha:.7},
     aurora: {shape:2, snap:0},
-    sunken: {shape:2, snap:0}
+    /* in the sea the illustrations are drawn in light, like plankton: pale glow, added to the water */
+    sunken: {shape:2, snap:0, light:['#f3fffc', '#8ff0dc'], add:true, alpha:1.25}
   };
   const root = document.documentElement;
   function tok(n, fb){ const v = getComputedStyle(root).getPropertyValue(n).trim(); return v || fb; }
@@ -712,11 +713,13 @@
       const chips = ((window.HR_WORLDS || []).find(x => x.id === w) || {}).chips || [acc, acc, ink];
       u.uWorld.value = 1; u.uShape.value = b.shape; u.uSnap.value = b.snap;
       u.uEdge.value = b.edge != null ? b.edge : P.edge; u.uAlphaK.value = b.alpha || 1;
-      u.uInkA.value.setStyle(ink);
-      u.uInkB.value.setStyle(ink).lerp(new THREE.Color().setStyle(paper), .55);
+      if(b.light){ u.uInkA.value.setStyle(b.light[0]); u.uInkB.value.setStyle(b.light[1]); }
+      else { u.uInkA.value.setStyle(ink); u.uInkB.value.setStyle(ink).lerp(new THREE.Color().setStyle(paper), .55); }
       u.uGradA.value.setStyle(chips[1] || acc); u.uGradB.value.setStyle(chips[2] || acc);
       o.rd.setClearColor(0x000000, 0);
     }
+    const blend = (b && b.add) ? THREE.AdditiveBlending : THREE.NormalBlending;
+    if(o.mat.blending !== blend){ o.mat.blending = blend; o.mat.needsUpdate = true; }
     if(reduce && o.ready && o.on) draw(o, P.formEnd);
   }
   const brushAll = () => inst.forEach(brushOne);

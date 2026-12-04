@@ -20,7 +20,7 @@
   const idle = fn => (window.requestIdleCallback || (f => setTimeout(f, 300)))(fn, { timeout: 2500 });
   const css = (href, id) => new Promise(res => {
     if (document.getElementById(id)) return res();
-    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href, id }); l.onload = l.onerror = res; document.head.append(l);
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href, id, crossOrigin: 'anonymous' }); l.onload = l.onerror = res; document.head.append(l);
   });
   const scripts = {};
   const js = src => scripts[src] || (scripts[src] = new Promise((res, rej) => {
@@ -58,8 +58,16 @@
     js(SYS + 'js/keycap.js' + V),
   ]).then(start));
 
+  /* ---- skins: the site's own sections made natively for a world ----
+     assets/worlds/<id>.css + .js. The css is also linked from the head when a page opens
+     already in that world, so nothing shows in Studio first; the js registers HR_SKINS[id]. */
+  const SKINS = ['sunken'];
+  const SKV = V || '?v=f13ae68e1e';
+  const skinLoad = id => () => Promise.all([css(HERE + 'worlds/' + id + '.css' + SKV, 'hr-skin-' + id), js(HERE + 'worlds/' + id + '.js' + SKV)]).then(() => (window.HR_SKINS || {})[id]);
+
   function start() {
     const W = window.heyravWorlds; if (!W) return;
+    if (W.skin) SKINS.forEach(id => W.skin(id, skinLoad(id)));
     LIGHTS.forEach(l => W.addLook(lightLook(l)));
     W.home('studio'); // Esc is always the site as it ships
     if (saved && saved.look && saved.look.startsWith('light-')) W.look(saved.look); // the light this visit had on

@@ -1,0 +1,101 @@
+/* sunken.css - heyrav.in, made in the Sunken world.
+
+   The site is a dive. The design system draws the sea behind the page (light from
+   the surface, rays, kelp and reef down the edges, whales) and makes scroll the
+   camera: the further down a page, the deeper. This file makes the site's own
+   sections belong to that water instead of laying Studio's paper over it:
+   - nothing is painted over the sea but panes of clear water where words are read
+     (the system's water glass: a thin rim of light, the sea bending at the edges);
+   - headlines and section titles sit straight on the water and surface word by word,
+     each marked with the depth it lies at, like a chart;
+   - pictures are seen through water: the deeper, the more the red is absorbed and
+     the more haze; under a pointer a diver's torch gives back their true colour;
+   - the case illustrations are drawn in light, like plankton, with no frame;
+   - Studio's glitch, code rain, pixel pointer and film grain are not of this world.
+   Every rule here is scoped to [data-world="sunken"]; the page is untouched elsewhere.
+   Until the sea is running (.sk-live) the page keeps its own paper, so a device
+   without WebGL still reads like the site. */
+
+/* ---------- the water shows through ---------- */
+[data-world="sunken"].sk-live :is(body,#content,body > header,body > main,.gridsec,.loader){background:transparent !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
+[data-world="sunken"] .loader{display:none;}
+
+/* the bar is a strip of water glass at the surface */
+[data-world="sunken"] nav{background:var(--sk-glass);border-bottom:0;
+  box-shadow:inset 0 -1px 0 var(--line),0 1px 0 var(--sk-rim),0 10px 30px -22px rgba(3,40,52,.55);
+  -webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25);}
+[data-world="sunken"] nav a{font-family:var(--label-font);font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;}
+[data-world="sunken"] nav .logo img{filter:var(--sk-mark-filter,none);}
+[data-world="sunken"][data-sk-deep] nav .logo img,[data-world="sunken"][data-theme="dark"] nav .logo img{--sk-mark-filter:invert(1) hue-rotate(180deg) brightness(1.1);}
+
+/* ---------- the surface: the hero ---------- */
+/* the water is clear, so the headline must be gone before the work rises over it (sunken.js sets --sk-hero) */
+[data-world="sunken"] .hero{opacity:var(--sk-hero,1) !important;}
+/* Studio's tear, code rain and pixel pointer are not of this world */
+[data-world="sunken"] .codefield{display:none;}
+[data-world="sunken"] h1 .convert .cur{display:none;}
+[data-world="sunken"] h1 .convert.playing .w{color:inherit;}
+[data-world="sunken"] h1 .convert.playing .w::before,[data-world="sunken"] h1 .convert.playing .w::after{content:none;}
+[data-world="sunken"] .hero h1{font-weight:400;letter-spacing:-.015em;max-width:14ch;text-shadow:0 1px 18px color-mix(in srgb,var(--paper) 55%,transparent);}
+/* the word that converts is mother-of-pearl: the one iridescent thing, turning with the light */
+[data-world="sunken"] h1 .convert{color:var(--accent);font-style:italic;}
+[data-world="sunken"] h1 .convert .w{background:var(--sk-nacre);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:.012em color-mix(in srgb,var(--accent) 70%,transparent);filter:drop-shadow(0 2px 10px color-mix(in srgb,var(--accent) 30%,transparent));}
+[data-world="sunken"] h1 .convert .w::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:.045em;border-radius:1em;background:var(--sk-nacre);opacity:.85;transform-origin:0 50%;animation:sk-tide 4.8s ease-in-out infinite;}
+@keyframes sk-tide{0%,100%{transform:scaleX(.18);opacity:.35}50%{transform:scaleX(1);opacity:.9}}
+[data-world="sunken"] h1 .convert:focus-visible{outline:none;box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--focus);border-radius:12px;}
+[data-world="sunken"] .hero-cred{font-family:var(--label-font);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);}
+[data-world="sunken"] .hero-cred .dot{color:var(--accent);}
+@media (prefers-reduced-motion:reduce){[data-world="sunken"] h1 .convert .w::after{animation:none;transform:none;opacity:.7;}}
+
+/* ---------- section titles: straight on the water, set like a chart ---------- */
+[data-world="sunken"] .sec-head{display:block;text-align:left;margin-bottom:8px;}
+[data-world="sunken"] .sec-head::before,[data-world="sunken"] .sec-head::after{content:none;}
+[data-world="sunken"] .sec-head h2{font-weight:400;letter-spacing:-.02em;font-size:calc(var(--t-head) * 1.12);}
+/* under each title, a strip of sea-floor contours instead of a hairline */
+[data-world="sunken"] .sec-head h2::after{content:"";display:block;height:22px;margin-top:10px;max-width:520px;background:var(--ink-3);opacity:.55;
+  -webkit-mask:var(--sk-contour,linear-gradient(#000 0 0)) 0 50%/auto 100% repeat-x;mask:var(--sk-contour,linear-gradient(#000 0 0)) 0 50%/auto 100% repeat-x;}
+[data-world="sunken"] [data-sk-m]::before{color:var(--accent);}
+
+/* ---------- panes of water where words are read ---------- */
+[data-world="sunken"] :is(.case-info,.about-grid > div:first-child){position:relative;padding:34px 36px 30px;border-radius:var(--r-lg);
+  background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.06) 42%,transparent),var(--sk-glass);
+  box-shadow:inset 0 1px 0 var(--sk-rim),inset 1px 0 0 var(--sk-rim),inset 0 0 0 1px var(--line),0 24px 60px -40px rgba(3,40,52,.55);}
+[data-world="sunken"][data-sk-deep] :is(.case-info,.about-grid > div:first-child),[data-world="sunken"][data-theme="dark"] :is(.case-info,.about-grid > div:first-child){
+  background:linear-gradient(180deg,rgba(140,240,230,.06),transparent 40%),var(--sk-glass);}
+[data-world="sunken"] .case{gap:56px;}
+[data-world="sunken"] .case + .case{border-top:0;}
+[data-world="sunken"] .case h3{font-weight:400;letter-spacing:-.015em;}
+[data-world="sunken"] :is(.case p,.about-grid p){color:var(--ink-2);}
+[data-world="sunken"] .about-grid p a{border-bottom:1.5px solid transparent;border-image:var(--sk-nacre) 1;}
+
+/* the case illustrations are drawn in light (assets/case-fx.js) and float free: no frame */
+[data-world="sunken"] .fx-wrap{background:transparent !important;border:0 !important;box-shadow:none !important;overflow:visible;}
+[data-world="sunken"] .fx-wrap::before{content:"";position:absolute;inset:8% 6%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 22%,transparent),transparent);filter:blur(24px);opacity:.7;}
+[data-world="sunken"] .vid{border-radius:var(--r-lg);box-shadow:inset 0 1px 0 var(--sk-rim),0 0 0 1px var(--line),0 30px 70px -40px rgba(3,40,52,.7);}
+
+/* the frame on the about wall becomes a picture under water, like every picture here */
+[data-world="sunken"] .about-frame img{border:0 !important;filter:url(#sk-water);border-radius:var(--r-lg);
+  box-shadow:inset 0 1px 0 var(--sk-rim),0 0 0 1px var(--line),0 30px 60px -40px rgba(3,40,52,.65) !important;transition:filter .6s ease;}
+@media (hover:hover) and (pointer:fine){[data-world="sunken"] .about-frame:hover img{filter:none;}}
+
+/* ---------- the magic button ---------- */
+[data-world="sunken"] .magic-line{font-weight:400;letter-spacing:-.02em;}
+[data-world="sunken"] .magic-note{color:var(--ink-2);}
+
+/* ---------- the closing grid: the work, seen through water ---------- */
+[data-world="sunken"] .tile::after{content:none;}
+[data-world="sunken"] .tile img{filter:url(#sk-water) !important;transition:filter .6s ease,box-shadow .6s ease;}
+[data-world="sunken"] .tile img.sk-fit{border-radius:calc(var(--r-md) + 2px);box-shadow:inset 0 1px 0 var(--sk-rim),0 0 0 1px var(--line),0 18px 40px -26px rgba(3,40,52,.6);}
+/* a diver's torch: under the pointer (or when its group is lit) a picture has its true colour back */
+[data-world="sunken"] :is(.tile.lit,.tile.hint) img{filter:none !important;box-shadow:0 0 0 1px var(--sk-rim),0 0 46px -6px color-mix(in srgb,#fff6d8 70%,transparent),0 22px 50px -26px rgba(3,40,52,.7);}
+[data-world="sunken"] .tile:focus-visible{outline:none;}
+[data-world="sunken"] .tile:focus-visible img{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--focus);}
+[data-world="sunken"] .cap h2{font-weight:400;letter-spacing:-.02em;}
+[data-world="sunken"] .pitch h2 em{color:var(--accent);}
+[data-world="sunken"] .cap :is(.pitch,.now){padding:28px 34px;border-radius:var(--r-lg);
+  background:radial-gradient(closest-side,var(--sk-glass),transparent);}
+
+/* words straight on the water keep a halo of the water's own colour, so kelp and rock never sit behind a letter */
+[data-world="sunken"] :is(.hero h1,.sec-head h2,.magic-line,.cap h2,.magic-note,.hero-cred){text-shadow:0 0 22px var(--paper),0 0 8px color-mix(in srgb,var(--paper) 80%,transparent),0 0 2px color-mix(in srgb,var(--paper) 60%,transparent);}
