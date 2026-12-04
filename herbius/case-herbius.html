@@ -13,6 +13,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..600&display=swap" rel="stylesheet">
+<!-- Looks: the design system's tokens and the key's style, and the look this visit is in.
+     A look stays for the visit (sessionStorage) and a reload ends it; assets/looks.js does the rest. -->
+<script>(function(){var L=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),S=L?'http://localhost:8125/':'https://system.heyrav.in/',V=L?'?v='+Date.now():'',d=document,l=null;window.HR_SYS=S;window.HR_SYSV=V;
+try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload')sessionStorage.removeItem('hr-look');l=JSON.parse(sessionStorage.getItem('hr-look')||'null');}catch(e){}
+d.write('<link rel="stylesheet" href="'+S+'css/tokens.css'+V+'"><link rel="stylesheet" href="'+S+'keycap.css'+V+'">');
+if(l&&l.world&&l.world!=='studio')d.documentElement.setAttribute('data-world',l.world);
+window.HR_LOOK=l;})();</script>
 <style>
   /* Redaction 35 is not on Google Fonts. Fontsource repackages the official
      OFL-1.1 release and serves it from jsDelivr, so it loads like any other
@@ -166,7 +173,7 @@
     font-size:var(--t-head-lg);line-height:1.05;letter-spacing:-0.035em;font-weight:var(--w-head);
     max-width:15ch;
   }
-  h1 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--ink-2);letter-spacing:-.01em;}
+  h1 em{font-family:var(--em-font,var(--serif));font-style:italic;font-weight:400;color:var(--ink-2);letter-spacing:-.01em;}
   .lede{margin-top:30px;font-size:var(--t-sub);line-height:1.55;color:var(--mut);max-width:48ch;}
   .facts{
     display:grid;grid-template-columns:repeat(3,1fr);gap:26px;
@@ -188,7 +195,7 @@
     font-size:var(--t-head);letter-spacing:-.03em;font-weight:var(--w-head);line-height:1.12;
     max-width:22ch;margin-bottom:22px;
   }
-  h2 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--ink-2);}
+  h2 em{font-family:var(--em-font,var(--serif));font-style:italic;font-weight:400;color:var(--ink-2);}
   .cols{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;}
   p{color:var(--ink-body);font-size:var(--t-body);line-height:1.7;margin-bottom:18px;max-width:62ch;}
   p strong{color:var(--ink);font-weight:600;}
@@ -786,6 +793,12 @@
 
   /* no grey flash on tap; presses answer with their own :active state */
   a,button,summary,label{-webkit-tap-highlight-color:transparent;}
+
+  /* in another look (a world from the design system) headings take the world's face */
+  [data-world] :is(h1,h2,h3,.h1,.h2,.h3){font-family:var(--head-font,var(--sans));}
+  /* and the world's scene shows through: the page is clear, the content sits on the world's panel */
+  [data-world] body{background-color:transparent;}
+  [data-world] :is(#content,body > header,body > main){background-color:var(--panel,var(--paper));-webkit-backdrop-filter:var(--glass,none);backdrop-filter:var(--glass,none);}
 </style>
 <!-- Microsoft Clarity - visits, heatmaps and session recordings for heyrav.in -->
 <script type="text/javascript">
@@ -797,6 +810,8 @@
 </script>
 <!-- owner-only copy editor: loads only on a device that has unlocked it, or with #edit -->
 <script>(function(){try{if(localStorage.getItem('hr-edit')||/(^|[#&?])edit($|[&=])/.test(location.hash+location.search)){var E=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8125/':'https://system.heyrav.in/';window.HR_EDIT={repo:'ravindra-s-portfolio',site:'heyrav.in',scope:'body > header, main',src:'herbius/case-herbius.html',slug:'herbius/case-herbius',root:'/',css:E+'heyrav.css'};var s=document.createElement('script');s.src=E+'js/edit.bundle.js'+(E.indexOf('localhost')>0?'?t='+Date.now():'');document.head.appendChild(s)}}catch(e){}})();</script>
+<!-- the look's world, after the page's own styles so its tokens win -->
+<script>(function(){var l=window.HR_LOOK;if(l&&l.world&&l.world!=='studio')document.write('<link rel="stylesheet" id="hr-worlds-css" href="'+window.HR_SYS+'worlds.css'+window.HR_SYSV+'">');})();</script>
 </head>
 <body>
 <div class="progress" id="progress"></div><div class="progress-head" id="progressHead"></div>
@@ -849,7 +864,7 @@
       <div class="sec-label rv">The Gap</div>
       <h2 class="rv">Every Shilajit on the shelf was talking <em>to the same man.</em></h2>
       <div class="gap-row">
-        <p class="rv">Shilajit is sold for muscle, testosterone and stamina, in black jars with gold labels. Its traditional benefits are not gendered, and TAE's customers are women over 40 who already trust the brand with their skin.</p>
+        <p class="rv">Shilajit is sold for muscle, testosterone and stamina, in black jars with gold labels. Its traditional benefits are not gendered, and TAE's customers are women over 40 who already trust the brand with their skin. Nobody was speaking to them, so we set out to fill that gap.</p>
         <figure class="mat rv rv-d1">
           <img src="assets/lp/myth.jpg" alt="Landing page section headed Isn't Shilajit Just for Men?, with a myth card and a truth card" width="600" height="931" loading="lazy">
         </figure>
@@ -863,20 +878,20 @@
       <div class="sec-label rv">Packaging</div>
       <figure class="shelf rv">
         <img src="assets/category-shelf.jpg" alt="Herbius Shilajit and Ashwa Resin, cream and orange, in the middle of a shelf of competing Shilajit brands in black jars, black boxes and gold lids, their brand marks blurred" width="1916" height="821" loading="lazy">
-        <figcaption>Herbius on the shelf, between the brands we studied.</figcaption>
+        <figcaption>Herbius on the shelf, between the brands we studied. Their brand marks are blurred.</figcaption>
       </figure>
       <div class="cols">
         <div class="rv">
           <h2>A jar that doesn't look <em>like the shelf.</em></h2>
         </div>
         <div class="rv rv-d1">
-          <p>The category is dominated with black and gold packaging. We went warm instead: a sunlit orange carton for Ashwa Resin, cream and mountain brown for the pure Shilajit, so a woman scrolling past would never read it as a gym product.</p>
+          <p>The category is black and gold. We went warm instead: a sunlit orange carton for Ashwa Resin, cream and mountain brown for the pure Shilajit, so a woman scrolling past would never read it as a gym product.</p>
           <p>We followed both cartons from dieline to press check.</p>
         </div>
       </div>
       <div class="steps">
         <figure class="rv">
-          <div class="lbl"><i>01</i><b>Proofing for test prints</b></div>
+          <div class="lbl"><i>01</i><b>Dieline, signed off</b></div>
           <!-- three stills on a slow crossfade: the signed dieline, the old Ayuttva print, the first cartons -->
           <div class="frame cycle">
             <img src="assets/dieline-signed.jpg" alt="Printed Herbius Shilajit carton dieline with a handwritten sign-off dated 25/11/25" width="960" height="1280" loading="lazy">
@@ -900,9 +915,9 @@
   <!-- ANGLES -->
   <section>
     <div class="wrap">
-      <div class="sec-label rv">GTM Strategy</div>
+      <div class="sec-label rv">Angles</div>
       <h2 class="rv">Same jar, five angles. <em>Libido won.</em></h2>
-      <p class="rv rv-d1">After initial demographic and secondary research on the category. The team decided to go with four angles targeting women and one to men. Each angle was deeply targeted with micro moments from persona's life: third coffee by 11am, hot flushes at 2am, with creaky knees, or no longer wanting sex. I designed the page for libido which resonated the most with the TG. <br><br>After initial positive results in Italy, we quickly expanded to other EU markets (UK, NL, FR &amp; US)</p>
+      <p class="rv rv-d1">We wrote to one woman at a time: on her third coffee by 11am, awake at 2am, with creaky knees, or no longer wanting sex. Each angle got its own ads in Italian, Dutch and English. Libido pulled hardest, so from July most of our effort went there.</p>
 
       <div class="angles">
         <figure class="rv">
@@ -945,7 +960,7 @@
           <tr><td>May</td><td>4</td><td>9</td></tr><tr><td>June</td><td>7</td><td>5</td></tr><tr><td>July</td><td>35</td><td>3</td></tr>
           <tr><td>August</td><td>43</td><td>30</td></tr><tr><td>September</td><td>61</td><td>15</td></tr><tr><td>October (to the 13th)</td><td>12</td><td>1</td></tr>
         </table>
-        <p class="note">Source: Meta Ad Library. 225 Herbius creatives, May to early October 2026. Libido grew from 4 creatives to 61 a month.</p>
+        <p class="note">Counted from the public Meta Ad Library: 225 Herbius creatives, May to 13 October 2026, each sorted by its headline. Libido grows from 4 creatives to 61 a month.</p>
       </figure>
 
       <div class="slot rv"><i>Result to add</i><p>What the libido angle did against the others - for example ROAS, CPA or conversion rate by angle.</p></div>
@@ -961,7 +976,7 @@
           <h2>From embarrassed <em>to checkout.</em></h2>
         </div>
         <div class="rv rv-d1">
-          <p>The libido page I designed is long on purpose. Each section answers the next thing she is thinking, in the order she would think it. This is the US version of the page; the notes break down the psychology and decisions behind every section.</p>
+          <p>The libido page is long on purpose. Each section answers the next thing she is thinking, in the order she would think it. This is the US page as it runs today; the notes break down the psychology beat by beat.</p>
         </div>
       </div>
     </div>
@@ -984,7 +999,7 @@
           <!-- eight beats, each switching on as its stretch of the page reaches mid-screen (fractions of scroll progress) -->
           <div class="ann" data-from="0" data-to=".03">
             <i>Permission</i><b>Answer the shame first</b>
-            <p>The headline and the image were specifically chosen to remove the reason to leave before naming the problem.</p>
+            <p>"You don't have to feel embarrassed about wanting a fulfilling sex life (at whatever age you are)." The headline removes the reason to leave before naming the problem.</p>
           </div>
           <div class="ann" data-from=".03" data-to=".065">
             <i>Not alone</i><b>A number makes it normal</b>
@@ -1886,5 +1901,6 @@ if(!REDUCED){ new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecti
 
 })();
 </script>
+<script src="../assets/looks.js?v=77e7fa2039" defer></script>
 </body>
 </html>

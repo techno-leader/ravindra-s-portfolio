@@ -12,6 +12,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..600&display=swap" rel="stylesheet">
+<!-- Looks: the design system's tokens and the key's style, and the look this visit is in.
+     A look stays for the visit (sessionStorage) and a reload ends it; assets/looks.js does the rest. -->
+<script>(function(){var L=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),S=L?'http://localhost:8125/':'https://system.heyrav.in/',V=L?'?v='+Date.now():'',d=document,l=null;window.HR_SYS=S;window.HR_SYSV=V;
+try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload')sessionStorage.removeItem('hr-look');l=JSON.parse(sessionStorage.getItem('hr-look')||'null');}catch(e){}
+d.write('<link rel="stylesheet" href="'+S+'css/tokens.css'+V+'"><link rel="stylesheet" href="'+S+'keycap.css'+V+'">');
+if(l&&l.world&&l.world!=='studio')d.documentElement.setAttribute('data-world',l.world);
+window.HR_LOOK=l;})();</script>
 <style>
   /* Redaction 35 is not on Google Fonts. Fontsource repackages the official
      OFL-1.1 release and serves it from jsDelivr, so it loads like any other
@@ -164,7 +171,7 @@
     font-size:var(--t-head-lg);line-height:1.05;letter-spacing:-0.035em;font-weight:var(--w-head);
     max-width:15ch;
   }
-  h1 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--ink-2);letter-spacing:-.01em;}
+  h1 em{font-family:var(--em-font,var(--serif));font-style:italic;font-weight:400;color:var(--ink-2);letter-spacing:-.01em;}
   .lede{margin-top:30px;font-size:var(--t-sub);line-height:1.55;color:var(--mut);max-width:48ch;}
   .facts{
     display:grid;grid-template-columns:repeat(3,1fr);gap:26px;
@@ -186,7 +193,7 @@
     font-size:var(--t-head);letter-spacing:-.03em;font-weight:var(--w-head);line-height:1.12;
     max-width:22ch;margin-bottom:22px;
   }
-  h2 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--ink-2);}
+  h2 em{font-family:var(--em-font,var(--serif));font-style:italic;font-weight:400;color:var(--ink-2);}
   .cols{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;}
   p{color:var(--ink-body);font-size:var(--t-body);line-height:1.7;margin-bottom:18px;max-width:62ch;}
   p strong{color:var(--ink);font-weight:600;}
@@ -534,6 +541,12 @@
   ::view-transition-group(*){animation-duration:.65s;animation-timing-function:cubic-bezier(.22,1,.36,1);}
   ::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;}
   @media (prefers-reduced-motion:reduce){@view-transition{navigation:none;}}
+
+  /* in another look (a world from the design system) headings take the world's face */
+  [data-world] :is(h1,h2,h3,.h1,.h2,.h3){font-family:var(--head-font,var(--sans));}
+  /* and the world's scene shows through: the page is clear, the content sits on the world's panel */
+  [data-world] body{background-color:transparent;}
+  [data-world] :is(#content,body > header,body > main){background-color:var(--panel,var(--paper));-webkit-backdrop-filter:var(--glass,none);backdrop-filter:var(--glass,none);}
 </style>
 <!-- Microsoft Clarity - visits, heatmaps and session recordings for heyrav.in -->
 <script type="text/javascript">
@@ -545,6 +558,8 @@
 </script>
 <!-- owner-only copy editor: loads only on a device that has unlocked it, or with #edit -->
 <script>(function(){try{if(localStorage.getItem('hr-edit')||/(^|[#&?])edit($|[&=])/.test(location.hash+location.search)){var E=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8125/':'https://system.heyrav.in/';window.HR_EDIT={repo:'ravindra-s-portfolio',site:'heyrav.in',scope:'body > header, main',src:'case-viewryt.html',slug:'case-viewryt',root:'/',css:E+'heyrav.css'};var s=document.createElement('script');s.src=E+'js/edit.bundle.js'+(E.indexOf('localhost')>0?'?t='+Date.now():'');document.head.appendChild(s)}}catch(e){}})();</script>
+<!-- the look's world, after the page's own styles so its tokens win -->
+<script>(function(){var l=window.HR_LOOK;if(l&&l.world&&l.world!=='studio')document.write('<link rel="stylesheet" id="hr-worlds-css" href="'+window.HR_SYS+'worlds.css'+window.HR_SYSV+'">');})();</script>
 </head>
 <body>
 <div class="progress" id="progress"></div><div class="progress-head" id="progressHead"></div>
@@ -1218,6 +1233,7 @@ document.querySelectorAll('.ev-scrolly').forEach(evidenceReel);
   "iCardW": 240
 };</script>
 <script src="assets/scroll-nav.js?v=e93f4471fa" data-mount defer></script>
-<script src="assets/case-fx.js?v=b4f071b087"></script>
+<script src="assets/case-fx.js?v=7cfdf60799"></script>
+<script src="assets/looks.js?v=77e7fa2039" defer></script>
 </body>
 </html>

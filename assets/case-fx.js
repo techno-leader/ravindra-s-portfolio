@@ -417,7 +417,11 @@
       uHoverColMix:{value:1}, uHoverColR:{value:0.6}, uHoverAlpha:{value:0.6},
       uGA:{value:new THREE.Vector3(0.62,0.20,20)},
       uGB:{value:new THREE.Vector3(0.62,0.20,20)},
-      uHuePath:{value:2}, uGradSrc:{value:0}
+      uHuePath:{value:2}, uGradSrc:{value:0},
+      /* a world's brush (see BRUSH): its colours, the particle's shape and a grid it snaps to */
+      uWorld:{value:0}, uInkA:{value:new THREE.Color()}, uInkB:{value:new THREE.Color()},
+      uGradA:{value:new THREE.Color()}, uGradB:{value:new THREE.Color()},
+      uShape:{value:0}, uSnap:{value:0}, uRes:{value:new THREE.Vector2(1,1)}, uAlphaK:{value:1}
     },
     vertexShader:`
       attribute vec3 aTarget; attribute vec2 aUV; attribute float aSeed;
@@ -433,6 +437,7 @@
       uniform int uHoverMode,uHuePath,uGradSrc;
       uniform vec3 uBase,uGA,uGB;
       uniform vec2 uPointer,uPointerW;
+      uniform float uWorld,uSnap,uShape,uAlphaK; uniform vec3 uInkA,uInkB,uGradA,uGradB; uniform vec2 uRes;
       varying vec3 vColor; varying float vAlpha;
       `+OKLCH+`
       void main(){
@@ -534,6 +539,13 @@
            as a cloud rather than dissolving into nothing */
         gl_PointSize = uSize*(1. + uLooseBoost*(1.-s))*uScale/max(-mv.z, .001)
                      * mix(1., .25 + .75*env, uLifeSize*uLifeMix*uDrift);
+        /* a world with a grid (Pixel's pixels, Kolam's dots) lays every particle on it */
+        if(uSnap > 0.){
+          vec2 px = (gl_Position.xy/gl_Position.w*.5 + .5)*uRes;
+          px = (floor(px/uSnap) + .5)*uSnap;
+          gl_Position.xy = (px/uRes*2. - 1.)*gl_Position.w;
+          gl_PointSize = (uShape > .5 && uShape < 1.5) ? uSnap - 1. : uSnap*.62; /* pixels with a hairline between; dots kept apart */
+        }
 
         /* ---- colour ------------------------------------------------
            Resting state is MONOCHROME: one picked OKLCH hue, with the
@@ -545,6 +557,8 @@
         float Le = clamp(uBase.x + uInkShade*(1.-uBase.x)*(1.-ink), 0., 1.);
         float Ce = uBase.y*mix(1. - .55*uInkShade, 1., ink);
         vec3 baseCol = mix(aColor, oklch2rgb(vec3(Le, Ce, uBase.z)), uMonoMix);
+        /* in a world: its ink for the dense marks, a paler tone of it for the light ones */
+        baseCol = mix(baseCol, mix(uInkB, uInkA, ink), uWorld);
 
         /* ---- hover gradient ----------------------------------------
            Independent of uHoverMode, so colour can respond to the cursor
@@ -572,6 +586,7 @@
           mix(uGA.x, uGB.x, g),
           mix(uGA.y, uGB.y, g),
           uGA.z + dh*g));
+        grad = mix(grad, mix(uGradA, uGradB, g), uWorld);
         vColor = mix(baseCol, grad, cInfl*uHoverColMix);
 
         /* ink drives opacity, so the pupil reads solid and the
@@ -592,16 +607,18 @@
 
         /* life last, so a dying particle still fades even under the
            cursor's opacity lift */
-        vAlpha *= lifeE;
+        vAlpha *= lifeE*mix(1., uAlphaK, uWorld); /* many particles share a grid cell: a world can thin them so tone survives */
       }`,
     fragmentShader:`
       precision highp float;
-      uniform float uEdge;
+      uniform float uEdge; uniform float uShape;
       varying vec3 vColor; varying float vAlpha;
       void main(){
         vec2 c = gl_PointCoord - .5;
         float d = dot(c,c);
+        if(uShape > .5 && uShape < 1.5){ gl_FragColor = vec4(vColor, vAlpha); return; } /* a square: a pixel, a fleck of card */
         if(d > .25) discard;
+        if(uShape > 1.5){ float g = 1. - d*4.; gl_FragColor = vec4(vColor, g*g*vAlpha); return; } /* a soft glow */
         gl_FragColor = vec4(vColor, smoothstep(.25, uEdge, d)*vAlpha);
       }`
   }); }
@@ -668,13 +685,51 @@
   }
 
   const halfTan = Math.tan(FOV*Math.PI/360);
+  /* ---- worlds ----------------------------------------------------
+     On a page in one of the design system's worlds (data-world on <html>)
+     the illustrations take that world's brush: its own ink and colours,
+     read from its tokens and chips so light and dark both follow, and its
+     own mark - Pixel's pixels and Kolam's dots laid on a grid, Paper
+     Pixel's square flecks of card, a soft glow under Aurora's sky and in
+     Sunken's water. The canvas clears to nothing, so the world shows
+     through. Studio is untouched: every number above still holds. */
+  const BRUSH = {
+    pixel:  {shape:1, snap:6, alpha:.32},
+    paper:  {shape:1, snap:0},
+    kolam:  {shape:0, snap:7, edge:.2, alpha:.7},
+    aurora: {shape:2, snap:0},
+    sunken: {shape:2, snap:0}
+  };
+  const root = document.documentElement;
+  function tok(n, fb){ const v = getComputedStyle(root).getPropertyValue(n).trim(); return v || fb; }
+  function brushOne(o){
+    const w = root.dataset.world, b = w && BRUSH[w], u = o.mat.uniforms;
+    if(!b){
+      u.uWorld.value = 0; u.uShape.value = 0; u.uSnap.value = 0; u.uEdge.value = P.edge;
+      o.rd.setClearColor(o.clear, 1);
+    } else {
+      const ink = tok('--ink', '#161616'), paper = tok('--paper', '#ffffff'), acc = tok('--accent', ink);
+      const chips = ((window.HR_WORLDS || []).find(x => x.id === w) || {}).chips || [acc, acc, ink];
+      u.uWorld.value = 1; u.uShape.value = b.shape; u.uSnap.value = b.snap;
+      u.uEdge.value = b.edge != null ? b.edge : P.edge; u.uAlphaK.value = b.alpha || 1;
+      u.uInkA.value.setStyle(ink);
+      u.uInkB.value.setStyle(ink).lerp(new THREE.Color().setStyle(paper), .55);
+      u.uGradA.value.setStyle(chips[1] || acc); u.uGradB.value.setStyle(chips[2] || acc);
+      o.rd.setClearColor(0x000000, 0);
+    }
+    if(reduce && o.ready && o.on) draw(o, P.formEnd);
+  }
+  const brushAll = () => inst.forEach(brushOne);
+  addEventListener('worldchange', () => requestAnimationFrame(brushAll));
+  new MutationObserver(() => requestAnimationFrame(brushAll)).observe(root, {attributes:true, attributeFilter:['data-world','data-theme']});
+
   const inst = [];
 
   canvases.forEach(cv => {
     const key = cv.dataset.fx;
     if(!SRC[key]) return;
     /* same guard as the hero background: skip the canvas, keep the page */
-    let rd; try{ rd = new THREE.WebGLRenderer({canvas:cv, antialias:false}); }
+    let rd; try{ rd = new THREE.WebGLRenderer({canvas:cv, antialias:false, alpha:true}); }
     catch(err){ cv.style.display = 'none'; return; }
     rd.setPixelRatio(Math.min(window.devicePixelRatio, 1));
     /* data-mode="bg": a page background - formed and kept formed, slowed by
@@ -786,6 +841,7 @@
     function size(){
       const w = cv.clientWidth||600, h = cv.clientHeight||450;
       rd.setSize(w, h, false);
+      mat.uniforms.uRes.value.set(cv.width || w, cv.height || h);
       /* the image lattice follows the canvas across the 3:1 / 2:1 step */
       if(src.img && Math.abs(aspectOf() - A) > .01){
         A = aspectOf();
@@ -833,7 +889,9 @@
       if(reduce && o.on && o.ready && !o.drawn){ o.drawn = true; draw(o, P.formEnd); }
     }, {threshold:.05}).observe(cv);
 
+    o.clear = clear;
     inst.push(o);
+    brushOne(o);
   });
 
   function draw(o, form){

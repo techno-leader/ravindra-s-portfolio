@@ -16,6 +16,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..600&display=swap" rel="stylesheet">
+<!-- Looks: the design system's tokens and the key's style, and the look this visit is in.
+     A look stays for the visit (sessionStorage) and a reload ends it; assets/looks.js does the rest. -->
+<script>(function(){var L=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),S=L?'http://localhost:8125/':'https://system.heyrav.in/',V=L?'?v='+Date.now():'',d=document,l=null;window.HR_SYS=S;window.HR_SYSV=V;
+try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload')sessionStorage.removeItem('hr-look');l=JSON.parse(sessionStorage.getItem('hr-look')||'null');}catch(e){}
+d.write('<link rel="stylesheet" href="'+S+'css/tokens.css'+V+'"><link rel="stylesheet" href="'+S+'keycap.css'+V+'">');
+if(l&&l.world&&l.world!=='studio')d.documentElement.setAttribute('data-world',l.world);
+window.HR_LOOK=l;})();</script>
 <style>
   /* Redaction 35 is not on Google Fonts. Fontsource repackages the official
      OFL-1.1 release and serves it from jsDelivr, so it loads like any other
@@ -138,6 +145,8 @@
   canvas#gl{
     position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;display:block;z-index:0;
   }
+  /* in another look the world brings its own sky: the aurora steps aside */
+  [data-world] canvas#gl{visibility:hidden;}
 
   /* ---------- the code field ----------
      Rain that only exists while the word is glitching: it sits above the
@@ -260,7 +269,7 @@
   .hero-cred .nb{white-space:nowrap;}
   /* stepped at 1180/900/640 rather than clamp() - a clamp lands on off-scale sizes */
   h1{
-    font-family:var(--sans);
+    font-family:var(--head-font,var(--sans));
     font-size:var(--t-head-lg);
     /* a token, not a literal: the loader's picker drum has to collapse to
        exactly this line box on landing, and a second copy of the number would
@@ -280,7 +289,7 @@
      so it still reads as a word in the sentence. .hero is
      pointer-events:none, so it has to opt back in. */
   h1 .convert{
-    font-family:var(--serif);
+    font-family:var(--em-font,var(--serif));
     color:var(--ink-2);
     font-style:italic;
     font-weight:400;
@@ -489,8 +498,8 @@
   .sec-head{display:flex;align-items:center;gap:20px;margin-bottom:24px;}
   .sec-head::before,
   .sec-head::after{content:"";flex:1;height:1px;background:var(--line);}
-  .sec-head h2{font-family:var(--sans);font-size:var(--t-head);letter-spacing:-.03em;font-weight:var(--w-head);line-height:1.12;}
-  h2 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--ink-2);}
+  .sec-head h2{font-family:var(--head-font,var(--sans));font-size:var(--t-head);letter-spacing:-.03em;font-weight:var(--w-head);line-height:1.12;}
+  h2 em{font-family:var(--em-font,var(--serif));font-style:italic;font-weight:400;color:var(--ink-2);}
 
   /* inline glossary: a term the reader may not know, defined in place on click
      so the sentence stays short and nobody has to leave the page */
@@ -532,7 +541,7 @@
      px under the section divider and read as a doubled hairline */
   .case + .case{border-top:1px solid var(--line);}
   .case.flip .case-visual{order:-1;}
-  .case h3{font-family:var(--sans);font-size:var(--t-sub-lg);letter-spacing:-.025em;font-weight:var(--w-head);line-height:1.12;margin-bottom:14px;}
+  .case h3{font-family:var(--head-font,var(--sans));font-size:var(--t-sub-lg);letter-spacing:-.025em;font-weight:var(--w-head);line-height:1.12;margin-bottom:14px;}
   .case p{color:var(--mut);font-size:var(--t-body);line-height:1.62;margin-bottom:20px;max-width:50ch;}
   .case p strong{color:var(--ink);font-weight:600;}
   .did{list-style:none;margin:0 0 26px;}
@@ -713,6 +722,21 @@
   /* ---- about ---- */
   /* no border-top: the .sec-head rules already draw a hairline through the
      heading, and a second one 24px below read as a doubled rule */
+  /* ================= the magic button =================
+     One line and one key. R anywhere, or the key, turns the whole site into
+     another look; the key and the switching come from the design system. */
+  .magic{display:grid;justify-items:center;gap:20px;text-align:center;}
+  .magic-line{font-family:var(--head-font,var(--sans));font-size:var(--t-head);letter-spacing:-.03em;font-weight:var(--w-head);line-height:1.12;text-wrap:balance;}
+  .magic-a,.magic-b,.magic-key{display:block;}
+  /* the key is the R of the sentence, on a line of its own between the two halves. Its row is a
+     fixed size and the line above it can't wrap, so a world's fonts never move the key. */
+  .magic-a{white-space:nowrap;height:1.12em;}
+  .magic-key{--kc-w:clamp(150px,18vw,200px);height:calc(var(--kc-w) * .7);display:grid;place-items:center;}
+  .magic .keycap{--kc:var(--kc-w);margin:0;}
+  .magic-line{font-size:min(var(--t-head),7.4vw);}
+  .magic-note{font-family:var(--label-font,var(--mono));font-size:var(--t-label);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);}
+  .magic-note .touch{display:none;}
+  @media (hover:none){.magic-note .keys{display:none;}.magic-note .touch{display:inline;}}
   .about-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:64px;padding-top:var(--case-pad);}
   .about-grid p{color:var(--mut);font-size:var(--t-body);line-height:1.72;margin-bottom:18px;}
   .about-grid p strong{color:var(--ink);font-weight:600;}
@@ -969,6 +993,17 @@
   ::view-transition-group(*){animation-duration:.65s;animation-timing-function:cubic-bezier(.22,1,.36,1);}
   ::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;}
   @media (prefers-reduced-motion:reduce){@view-transition{navigation:none;}}
+
+  /* in another look (a world from the design system) headings take the world's face */
+  [data-world] :is(h1,h2,h3,.h1,.h2,.h3){font-family:var(--head-font,var(--sans));}
+  /* and the world's scene shows through: the page is clear, the content sits on the world's panel */
+  [data-world] body{background-color:transparent;}
+  [data-world] #content{background-color:var(--panel,var(--paper));-webkit-backdrop-filter:var(--glass,none);backdrop-filter:var(--glass,none);}
+  /* the work in a world: frames take the world's own edge, corners and lift; the grid rests in
+     the world's duotone (assets/looks.js draws #hr-duo) and still shows its true colour on hover */
+  [data-world] .fx-wrap,[data-world] .about-frame img{background:transparent;border:var(--bw,1px) var(--bs,solid) var(--line);border-radius:var(--r-lg);box-shadow:var(--lift,none);}
+  [data-world] .tile img{filter:url(#hr-duo) var(--grade,brightness(1));}
+  [data-world] .tile.lit img,[data-world] .tile.hint img{filter:none;}
 </style>
 <!-- Microsoft Clarity - visits, heatmaps and session recordings for heyrav.in -->
 <script type="text/javascript">
@@ -980,6 +1015,8 @@
 </script>
 <!-- owner-only copy editor: loads only on a device that has unlocked it, or with #edit -->
 <script>(function(){try{if(localStorage.getItem('hr-edit')||/(^|[#&?])edit($|[&=])/.test(location.hash+location.search)){var E=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8125/':'https://system.heyrav.in/';window.HR_EDIT={repo:'ravindra-s-portfolio',site:'heyrav.in',scope:'#hero, main',src:'index.html',slug:'index',root:'/',css:E+'heyrav.css'};var s=document.createElement('script');s.src=E+'js/edit.bundle.js'+(E.indexOf('localhost')>0?'?t='+Date.now():'');document.head.appendChild(s)}}catch(e){}})();</script>
+<!-- the look's world, after the page's own styles so its tokens win -->
+<script>(function(){var l=window.HR_LOOK;if(l&&l.world&&l.world!=='studio')document.write('<link rel="stylesheet" id="hr-worlds-css" href="'+window.HR_SYS+'worlds.css'+window.HR_SYSV+'">');})();</script>
 </head>
 <body>
 
@@ -1307,8 +1344,8 @@ window.__loaderInfo = { skipped:false, MIN_W, DUR,
       <!-- Dentomate -->
       <article class="case flip" id="dentomate">
         <div class="case-info rv">
-          <h3>Dentomate - a CRM solution for Indian dental clinics</h3>
-          <p>A platform I <strong>founded, designed and built</strong> to end the ₹6–15k/month WhatsApp bills Indian dental clinics pay to message patients - and bring them back automatically.</p>
+          <h3>Dentomate - killing the "WhatsApp tax" for Indian dental clinics</h3>
+          <p>A platform I <strong>founded, designed and built</strong> to end the ₹6–15k/month "WhatsApp tax" Indian dental clinics pay to message patients - and bring them back automatically.</p>
           <a class="case-link" href="case-dentomate.html" aria-label="View the Dentomate case study">Explore Case Study<svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></a>
         </div>
         <div class="case-visual rv rv-vis rv-d1">
@@ -1335,8 +1372,8 @@ window.__loaderInfo = { skipped:false, MIN_W, DUR,
       <!-- TAE Ad Studio - special project, film instead of a case study -->
       <article class="case wide" id="ad-studio">
         <div class="case-info rv">
-          <h3>TAE Ad Studio - agentic engine for Meta ads</h3>
-          <p>An app concept I <strong>ideated and built</strong> that grew into an agentic content engine. It reads performance data and makes on-brand ads that convert. Actively used to make variants, accurate translations for different languages with 80+ ads on peak days.</p>
+          <h3>TAE Ad Studio - from one brief to every market</h3>
+          <p>An app concept I <strong>ideated and built</strong> that grew into an agentic content engine. It reads performance data and makes on-brand ads that convert. The app helps conceptualize, makes variants, translates for different geographies and learns from every round of feedback.</p>
         </div>
         <div class="case-visual rv rv-vis rv-d1">
           <div class="vid is-paused">
@@ -1385,6 +1422,14 @@ window.__loaderInfo = { skipped:false, MIN_W, DUR,
           <img src="assets/about/frame.webp" alt="The Ravindra Pratap mark, framed on a sunlit wall" loading="lazy" width="1200" height="1200">
         </figure>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= THE MAGIC BUTTON ================= -->
+  <section id="magic" aria-labelledby="magic-h">
+    <div class="wrap magic">
+      <h2 id="magic-h" class="magic-line rv"><span class="magic-a">This site converts.</span> <span class="magic-key"><button class="keycap" type="button" data-world-random data-glyph="mark" aria-keyshortcuts="r" aria-label="R: a new look"><span class="keycap-glyph">R</span></button></span> <span class="magic-b">is your magic button.</span></h2>
+      <p class="magic-note rv rv-d1"><span class="keys">Esc to go back</span><span class="touch">Reload to go back</span></p>
     </div>
   </section>
 
@@ -2428,6 +2473,7 @@ tiles.forEach(t => {
   apply();
 })();
 </script>
-<script src="assets/case-fx.js?v=b4f071b087"></script>
+<script src="assets/case-fx.js?v=7cfdf60799"></script>
+<script src="assets/looks.js?v=77e7fa2039" defer></script>
 </body>
 </html>
