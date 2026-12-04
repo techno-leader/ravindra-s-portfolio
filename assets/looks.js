@@ -17,6 +17,7 @@
   const SYS = window.HR_SYS || 'https://system.heyrav.in/', V = window.HR_SYSV || '';
   const HERE = (document.currentScript && document.currentScript.src) ? new URL('.', document.currentScript.src).href : 'assets/';
   const saved = window.HR_LOOK || null;
+  document.documentElement.dataset.wSound = 'off'; // a world's sound waits until a visitor asks for it
   const idle = fn => (window.requestIdleCallback || (f => setTimeout(f, 300)))(fn, { timeout: 2500 });
   const css = (href, id) => new Promise(res => {
     if (document.getElementById(id)) return res();
@@ -62,11 +63,48 @@
      assets/worlds/<id>.css + .js. The css is also linked from the head when a page opens
      already in that world, so nothing shows in Studio first; the js registers HR_SKINS[id]. */
   const SKINS = ['sunken'];
-  const SKV = V || '?v=f13ae68e1e';
+  const SKV = V || '?v=86c3b347cd';
   const skinLoad = id => () => Promise.all([css(HERE + 'worlds/' + id + '.css' + SKV, 'hr-skin-' + id), js(HERE + 'worlds/' + id + '.js' + SKV)]).then(() => (window.HR_SKINS || {})[id]);
+
+  /* ---- the look you're in, and the way back ----
+     Esc isn't there on a phone and isn't obvious on a laptop, so while a look is on, a small
+     label in the corner names it and holds the way back. It follows the world's own tokens. */
+  let tag = null;
+  function lookTag(look) {
+    const W = window.heyravWorlds; if (!W) return;
+    const on = look && look !== 'studio';
+    if (!on) { if (tag) { tag.classList.add('hr-tag-out'); const t = tag; tag = null; setTimeout(() => t.remove(), 320); } return; }
+    const L = LIGHTS.find(l => 'light-' + l[0] === look), w = (W.list ? W.list() : []).find(x => x.id === look);
+    const name = L ? L[2] : (w && w.name) || look;
+    if (!tag) {
+      tag = document.createElement('div'); tag.className = 'hr-tag'; tag.setAttribute('role', 'status');
+      tag.innerHTML = '<span class="hr-tag-k" aria-hidden="true">R</span><span class="hr-tag-n"></span><button type="button" class="hr-tag-b" aria-label="Back to the site as it ships"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></svg></button>';
+      tag.querySelector('.hr-tag-b').addEventListener('click', () => { const W2 = window.heyravWorlds; if (W2 && !W2.back()) W2.look('studio'); });
+      document.body.append(tag);
+    }
+    tag.querySelector('.hr-tag-n').textContent = name;
+  }
+  if (!document.getElementById('hr-tag-css')) {
+    const st = document.createElement('style'); st.id = 'hr-tag-css';
+    st.textContent = `.hr-tag{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:59;display:flex;align-items:center;gap:10px;height:44px;padding:0 4px 0 6px;border-radius:999px;
+      background:var(--panel,var(--paper));color:var(--ink);box-shadow:inset 0 0 0 1px var(--line),var(--lift,0 6px 18px -10px rgba(0,0,0,.35));font:500 11px/1 var(--label-font,var(--mono,ui-monospace,monospace));letter-spacing:.1em;text-transform:uppercase;
+      animation:hr-tag-in .32s cubic-bezier(.22,1,.36,1) both;}
+    .hr-tag.hr-tag-out{animation:hr-tag-in .28s ease reverse both;}
+    .hr-tag-k{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line-2),inset 0 -2px 0 var(--line-2);font-weight:600;color:var(--ink-2);}
+    .hr-tag-b{all:unset;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;cursor:pointer;color:var(--ink-2);}
+    .hr-tag-b svg{width:16px;height:16px;fill:currentColor;}
+    .hr-tag-b:focus-visible{box-shadow:0 0 0 2px var(--focus,var(--ink));}
+    @media (hover:hover) and (pointer:fine){.hr-tag-b:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent);}}
+    @keyframes hr-tag-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    @media (prefers-reduced-motion:reduce){.hr-tag,.hr-tag.hr-tag-out{animation:none;}}
+    @media print{.hr-tag{display:none;}}`;
+    document.head.append(st);
+  }
 
   function start() {
     const W = window.heyravWorlds; if (!W) return;
+    addEventListener('lookchange', e => lookTag(e.detail.look));
+    lookTag(W.currentLook ? W.currentLook() : null);
     if (W.skin) SKINS.forEach(id => W.skin(id, skinLoad(id)));
     LIGHTS.forEach(l => W.addLook(lightLook(l)));
     W.home('studio'); // Esc is always the site as it ships

@@ -99,3 +99,58 @@
 
 /* words straight on the water keep a halo of the water's own colour, so kelp and rock never sit behind a letter */
 [data-world="sunken"] :is(.hero h1,.sec-head h2,.magic-line,.cap h2,.magic-note,.hero-cred){text-shadow:0 0 22px var(--paper),0 0 8px color-mix(in srgb,var(--paper) 80%,transparent),0 0 2px color-mix(in srgb,var(--paper) 60%,transparent);}
+
+/* ---------- case studies: a channel of clear water to read in ----------
+   A long read can't sit on kelp and rock, and a stack of boxes would wall the sea off.
+   The reading column is a channel of calmer, clearer water instead: the scene behind it is
+   softened and lightened, its edges feather out into the sea, and the reef stays visible
+   down both sides. */
+[data-world="sunken"].sk-live :is(body > header,body > main){position:relative;isolation:isolate;}
+[data-world="sunken"].sk-live :is(body > header,body > main)::before{content:"";position:absolute;z-index:-1;pointer-events:none;
+  top:0;bottom:0;left:50%;width:min(100%,1320px);transform:translateX(-50%);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--sk-glass) 82%,transparent),color-mix(in srgb,var(--sk-glass) 82%,transparent));
+  -webkit-backdrop-filter:blur(9px) saturate(1.1);backdrop-filter:blur(9px) saturate(1.1);
+  -webkit-mask:linear-gradient(90deg,transparent,#000 110px,#000 calc(100% - 110px),transparent);mask:linear-gradient(90deg,transparent,#000 110px,#000 calc(100% - 110px),transparent);}
+/* the header's channel opens out of the surface: it fades in from the top */
+[data-world="sunken"].sk-live body > header::before{-webkit-mask:linear-gradient(90deg,transparent,#000 110px,#000 calc(100% - 110px),transparent),linear-gradient(180deg,transparent,#000 60%);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent,#000 110px,#000 calc(100% - 110px),transparent) intersect,linear-gradient(180deg,transparent,#000 60%);}
+@media (max-width:760px){[data-world="sunken"].sk-live :is(body > header,body > main)::before{width:100%;-webkit-mask:none;mask:none;}}
+/* titles on case pages set like the home page's */
+[data-world="sunken"] :is(body > header h1){font-weight:400;letter-spacing:-.02em;}
+[data-world="sunken"] :is(body > header h1) em{color:var(--accent);}
+
+/* ---------- the scroll nav is an instrument, like the depth gauge ---------- */
+[data-world="sunken"] .snav{--sn-bg:var(--sk-glass) !important;--sn-fg:var(--ink) !important;--sn-accent:var(--accent) !important;--sn-rest:var(--ink-3) !important;--sn-mut:var(--mut) !important;
+  --sn-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line),0 12px 28px -16px rgba(3,40,52,.6) !important;}
+[data-world="sunken"] :is(.snav-i.sn-act,.snav-i.sn-open,.snav-i.sn-ann){box-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line),0 12px 28px -16px rgba(3,40,52,.6);
+  -webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);}
+[data-world="sunken"] .snav .sn-num,[data-world="sunken"] .snav-head{font-family:var(--label-font);letter-spacing:.08em;}
+[data-world="sunken"] .snav-row.sn-on .sn-pb i{background:var(--sk-nacre);}
+
+/* ---------- small things that were still Studio ---------- */
+/* the reading-progress hairline at the top of case pages: a thread of pearl */
+[data-world="sunken"] :is(.progress,.progress-head){background:var(--sk-nacre) !important;box-shadow:none !important;}
+/* pull quotes in the world's serif italic */
+[data-world="sunken"] :is(blockquote,.quote,q) :is(p,span){font-family:var(--em-font,var(--serif));font-style:italic;}
+/* the scrollbar thumb stays visible in the deep */
+[data-world="sunken"]{scrollbar-color:color-mix(in srgb,var(--accent) 38%,transparent) transparent;}
+/* before the sea has drawn its first frame, the page is already water, not paper */
+[data-world="sunken"]:not(.sk-live) body{background:linear-gradient(180deg,#bff0ea 0,#8fd3d0 30vh,#3f8f9c 120vh,#0d3c4e 260vh,#031726 420vh) fixed;}
+
+/* the label naming the look, in the corner opposite the depth gauge: a strip of water glass */
+[data-world="sunken"] .hr-tag{background:var(--sk-glass);box-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line),0 12px 28px -16px rgba(3,40,52,.6);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink-2);}
+[data-world="sunken"] .hr-tag-k{border-radius:50%;box-shadow:none;background:radial-gradient(circle at 35% 30%,#fff 0 14%,transparent 40%),var(--sk-nacre);color:#0a2a30;}
+
+/* ---------- case figures: no paper plates; slabs of glass in the water ----------
+   The screenshots are the evidence, so their own pixels keep true colour; only what holds
+   them belongs to the sea: a clear slab with light along its top edge and a soft shadow. */
+[data-world="sunken"] :is(.mat,.jr-img,.ia-tree,.frame,.slides,.sys .stage,.shot){background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 40%,transparent),var(--sk-glass-2) !important;
+  border-color:transparent !important;box-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line),0 26px 60px -38px rgba(3,40,52,.6);}
+[data-world="sunken"] :is(.mat > img,.jr-img img,.shot > img){border-color:var(--line) !important;box-shadow:0 1px 0 var(--sk-rim);}
+[data-world="sunken"] .ia-leaf{background:var(--sk-glass) !important;border-color:var(--line) !important;}
+[data-world="sunken"] :is(.device,.phone,.ev-phone){box-shadow:inset 0 0 0 1px var(--sk-rim),0 30px 70px -40px rgba(3,40,52,.7) !important;}
+[data-world="sunken"]:is([data-sk-deep],[data-theme="dark"]) .hr-tag{background:rgba(3,22,36,.86);}
+/* a phone shows another site: its screen keeps that site's own white at any depth */
+[data-world="sunken"] .shot:not(.dark) .ev-screen{background:#fff;}
+[data-world="sunken"] .shot:not(.dark) .wire i{background:#e6ecee;}
