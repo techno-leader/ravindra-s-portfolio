@@ -185,17 +185,11 @@ window.HR_LOOK=l;})();</script>
   @media (hover:hover) and (pointer:fine){.facts a:hover{color:var(--ink);border-bottom-color:var(--ink-3);}}
 
   section{padding:84px 0 10px;}
-  .sec-label{
-    display:flex;align-items:center;gap:14px;margin-bottom:30px;
-    font-family:var(--mono);font-size:var(--t-label);letter-spacing:.24em;color:var(--ink-3);text-transform:uppercase;
-  }
-  .sec-label::after{content:"";flex:1;height:1px;background:var(--line);}
   h2{
     font-family:var(--sans);
     font-size:var(--t-head);letter-spacing:-.03em;font-weight:var(--w-head);line-height:1.12;
     max-width:22ch;margin-bottom:22px;
   }
-  h2 em{font-family:var(--em-font,var(--serif));font-style:italic;font-weight:400;color:var(--ink-2);}
   .cols{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;}
   p{color:var(--ink-body);font-size:var(--t-body);line-height:1.7;margin-bottom:18px;max-width:62ch;}
   p strong{color:var(--ink);font-weight:600;}
@@ -235,18 +229,6 @@ window.HR_LOOK=l;})();</script>
     font-size:var(--t-sub-lg);line-height:1.3;color:var(--ink);letter-spacing:-.01em;
     margin:34px 0;max-width:26ch;
   }
-
-  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:26px 0 20px;}
-  /* cards are read, not clicked - flat surface, hairline border, no hover state */
-  .card{
-    border:1px solid var(--line);border-radius:var(--r-md);padding:20px;
-    background:var(--paper);
-  }
-  .card i{display:block;font-style:normal;font-family:var(--mono);font-size:var(--t-label);letter-spacing:.14em;color:var(--ink-3);margin-bottom:10px;text-transform:uppercase;}
-  .card b{display:block;font-family:var(--sans);font-size:var(--t-sub);font-weight:var(--w-head);line-height:1.2;margin-bottom:10px;letter-spacing:-.015em;}
-  .card p{font-size:var(--t-body);line-height:1.6;margin:0;color:var(--mut);}
-  /* no subhead, so the sentence itself has to carry the card */
-  .card.plain p{color:var(--ink);}
 
   figure{
     position:relative;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;margin:38px 0;
@@ -293,6 +275,7 @@ window.HR_LOOK=l;})();</script>
     display:grid;grid-template-columns:repeat(3,1fr);gap:34px;align-items:start;
   }
   .impact > div + div{border-left:1px solid var(--line);padding-left:34px;}
+  .impact.two{grid-template-columns:repeat(2,1fr);}
   .impact b{display:block;font-family:var(--sans);font-size:var(--t-sub-lg);letter-spacing:-.03em;font-weight:var(--w-head);font-variant-numeric:tabular-nums;line-height:1;margin-bottom:12px;}
   .impact .lead b{color:var(--ink-2);}
   /* the labels are read, not scanned, so they are body copy rather than chrome */
@@ -336,7 +319,7 @@ window.HR_LOOK=l;})();</script>
   footer .sig img{display:block;height:32px;width:auto;}
 
   /* --- annotated phone-scroll showcase --- */
-  .scrolly{position:relative;height:560vh;}
+  .scrolly{position:relative;height:640vh;}
   /* notes sit in a rail to the left of the phone and read into it, so each one
      lines up with the stretch of page it is talking about */
   .scrolly .stage{
@@ -490,7 +473,7 @@ window.HR_LOOK=l;})();</script>
     .pull{font-size:var(--t-sub);}
     .cols{grid-template-columns:1fr;gap:26px;}
     .facts{grid-template-columns:repeat(2,1fr);}
-    .impact{grid-template-columns:1fr;gap:28px;}
+    .impact,.impact.two{grid-template-columns:1fr;gap:28px;}
     .impact > div + div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:28px;}
     /* four across in a 812px column is ~190px per ad, below the point where
        the headline inside each one is legible. Two rows of two instead. */
@@ -508,7 +491,6 @@ window.HR_LOOK=l;})();</script>
     header{padding:140px 0 60px}
     /* two columns leaves a ragged orphan and splits short labels across lines */
     .facts{grid-template-columns:1fr;gap:20px;}
-    .cards{grid-template-columns:1fr;}
     figure{padding:20px;}
     /* four 1:1 ads in a 276px column are ~57px each - unreadable. Stack them. */
     .ads img{flex:1 1 100%;}
@@ -541,8 +523,6 @@ window.HR_LOOK=l;})();</script>
   .slot{border:1px dashed var(--ink-3);border-radius:var(--r-md);padding:18px 20px;margin:28px 0 0;}
   .slot i{display:block;font-style:normal;font-family:var(--mono);font-size:var(--t-label);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px;}
   .slot p{margin:0;color:var(--mut);}
-  .todo{display:inline-block;font-family:var(--mono);font-size:var(--t-label);letter-spacing:.1em;text-transform:uppercase;
-    color:var(--ink-2);border:1px dashed var(--ink-3);border-radius:var(--r-sm);padding:1px 6px;margin-left:6px;vertical-align:.1em;}
 
   /* two product shots side by side */
   .pair{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
@@ -550,8 +530,11 @@ window.HR_LOOK=l;})();</script>
   .pair img{display:block;width:100%;height:auto;border-radius:var(--r-md);border:1px solid var(--line);}
 
   /* the gap: the argument on the left, the page's own myth card on the right */
-  .gap-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:56px;align-items:start;margin-top:44px;}
-  .gap-row > p{margin:0;}
+  .gap-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:56px;align-items:start;}
+  .gap-row p{margin:0;}
+  .gap-row p + p{margin-top:18px;}
+  /* the product: the two jars beside the paragraph that names them */
+  .product{margin-top:56px;}
 
   /* the category shelf: competitors' own product shots, brand marks blurred */
   figure.shelf{display:block;margin:0 0 56px;padding:0;border:0;background:none;overflow:visible;border-radius:0;}
@@ -585,7 +568,7 @@ window.HR_LOOK=l;})();</script>
   .legend span{display:inline-flex;align-items:center;gap:8px;}
   .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--ink);}
   .legend i.oth{background:var(--chart-other);}
-  .bars{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;height:300px;align-items:end;
+  .bars{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;height:300px;align-items:end;
     border-bottom:1px solid var(--line);}
   .bar{position:relative;height:100%;display:flex;flex-direction:column-reverse;gap:2px;outline:none;}
   .bar i{display:block;flex:none;}
@@ -593,7 +576,7 @@ window.HR_LOOK=l;})();</script>
   .bar .oth{height:calc(var(--oth) / 80 * 100%);background:var(--chart-other);border-radius:4px 4px 0 0;}
   .bar .val{position:relative;flex:none;text-align:center;font-family:var(--mono);font-size:var(--t-label);color:var(--ink-2);padding-bottom:6px;}
   .bar .val b{color:var(--ink);font-weight:600;}
-  .months{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:10px;}
+  .months{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:10px;}
   .months span{text-align:center;font-family:var(--mono);font-size:var(--t-label);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);}
   .tip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:5;width:max-content;max-width:280px;
     background:var(--paper);border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:var(--shadow-pop);padding:10px 12px;
@@ -607,9 +590,6 @@ window.HR_LOOK=l;})();</script>
   .note{font-size:var(--t-body);line-height:1.55;color:var(--mut);margin-top:22px;max-width:70ch;}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 
-  /* one page, four markets: the first screen of each */
-  .covers figure,.langs figure{margin:0;padding:0;border:0;background:none;display:block;overflow:visible;border-radius:0;}
-  .langs figcaption{margin-top:10px;font-family:var(--mono);font-size:var(--t-label);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);}
   /* every market: two loops side by side, the language or country is the loudest thing on each slide */
   .loops{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:44px;}
   figure.loop-card{display:block;margin:0;padding:0;border:0;background:none;overflow:visible;border-radius:0;}
@@ -628,18 +608,9 @@ window.HR_LOOK=l;})();</script>
   .chip small{font-size:var(--t-body);color:var(--mut);text-align:right;}
   /* figures that are ranges, not counts, so they do not count up */
   .impact b.static{font-size:var(--t-sub-md);}
+  header .impact{margin:56px 0 0;}
+  header .impact + .facts{margin-top:44px;}
 
-  /* ebooks: one cover per angle, then the spreads, then the translations */
-  .covers{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:44px;}
-  .covers img{display:block;width:100%;height:auto;border-radius:var(--r-md);border:1px solid var(--line);}
-  .covers figcaption{margin-top:14px;}
-  .covers figcaption i{display:block;font-style:normal;font-family:var(--mono);font-size:var(--t-label);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px;}
-  .covers figcaption b{font-family:var(--sans);font-weight:var(--w-head);font-size:var(--t-body);line-height:1.3;}
-  .covers.inside{margin-top:28px;}
-  .langs{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:28px;}
-  .langs .frame{aspect-ratio:707/1000;}
-
-  .cards.three{grid-template-columns:repeat(3,1fr);}
   /* the feed images carry width/height attributes; without height:auto the
      height hint wins and the page inside the phone is squashed sideways */
   .feed img{height:auto;}
@@ -652,8 +623,6 @@ window.HR_LOOK=l;})();</script>
     .gap-row .mat{max-width:420px;}
     .steps{grid-template-columns:repeat(3,1fr);gap:12px;}
     .angles{grid-template-columns:repeat(3,1fr);}
-    .langs{grid-template-columns:repeat(2,1fr);}
-    .cards.three{grid-template-columns:repeat(2,1fr);}
     .bars,.months{gap:10px;}
   }
   @media (max-width:640px){
@@ -662,8 +631,6 @@ window.HR_LOOK=l;})();</script>
     .chip b{font-size:var(--t-sub);}
     .steps{grid-template-columns:1fr;max-width:360px;gap:28px;}
     .angles{grid-template-columns:repeat(2,1fr);}
-    .covers{grid-template-columns:1fr;max-width:360px;}
-    .cards.three{grid-template-columns:1fr;}
     figure.chart{padding:18px 0;}
     .bars{height:240px;gap:6px;}
     .months{gap:6px;}
@@ -682,7 +649,7 @@ window.HR_LOOK=l;})();</script>
   .sys{--face-l:#f3f3f3;--face-r:#e6e6e6;--grid:#f1f1f1;--idle:#bdbdbd;--ease:cubic-bezier(.22,1,.36,1);margin-top:44px;}
   .sys button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;}
   .sys button:disabled{opacity:.35;cursor:default;}
-  .sys h2{max-width:none;margin:8px 0 0;}
+  .sys h3{font-family:var(--sans);max-width:none;margin:8px 0 0;}
   .sys p{margin:0;max-width:none;}
   /* ---------- the stage: one map; a click moves the camera to a station and its story slides in beside it ---------- */
   .sys .stage{margin-top:0;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--paper);overflow:hidden;}
@@ -707,7 +674,8 @@ window.HR_LOOK=l;})();</script>
   .sys .iso .tube-i{fill:none;stroke:var(--paper);stroke-linecap:round;stroke-linejoin:round;}
   .sys .iso .tube-fill{fill:var(--paper);stroke:var(--paper);stroke-width:.18;stroke-linejoin:round;}
   /* comet: hidden until its tube is live, then the head runs and the tail fades behind it */
-  .sys .iso .comet path{fill:none;stroke:var(--ink);stroke-linecap:round;opacity:0;transition:opacity .3s ease;}
+  .sys .iso .comet path{fill:none;stroke:var(--ink);stroke-linecap:butt;opacity:0;transition:opacity .3s ease;}
+  .sys .iso .comet path:last-child{stroke-linecap:round;}
   .sys .iso .tube.on .comet path{opacity:var(--o);animation-duration:1.7s;animation-timing-function:linear;animation-iteration-count:infinite;}
   .sys .iso .bus .comet path,.sys .iso .feed .comet path{opacity:calc(var(--o) * .45);animation-duration:3.4s;animation-timing-function:linear;animation-iteration-count:infinite;}
   .sys .iso .pill rect{fill:var(--paper);stroke:var(--ink-3);stroke-width:1;vector-effect:non-scaling-stroke;transition:fill .35s ease,stroke .35s ease;}
@@ -737,7 +705,7 @@ window.HR_LOOK=l;})();</script>
   /* ---------- map face ---------- */
   .sys .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;align-items:start;border-top:1px solid var(--line);padding:24px clamp(16px,3vw,32px) 28px;}
   .sys .num{font-family:var(--mono);font-size:var(--t-label);letter-spacing:.16em;color:var(--ink-3);}
-  .sys .panel h2,.sys .dtext h2{font-weight:var(--w-head);font-size:var(--t-sub-md);letter-spacing:-.025em;line-height:1.1;margin-top:8px;}
+  .sys .panel h3,.sys .dtext h3{font-weight:var(--w-head);font-size:var(--t-sub-md);letter-spacing:-.025em;line-height:1.1;margin-top:8px;}
   .sys .panel p{font-size:var(--t-body);line-height:1.55;color:var(--ink-body);}
   .sys .stat{margin-top:12px;font-family:var(--mono);font-size:15px;color:var(--ink);}
   .sys .stations{display:flex;flex-wrap:wrap;gap:8px;padding:0 clamp(16px,3vw,32px) 24px;align-items:center;}
@@ -827,47 +795,44 @@ window.HR_LOOK=l;})();</script>
   <canvas id="orb" width="520" height="520"></canvas>
   <div class="wrap">
     <h1 class="rv">Shilajit was sold to men. <em>We sold it to women.</em></h1>
-    <p class="lede rv rv-d1">The Ayurveda Experience sells Ayurvedic skincare to 2.1M customers in 25+ countries. Our team of five was asked to launch its first supplements, Herbius Ashwa Resin and Herbius Shilajit, and find them room in a category built for men.</p>
+    <p class="lede rv rv-d1">The Ayurveda Experience (TAE), an Ayurvedic skincare brand, launched Herbius supplements into a category built for men. I led design and helped shape the strategy: we tested five angles, took the winner from one market to five, and cut page translation from 5–6 hours to under one.</p>
+    <div class="impact rv rv-d2">
+      <div class="lead"><b class="static">31% → 80%</b><span>Libido's share of new creatives, May to September</span></div>
+      <div><b class="static">1 → 5</b><span>Markets, from Italy to the UK, Netherlands, France and the US</span></div>
+      <div><b class="static">225</b><span>Ads and pages, made by a team of five</span></div>
+    </div>
     <div class="facts rv rv-d2">
-      <div><small>Role</small><b>Designer + strategist</b></div>
+      <div><small>Role</small><b>Design lead: packaging, landing pages, ads, AI workflow</b></div>
       <div><small>Team</small><b>3 designers · 2 copywriters</b></div>
-      <div><small>Brand</small><b><a href="https://theayurvedaexperience.com" target="_blank" rel="noopener noreferrer">The Ayurveda Experience</a> - 2.1M customers, 25+ countries</b></div>
-      <div><small>Products</small><b>Herbius Ashwa Resin, Herbius Shilajit</b></div>
-      <div><small>Markets</small><b>US, UK, IT, NL, FR, HK</b></div>
-      <div><small>Timeline</small><b>10 months, ongoing</b></div>
+      <div><small>Brand</small><b><a href="https://theayurvedaexperience.com" target="_blank" rel="noopener noreferrer">The Ayurveda Experience</a></b></div>
+      <div><small>Timeline</small><b>May–Sep 2026</b></div>
+      <div><small>Markets</small><b>IT, UK, NL, FR, US</b></div>
     </div>
   </div>
 </header>
 
 <main>
-  <!-- PRODUCT -->
+  <!-- THE GAP, with the product -->
   <section>
     <div class="wrap">
-      <div class="sec-label rv">The Product</div>
-      <div class="cols">
-        <div class="pair rv">
-          <img src="assets/ashwa-studio.jpg" alt="Herbius Ashwa Resin: orange carton with three amber jars and a spoon" width="900" height="900">
-          <img src="assets/shilajit-studio.jpg" alt="Herbius Shilajit: cream carton with a brown mountain illustration beside a glass jar" width="900" height="900">
-        </div>
-        <div class="rv rv-d1">
-          <h2>A new product line <em>for a skincare brand.</em></h2>
-          <p>The Ayurveda Experience (TAE) is a global house of brands that has sold Ayurvedic skincare for over 12 years, mostly to women over 50. Supplements were still new ground: TAE had sold a few before, but closed them when their back-end cohort revenue fell short.</p>
-          <p>Herbius is TAE's second attempt, and so far it has worked. It had to earn trust from scratch. <strong>Ashwa Resin</strong> blends purified Himalayan Shilajit with KSM-66 ashwagandha, honey and real vanilla, so it tastes good enough to take every day. <strong>Herbius Shilajit</strong> is the pure resin.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- THE GAP -->
-  <section>
-    <div class="wrap">
-      <div class="sec-label rv">The Gap</div>
-      <h2 class="rv">Every Shilajit on the shelf was talking <em>to the same man.</em></h2>
       <div class="gap-row">
-        <p class="rv">Shilajit is sold for muscle, testosterone and stamina, in black jars with gold labels. Its traditional benefits are not gendered, and TAE's customers are women over 40 who already trust the brand with their skin. Nobody was speaking to them, so we set out to fill that gap.</p>
+        <div class="rv">
+          <h2>Every Shilajit brand was targeting men.</h2>
+          <p>Shilajit is sold for muscle, testosterone and stamina, in black jars with gold labels. Its traditional benefits aren't gendered.</p>
+          <p>The Ayurveda Experience (TAE) is a global house of brands that has sold Ayurvedic skincare for over 12 years to 2.1M customers in 25+ countries. Its customers, mostly women over 40, already trusted the brand with their skin. Supplements were new ground, and Herbius was TAE's second try at them.</p>
+        </div>
         <figure class="mat rv rv-d1">
           <img src="assets/lp/myth.jpg" alt="Landing page section headed Isn't Shilajit Just for Men?, with a myth card and a truth card" width="600" height="931" loading="lazy">
         </figure>
+      </div>
+      <div class="cols product">
+        <div class="rv">
+          <p><strong>Ashwa Resin</strong> blends purified Himalayan Shilajit with KSM-66 ashwagandha, honey and real vanilla, so it tastes good enough to take every day. <strong>Herbius Shilajit</strong> is the pure resin.</p>
+        </div>
+        <div class="pair rv rv-d1">
+          <img src="assets/ashwa-studio.jpg" alt="Herbius Ashwa Resin: orange carton with three amber jars and a spoon" width="900" height="900">
+          <img src="assets/shilajit-studio.jpg" alt="Herbius Shilajit: cream carton with a brown mountain illustration beside a glass jar" width="900" height="900">
+        </div>
       </div>
     </div>
   </section>
@@ -875,23 +840,22 @@ window.HR_LOOK=l;})();</script>
   <!-- PACKAGING -->
   <section>
     <div class="wrap">
-      <div class="sec-label rv">Packaging</div>
       <figure class="shelf rv">
         <img src="assets/category-shelf.jpg" alt="Herbius Shilajit and Ashwa Resin, cream and orange, in the middle of a shelf of competing Shilajit brands in black jars, black boxes and gold lids, their brand marks blurred" width="1916" height="821" loading="lazy">
-        <figcaption>Herbius on the shelf, between the brands we studied. Their brand marks are blurred.</figcaption>
+        <figcaption>Herbius on the shelf, between the brands we studied.</figcaption>
       </figure>
       <div class="cols">
         <div class="rv">
-          <h2>A jar that doesn't look <em>like the shelf.</em></h2>
+          <h2>Creating a distinct identity for the products</h2>
         </div>
         <div class="rv rv-d1">
-          <p>The category is black and gold. We went warm instead: a sunlit orange carton for Ashwa Resin, cream and mountain brown for the pure Shilajit, so a woman scrolling past would never read it as a gym product.</p>
-          <p>We followed both cartons from dieline to press check.</p>
+          <p>We went with a sunlit orange carton for Ashwa Resin, cream and mountain brown for the pure Shilajit, so a woman scrolling past never reads it as a gym product.</p>
+          <p>I got the opportunity to visit the press in person for print proofing.</p>
         </div>
       </div>
       <div class="steps">
         <figure class="rv">
-          <div class="lbl"><i>01</i><b>Dieline, signed off</b></div>
+          <div class="lbl"><i>01</i><b>Proofing for test prints</b></div>
           <!-- three stills on a slow crossfade: the signed dieline, the old Ayuttva print, the first cartons -->
           <div class="frame cycle">
             <img src="assets/dieline-signed.jpg" alt="Printed Herbius Shilajit carton dieline with a handwritten sign-off dated 25/11/25" width="960" height="1280" loading="lazy">
@@ -915,9 +879,8 @@ window.HR_LOOK=l;})();</script>
   <!-- ANGLES -->
   <section>
     <div class="wrap">
-      <div class="sec-label rv">Angles</div>
-      <h2 class="rv">Same jar, five angles. <em>Libido won.</em></h2>
-      <p class="rv rv-d1">We wrote to one woman at a time: on her third coffee by 11am, awake at 2am, with creaky knees, or no longer wanting sex. Each angle got its own ads in Italian, Dutch and English. Libido pulled hardest, so from July most of our effort went there.</p>
+      <h2 class="rv">Testing five angles for same product</h2>
+      <p class="rv rv-d1">After desk research on the category and audience, we tested five angles: four for women, one for men. Each angle was deeply targeted with micro-moments from the persona's life: the third coffee by 11am, hot flushes at 2am, creaky knees, or no longer wanting sex. <strong>Libido beat the other angles on CVR and CPA, so we put our spend and my landing page behind it.</strong><br><br>After initial positive results in Italy, we quickly expanded to other markets (UK, NL, FR &amp; US).</p>
 
       <div class="angles">
         <figure class="rv">
@@ -943,7 +906,7 @@ window.HR_LOOK=l;})();</script>
       </div>
 
       <figure class="chart rv" aria-labelledby="chart-t">
-        <div class="lbl"><b id="chart-t">Herbius creatives by the month they first ran</b></div>
+        <div class="lbl"><b id="chart-t">Libido went from 31% of new creatives in May to 80% in September</b></div>
         <div class="legend"><span><i></i>Libido</span><span><i class="oth"></i>Every other angle</span></div>
         <div class="bars" aria-hidden="true">
           <div class="bar" tabindex="0" style="--lib:4;--oth:9"><i class="lib"></i><i class="oth"></i><span class="val"><b>4</b> / 13</span><span class="tip">May: 4 libido, 6 energy, 3 menopause</span></div>
@@ -951,16 +914,14 @@ window.HR_LOOK=l;})();</script>
           <div class="bar" tabindex="0" style="--lib:35;--oth:3"><i class="lib"></i><i class="oth"></i><span class="val"><b>35</b> / 38</span><span class="tip">July: 35 libido, 2 energy, 1 menopause</span></div>
           <div class="bar" tabindex="0" style="--lib:43;--oth:30"><i class="lib"></i><i class="oth"></i><span class="val"><b>43</b> / 73</span><span class="tip">August: 43 libido, 12 customer videos, 11 energy, 5 menopause, 2 men</span></div>
           <div class="bar" tabindex="0" style="--lib:61;--oth:15"><i class="lib"></i><i class="oth"></i><span class="val"><b>61</b> / 76</span><span class="tip">September: 61 libido, 7 energy, 5 customer videos, 3 men</span></div>
-          <div class="bar" tabindex="0" style="--lib:12;--oth:1"><i class="lib"></i><i class="oth"></i><span class="val"><b>12</b> / 13</span><span class="tip">October, to the 13th: 12 libido, 1 energy</span></div>
         </div>
-        <div class="months" aria-hidden="true"><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span></div>
+        <div class="months" aria-hidden="true"><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span></div>
         <table class="sr">
           <caption>Herbius creatives by first-run month: libido versus every other angle</caption>
           <tr><th>Month</th><th>Libido</th><th>Other angles</th></tr>
           <tr><td>May</td><td>4</td><td>9</td></tr><tr><td>June</td><td>7</td><td>5</td></tr><tr><td>July</td><td>35</td><td>3</td></tr>
-          <tr><td>August</td><td>43</td><td>30</td></tr><tr><td>September</td><td>61</td><td>15</td></tr><tr><td>October (to the 13th)</td><td>12</td><td>1</td></tr>
-        </table>
-        <p class="note">Counted from the public Meta Ad Library: 225 Herbius creatives, May to 13 October 2026, each sorted by its headline. Libido grows from 4 creatives to 61 a month.</p>
+          <tr><td>August</td><td>43</td><td>30</td></tr><tr><td>September</td><td>61</td><td>15</td></tr>        </table>
+        <p class="note">Source: Meta Ad Library. 212 Herbius creatives, May to Sept. 2026. Libido grew from 4 creatives to 61 a month.</p>
       </figure>
 
       <div class="slot rv"><i>Result to add</i><p>What the libido angle did against the others - for example ROAS, CPA or conversion rate by angle.</p></div>
@@ -970,13 +931,12 @@ window.HR_LOOK=l;})();</script>
   <!-- THE PAGE -->
   <section>
     <div class="wrap">
-      <div class="sec-label rv">The Page</div>
       <div class="cols">
         <div class="rv">
-          <h2>From embarrassed <em>to checkout.</em></h2>
+          <h2>From embarrassed to checkout.</h2>
         </div>
         <div class="rv rv-d1">
-          <p>The libido page is long on purpose. Each section answers the next thing she is thinking, in the order she would think it. This is the US page as it runs today; the notes break down the psychology beat by beat.</p>
+          <p>The libido page I designed is long on purpose. Each section is made to answer the next thing she is thinking.</p>
         </div>
       </div>
     </div>
@@ -996,14 +956,10 @@ window.HR_LOOK=l;})();</script>
           </div>
         </div>
         <div class="ann-rail">
-          <!-- eight beats, each switching on as its stretch of the page reaches mid-screen (fractions of scroll progress) -->
-          <div class="ann" data-from="0" data-to=".03">
+          <!-- seven beats, each switching on as its stretch of the page reaches mid-screen (fractions of scroll progress) -->
+          <div class="ann" data-from="0" data-to=".065">
             <i>Permission</i><b>Answer the shame first</b>
-            <p>"You don't have to feel embarrassed about wanting a fulfilling sex life (at whatever age you are)." The headline removes the reason to leave before naming the problem.</p>
-          </div>
-          <div class="ann" data-from=".03" data-to=".065">
-            <i>Not alone</i><b>A number makes it normal</b>
-            <p>84% of women want an active sex life later in life, and 1 in 4 menopausal women make excuses to avoid it. She is part of a majority, not an exception.</p>
+            <p>The headline and the image were specifically chosen to remove the reason to leave before naming the problem.</p>
           </div>
           <div class="ann" data-from=".065" data-to=".15">
             <i>Not her fault</i><b>It's hormones, not her</b>
@@ -1037,9 +993,8 @@ window.HR_LOOK=l;})();</script>
   <!-- EVERY MARKET -->
   <section>
     <div class="wrap">
-      <div class="sec-label rv">Every Market</div>
-      <h2 class="rv">One page, <em>four markets.</em></h2>
-      <p class="rv rv-d1">Every ad and page had to exist in each market's language, and none of it was translated word for word: the UK page says "Intimate Life" where the US says "Sex Life", because the same line reads differently in each market.</p>
+      <h2 class="rv">Localisation for each market.</h2>
+      <p class="rv rv-d1">Every ad and page was adapted for its market, not just translated. The US page says "Sex Life"; the UK page softens it to "Intimate Life".</p>
       <!-- two loops side by side: the same ad in each language, the same page in each country -->
       <div class="loops">
         <figure class="loop-card rv">
@@ -1081,26 +1036,24 @@ window.HR_LOOK=l;})();</script>
           </div>
         </figure>
       </div>
-      <div class="impact rv">
-        <div class="lead"><b class="static">5-6h → under 1h</b><span>Designer time to translate one landing page</span></div>
-        <div><b class="static">3-4h saved</b><span>Designer time on every 15-20 ads translated</span></div>
-        <div><b class="static">107 · 92 · 26</b><span>Dutch, Italian and English creatives in the Ad Library</span></div>
-      </div>
     </div>
   </section>
 
   <!-- THE SYSTEM -->
   <section>
     <div class="wrap">
-      <div class="sec-label rv">The System</div>
       <div class="cols">
         <div class="rv">
-          <h2>Five people, 225 ads. <em>So I built a system.</em></h2>
+          <h2>Five people, 225 ads and pages. So I built a system.</h2>
         </div>
         <div class="rv rv-d1">
           <p>Five people can't hand-make every ad and page in three languages. I built AI skills the team used every day, and moved our pages off page builders onto coded HTML, which loads faster and translates in under an hour.</p>
           <p>It ran in parallel with <a class="inline" href="../index.html#ad-studio">TAE Ad Studio</a>, the ad tool I was building at the same time.</p>
         </div>
+      </div>
+      <div class="impact two rv">
+        <div class="lead"><b class="static">5–6h → under 1h</b><span>Designer time to translate one landing page</span></div>
+        <div><b class="static">20–30 ads → under 1h</b><span>Designer time to translate a batch of ads</span></div>
       </div>
       <div class="sys rv">
         <div class="stage" id="stage">
@@ -1113,7 +1066,7 @@ window.HR_LOOK=l;})();</script>
                 </div>
                 <div class="dtext" aria-live="polite">
                   <span class="num" id="dNum">01 / 05</span>
-                  <h2 id="dName">Research</h2>
+                  <h3 id="dName">Research</h3>
                   <p id="dText"></p>
                   <p class="stat" id="dStat"></p>
                   <p class="stack-h">Stack</p>
@@ -1122,7 +1075,7 @@ window.HR_LOOK=l;})();</script>
               </aside>
             </div>
             <div class="panel" aria-live="polite">
-              <div><span class="num" id="pNum">01 / 05</span><h2 id="pName">Research</h2></div>
+              <div><span class="num" id="pNum">01 / 05</span><h3 id="pName">Research</h3></div>
               <div><p id="pText"></p><p class="stat" id="pStat"></p></div>
             </div>
             <div class="stations" id="stations"></div>
@@ -1131,70 +1084,26 @@ window.HR_LOOK=l;})();</script>
     </div>
   </section>
 
-  <!-- EBOOKS -->
-  <section>
-    <div class="wrap">
-      <div class="sec-label rv">Ebooks</div>
-      <div class="cols">
-        <div class="rv">
-          <h2>An ebook <em>for every angle.</em></h2>
-        </div>
-        <div class="rv rv-d1">
-          <p>Every pack came with a free ebook written for the angle that brought the buyer in, so the promise in the ad carried on after checkout. Each one was translated with its page.</p>
-        </div>
-      </div>
-      <div class="covers">
-        <figure class="rv"><img src="assets/eb-spark-en.jpg" alt="The Spark Ritual ebook cover: an illustrated couple on burgundy" width="800" height="800" loading="lazy"><figcaption><i>Libido</i><b>The Spark Ritual</b></figcaption></figure>
-        <figure class="rv rv-d1"><img src="assets/eb-bone-en.jpg" alt="The Bone-Deep Fatigue Breakthrough Guide ebook cover: a tired woman beside the same woman energised, on teal" width="800" height="800" loading="lazy"><figcaption><i>Menopause energy</i><b>Bone-Deep Fatigue Breakthrough Guide</b></figcaption></figure>
-        <figure class="rv rv-d2"><img src="assets/eb-90-en.jpg" alt="The Ashwa Resin Guide 90-Day Transformation Protocol ebook cover: a dark mountain at sunrise" width="800" height="800" loading="lazy"><figcaption><i>Men</i><b>90-Day Transformation Protocol</b></figcaption></figure>
-      </div>
-      <div class="covers inside">
-        <figure class="rv"><img src="assets/eb-spark-quiz.jpg" alt="Spark Ritual spread: Find Your Pattern, a ten-minute self-assessment" width="800" height="800" loading="lazy"></figure>
-        <figure class="rv rv-d1"><img src="assets/eb-bone-does.jpg" alt="Bone-Deep Fatigue spread: What Herbius Ashwa Resin Does (and Doesn't) Do" width="800" height="800" loading="lazy"></figure>
-        <figure class="rv rv-d2"><img src="assets/eb-90-pillars.jpg" alt="90-Day Protocol spread in Italian: the five pillars" width="800" height="800" loading="lazy"></figure>
-      </div>
-      <div class="langs">
-        <figure class="rv"><div class="frame"><img src="assets/eb-spark-it.jpg" alt="Italian cover: Il Rituale della Scintilla" width="707" height="1000" loading="lazy"></div><figcaption>Italian</figcaption></figure>
-        <figure class="rv rv-d1"><div class="frame"><img src="assets/eb-spark-nl.jpg" alt="Dutch cover: Het Spark Ritual" width="707" height="1000" loading="lazy"></div><figcaption>Dutch</figcaption></figure>
-        <figure class="rv rv-d1"><div class="frame"><img src="assets/eb-bone-it.jpg" alt="Italian cover: La Guida al Ritrovamento dell'Energia" width="595" height="843" loading="lazy"></div><figcaption>Italian</figcaption></figure>
-        <figure class="rv rv-d2"><div class="frame"><img src="assets/eb-bone-nl.jpg" alt="Dutch cover: De Gids voor Doorbraak bij Diepe Vermoeidheid" width="595" height="842" loading="lazy"></div><figcaption>Dutch</figcaption></figure>
-      </div>
-    </div>
-  </section>
-
   <!-- ALSO SHIPPED -->
   <section>
     <div class="wrap">
-      <div class="sec-label rv">Also Shipped</div>
-      <h2 class="rv">Everything else <em>a launch needs.</em></h2>
-      <div class="cards three rv">
-        <div class="card"><i>Pricing</i><b>Three bundles</b><p>One, two or three jars, anchored on the 90-day supply at 15% off.</p></div>
-        <div class="card"><i>Retention</i><b>Upsells &amp; cross-sells</b><p>Upsells and cross-sells around the checkout.<span class="todo">add detail</span></p></div>
-        <div class="card"><i>CRM</i><b>Email &amp; SMS</b><p>Flows planned and built for each market.<span class="todo">confirm</span></p></div>
-        <div class="card"><i>Subscriptions</i><b>Subscribe &amp; save</b><p>A daily ritual turned into a repeat order.<span class="todo">confirm</span></p></div>
-        <div class="card"><i>Marketplaces</i><b>Amazon &amp; TikTok Shop</b><p>Listings I designed for both marketplaces.</p></div>
-        <div class="card"><i>Creators</i><b>Influencer videos</b><p>The copywriters ran the outreach; I edited the raw footage creators sent back.</p></div>
-      </div>
+      <h2 class="rv">Everything else a launch needs.</h2>
+      <p class="rv rv-d1">Each market and angle had its own funnel, from the first touchpoint on Meta to post-purchase upsells and email journeys. The copywriters ran the influencer outreach; I edited the raw footage creators sent back.</p>
     </div>
   </section>
 
   <!-- RESULTS -->
   <section>
     <div class="wrap">
-      <div class="sec-label rv">Results</div>
-      <h2 class="rv">Results <em>to come.</em></h2>
-      <div class="impact rv">
-        <div class="lead"><b class="static">[RESULT]</b><span>Headline outcome, e.g. revenue or orders</span></div>
-        <div><b class="static">[RESULT]</b><span>Libido angle vs the rest</span></div>
-        <div><b class="static">[RESULT]</b><span>Subscription or repeat rate</span></div>
-      </div>
+      <h2 class="rv">What we learned.</h2>
+      <p class="rv rv-d1">One honest moment beat five general ones: the libido angle spoke to something most brands avoid, and by September it carried 80% of new creatives. Translation was only half of localisation, since the same line had to be softened market by market. And once pages were coded and AI skills did the first pass, a new market took under an hour per page instead of most of a day.</p>
     </div>
   </section>
 
   <div class="wrap">
     <div class="case-nav rv">
-      <a href="../case-irbs.html"><small><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg> Previous case</small><b>IRBS - room booking at IIT Guwahati</b></a>
-      <a class="next" href="../case-viewryt.html"><small>Next case <svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></small><b>ViewRyt - landing page CRO</b></a>
+      <a href="../case-irbs.html"><small><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg> Previous case</small><b>IRBS – room booking at IIT Guwahati</b></a>
+      <a class="next" href="../case-viewryt.html"><small>Next case <svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></small><b>ViewRyt – landing page CRO</b></a>
     </div>
     <footer>
       <a class="sig" href="../index.html"><img src="../assets/brand/lockup.webp" alt="Ravindra Pratap - home" width="387" height="125"></a>
@@ -1234,13 +1143,26 @@ window.HR_LOOK=l;})();</script>
   const pfill = document.getElementById('pfill');
   const anns = [...sc.querySelectorAll('.ann')];
 
-  /* snap the walk-through the way the evidence reels snap: one stop parked at the
-     offset where each note takes over, so a flick settles on a beat instead of
-     halfway between two. The notes already declare those offsets as data-from. */
-  const marks = anns.map(a => {
+  /* the notes say which stretch of the page each one is about (data-from, data-to,
+     fractions of the page). The scroll is shared out between them by that length,
+     but never less than MIN each, so a short beat - the opening headline -
+     holds long enough to stop on. Inside its share, a beat moves the page through
+     its own stretch, so the note and the page stay together. */
+  const MIN = .09;
+  const beats = anns.map(a => ({ f: parseFloat(a.dataset.from), t: Math.min(1, parseFloat(a.dataset.to)) }));
+  const weights = beats.map(b => Math.max(b.t - b.f, MIN)), total = weights.reduce((x, y) => x + y, 0);
+  let acc = 0;
+  beats.forEach((b, i) => { b.s = acc; acc += weights[i] / total; b.e = acc; });
+  beats[beats.length - 1].e = 1.0001;
+  const beatAt = p => beats.findIndex(b => p < b.e);
+  const pageAt = p => { const b = beats[beatAt(p)] || beats[beats.length - 1]; return b.f + (Math.min(p, b.e) - b.s) / (b.e - b.s) * (b.t - b.f); };
+
+  /* snap the walk-through the way the evidence reels snap: one stop parked where
+     each note takes over, so a flick settles on a beat instead of halfway between two */
+  const marks = beats.map(b => {
     const d = document.createElement('div');
     d.className = 'snap-stop';
-    d.dataset.at = a.dataset.from;
+    d.dataset.at = b.s;
     sc.insertBefore(d, sc.firstChild);
     return d;
   });
@@ -1256,13 +1178,11 @@ window.HR_LOOK=l;})();</script>
     const rect = sc.getBoundingClientRect();
     const span = sc.offsetHeight - innerHeight;
     const p = Math.min(Math.max(-rect.top / (span || 1), 0), 1);
+    const q = pageAt(p), now = beatAt(p);
     const max = feed.scrollHeight - screen.clientHeight;
-    if(max > 0) feed.style.transform = 'translateY(' + (-p * max) + 'px)';
-    pfill.style.height = (p * 100) + '%';
-    anns.forEach(a => {
-      const f = parseFloat(a.dataset.from), t = parseFloat(a.dataset.to);
-      a.classList.toggle('on', p >= f && p < t);
-    });
+    if(max > 0) feed.style.transform = 'translateY(' + (-q * max) + 'px)';
+    pfill.style.height = (q * 100) + '%';
+    anns.forEach((a, i) => a.classList.toggle('on', i === now));
   }
   /* stops only move when the span does, so they are placed on load and resize
      rather than on every scroll frame - rewriting a snap target mid-scroll can
@@ -1623,11 +1543,11 @@ const STATIONS = [
   {name:'Translations', icon:'translate',
    subs:['EN','IT','NL'],
    text:'Ads translated in Ad Studio, pages with a Claude skill, and every market read by a native reviewer before it went live.',
-   stat:'One page: 5-6h \u2192 under 1h \u00b7 3-4h saved per 15-20 ads', stack:['adstudio','claude','reviewer']},
+   stat:'One page: 5\u20136h \u2192 under 1h \u00b7 20\u201330 ads in under 1h', stack:['adstudio','claude','reviewer']},
   {name:'Launch', icon:'rocket-launch',
-   subs:['US','UK','IT','NL','FR','HK','Email flows'],
-   text:'The same campaign live in six markets through Meta Ads Manager, sold on Shopify, followed up with email and SMS flows in Klaviyo, then listed on Amazon and TikTok Shop.',
-   stat:'6 markets', stack:['metaads','shopify','klaviyo','amazon','tiktok']}
+   subs:['US','UK','IT','NL','FR','Email flows'],
+   text:'The same campaign live in five markets through Meta Ads Manager, sold on Shopify, followed up with email and SMS flows in Klaviyo, then listed on Amazon and TikTok Shop.',
+   stat:'5 markets', stack:['metaads','shopify','klaviyo','amazon','tiktok']}
 ];
 /* marks drawn here rather than taken from Simple Icons: Figma's real five-colour mark,
    and the TAE Ad Studio app icon as it appears in the film (lime sparkle on green) */
@@ -1661,10 +1581,12 @@ function deviceDetails(g, x, y, w, d, h, z0 = 0){
 function floorText(g, x, y, str, size = .5, cls = 'lab'){
   const t = el('text', {transform:floorM(x, y), class:cls, 'font-size':size}, g); t.textContent = str; return t;
 }
-/* a tube is an outline, a hollow core and a comet: five dashes sharing one head,
-   longer and fainter towards the tail - the same transparent-to-ink fade as the
-   site's scroll progress bar */
-const COMET = [[34,.10,.5],[24,.2,.55],[15,.38,.62],[8,.65,.7],[3,1,.8]];
+/* a tube is an outline, a hollow core and a comet: twenty dashes sharing one head,
+   each a little shorter than the one under it. Dash k (of n) has opacity 1/(n-k), so
+   wherever m of them overlap the ink adds up to exactly m/n: a straight ramp from
+   almost clear at the tail to full ink at the head - one smooth gradient, the same
+   transparent-to-ink fade as the site's scroll progress bar, with no bands */
+const COMET = Array.from({ length: 20 }, (_, k, n = 20) => [+(40 * (n - k) / n).toFixed(2), +(1 / (n - k)).toFixed(3), +(.45 + .35 * k / (n - 1)).toFixed(3)]);
 function tube(g, d, z, wide, cls, name){
   const fg = el('g', {transform:floorM(0, 0, z), class:'tube ' + cls, 'data-name':name || cls}, g);
   el('path', {d, class:'tube-o', 'stroke-width':wide}, fg);
@@ -1901,6 +1823,5 @@ if(!REDUCED){ new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecti
 
 })();
 </script>
-<script src="../assets/looks.js?v=77e7fa2039" defer></script>
 </body>
 </html>

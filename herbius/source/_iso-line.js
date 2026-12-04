@@ -72,10 +72,12 @@ function deviceDetails(g, x, y, w, d, h, z0 = 0){
 function floorText(g, x, y, str, size = .5, cls = 'lab'){
   const t = el('text', {transform:floorM(x, y), class:cls, 'font-size':size}, g); t.textContent = str; return t;
 }
-/* a tube is an outline, a hollow core and a comet: five dashes sharing one head,
-   longer and fainter towards the tail - the same transparent-to-ink fade as the
-   site's scroll progress bar */
-const COMET = [[34,.10,.5],[24,.2,.55],[15,.38,.62],[8,.65,.7],[3,1,.8]];
+/* a tube is an outline, a hollow core and a comet: twenty dashes sharing one head,
+   each a little shorter than the one under it. Dash k (of n) has opacity 1/(n-k), so
+   wherever m of them overlap the ink adds up to exactly m/n: a straight ramp from
+   almost clear at the tail to full ink at the head - one smooth gradient, the same
+   transparent-to-ink fade as the site's scroll progress bar, with no bands */
+const COMET = Array.from({ length: 20 }, (_, k, n = 20) => [+(40 * (n - k) / n).toFixed(2), +(1 / (n - k)).toFixed(3), +(.45 + .35 * k / (n - 1)).toFixed(3)]);
 function tube(g, d, z, wide, cls, name){
   const fg = el('g', {transform:floorM(0, 0, z), class:'tube ' + cls, 'data-name':name || cls}, g);
   el('path', {d, class:'tube-o', 'stroke-width':wide}, fg);
