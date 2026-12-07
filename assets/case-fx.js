@@ -70,6 +70,9 @@
     faceAmt: 1, faceX: 0.52, faceZ: 0.33
   };
 
+  /* the values in use: P, or P under a world's own (see brushOne) */
+  let Q = P;
+
   const IDLE  = ['drift','jitter','breathe','orbit','flow'];
   const HOVER = ['none','repel','attract','swirl','lift'];
   const GRAD  = ['from cursor','radial','angular','by ink'];
@@ -666,15 +669,15 @@
      measured in whole loops of this, so the jaw finishes opening AND
      closing before the field is allowed to break up. */
   function animPeriod(key){
-    if(key === 'eye') return Math.PI/Math.max(P.blinkSpeed, 1e-3);
+    if(key === 'eye') return Math.PI/Math.max(Q.blinkSpeed, 1e-3);
     return SRC[key].period;
   }
 
   function cycle(o, tc){
-    const a = P.formSec;
-    const b = P.holdMode === 'one full loop'
-            ? animPeriod(o.key)*P.animLoops : P.holdSec;
-    const c = P.dispSec, d = P.restSec;
+    const a = Q.formSec;
+    const b = Q.holdMode === 'one full loop'
+            ? animPeriod(o.key)*Q.animLoops : Q.holdSec;
+    const c = Q.dispSec, d = Q.restSec;
     const period = a + b + c + d;
     if(period <= 0){ o.phase = 'hold'; return 1; }
     const u = tc % period;
@@ -698,32 +701,86 @@
     paper:  {shape:1, snap:0},
     kolam:  {shape:0, snap:7, edge:.2, alpha:.7},
     aurora: {shape:2, snap:0},
-    /* in the sea the illustrations are drawn in light, like plankton: pale glow, added to the water */
-    sunken: {shape:2, snap:0, light:['#f3fffc', '#8ff0dc'], add:true, alpha:1.25}
+    /* In the sea the water changes under the cards: sunlit lagoon near the top,
+       the abyss further down. In sunlight the illustrations are drawn in sea ink;
+       once the page goes deep they are drawn in light, like plankton, added to
+       the water. Tuned in particles.html under the Sunken look, which writes
+       this block (P, when present, lays its values over the Studio ones). */
+    sunken: {shape:0, snap:0, add:false, alpha:1,
+      light:['#0b343e', '#3f8a94'], grad:['#0a6f82', '#03252d'],
+      deep: {shape:2, snap:0, add:true, alpha:1.25,
+        light:['#f3fffc', '#8ff0dc'], grad:['#63f2d6', '#bff3ec']}}
   };
+  /* Every value a card draws with, from Q: Studio's P, or P with a world's own
+     values laid over it (BRUSH[world].P, tuned in particles.html under that look). */
+  function tune(o){
+    const u = o.mat.uniforms, b = o.bakeMat.uniforms;
+    u.uSize.value = Q.pt;             u.uScatter.value = Q.scatter;
+    u.uSpread.value = Q.spread;       u.uLooseBoost.value = Q.looseBoost;
+    /* uDrift gates the wander, the idle motion and the life cycle at
+       once, so reduced motion is a single switch */
+    u.uDrift.value = reduce ? 0 : Q.drift;
+    u.uIdleAmt.value = Q.idleAmt;     u.uIdleSpeed.value = Q.idleSpeed;
+    u.uIdleZ.value = Q.idleZ;         u.uIdleMode.value = IDLE.indexOf(Q.idleMode);
+    u.uLifeMix.value = Q.lifeMix;     u.uLifeRate.value = Q.lifeRate;
+    u.uLifeVary.value = Q.lifeVary;   u.uLifeSize.value = Q.lifeSize;
+    u.uLifeRise.value = Q.lifeRise;
+    u.uAlphaS.value = Q.alphaS;       u.uAlphaInk.value = Q.alphaInk;
+    u.uEdge.value = Q.edge;
+    u.uBlinkAmt.value = Q.blinkAmt;   u.uBlinkSpeed.value = Q.blinkSpeed;
+    u.uBlinkPow.value = Q.blinkPow;
+    u.uHoverMode.value = HOVER.indexOf(Q.hoverMode);
+    u.uMonoMix.value = Q.monoMix;     u.uInkShade.value = Q.inkShade;
+    u.uShadeClean.value = Q.shadeClean;
+    /* radii are fixed; the STRENGTH of every cursor effect starts at zero
+       and is driven from o.hov in the loop. They must not start at their P
+       values: uPointer rests at the centre of the field, so a non-zero
+       strength paints a gradient there with no cursor present - and under
+       reduced motion the loop never runs to correct it. */
+    u.uHoverR.value = Q.hoverR;       u.uHoverColR.value = Q.hoverColR;
+    u.uHoverS.value = 0;              u.uParallax.value = 0;
+    u.uHoverColMix.value = 0;         u.uHoverAlpha.value = 0;
+    u.uHuePath.value = HUEP.indexOf(Q.huePath);
+    u.uGradSrc.value = GRAD.indexOf(Q.gradSrc);
+    u.uBase.value.set(Q.baseL, Q.baseC, Q.baseH);
+    u.uGA.value.set(Q.gaL, Q.gaC, Q.gaH);
+    u.uGB.value.set(Q.gbL, Q.gbC, Q.gbH);
+    b.uLevels.value = Q.toneLevels;
+    b.uBlinkSpeed.value = Q.blinkSpeed; b.uBlinkPow.value = Q.blinkPow; b.uBlinkAmt.value = Q.blinkAmt;
+    b.uHeight.value = Q.roomHeight; b.uLightAz.value = Q.lightAz; b.uLightEl.value = Q.lightEl;
+    b.uWrap.value = Q.lightWrap; b.uGamma.value = Q.lightGamma; b.uAO.value = Q.lightAO;
+    b.uCamY.value = Q.camY; b.uCamR.value = Q.camR;
+    b.uFaceAmt.value = Q.faceAmt; b.uFaceX.value = Q.faceX; b.uFaceZ.value = Q.faceZ;
+  }
   const root = document.documentElement;
   function tok(n, fb){ const v = getComputedStyle(root).getPropertyValue(n).trim(); return v || fb; }
   function brushOne(o){
-    const w = root.dataset.world, b = w && BRUSH[w], u = o.mat.uniforms;
+    const w = root.dataset.world, b0 = w && BRUSH[w], u = o.mat.uniforms;
+    /* a world with a deep state (Sunken) swaps to it when the page goes deep */
+    const b = b0 && b0.deep && root.hasAttribute('data-sk-deep') ? Object.assign({}, b0, b0.deep) : b0;
+    Q = b && b.P ? Object.assign({}, P, b.P) : P;
+    tune(o);
     if(!b){
-      u.uWorld.value = 0; u.uShape.value = 0; u.uSnap.value = 0; u.uEdge.value = P.edge;
+      u.uWorld.value = 0; u.uShape.value = 0; u.uSnap.value = 0; u.uEdge.value = Q.edge;
       o.rd.setClearColor(o.clear, 1);
     } else {
       const ink = tok('--ink', '#161616'), paper = tok('--paper', '#ffffff'), acc = tok('--accent', ink);
       const chips = ((window.HR_WORLDS || []).find(x => x.id === w) || {}).chips || [acc, acc, ink];
       u.uWorld.value = 1; u.uShape.value = b.shape; u.uSnap.value = b.snap;
-      u.uEdge.value = b.edge != null ? b.edge : P.edge; u.uAlphaK.value = b.alpha || 1;
+      u.uEdge.value = b.edge != null ? b.edge : Q.edge; u.uAlphaK.value = b.alpha || 1;
       if(b.light){ u.uInkA.value.setStyle(b.light[0]); u.uInkB.value.setStyle(b.light[1]); }
       else { u.uInkA.value.setStyle(ink); u.uInkB.value.setStyle(ink).lerp(new THREE.Color().setStyle(paper), .55); }
-      u.uGradA.value.setStyle(chips[1] || acc); u.uGradB.value.setStyle(chips[2] || acc);
+      const gr = b.grad || [chips[1] || acc, chips[2] || acc];
+      u.uGradA.value.setStyle(gr[0]); u.uGradB.value.setStyle(gr[1]);
       o.rd.setClearColor(0x000000, 0);
     }
     const blend = (b && b.add) ? THREE.AdditiveBlending : THREE.NormalBlending;
     if(o.mat.blending !== blend){ o.mat.blending = blend; o.mat.needsUpdate = true; }
-    if(reduce && o.ready && o.on) draw(o, P.formEnd);
+    if(reduce && o.ready && o.on) draw(o, Q.formEnd);
   }
   const brushAll = () => inst.forEach(brushOne);
   addEventListener('worldchange', () => requestAnimationFrame(brushAll));
+  new MutationObserver(() => brushAll()).observe(root, {attributes:true, attributeFilter:['data-sk-deep']});
   new MutationObserver(() => requestAnimationFrame(brushAll)).observe(root, {attributes:true, attributeFilter:['data-world','data-theme']});
 
   const inst = [];
@@ -783,36 +840,6 @@
 
     const mat = makeMat();
     const u = mat.uniforms;
-    u.uSize.value = P.pt;             u.uScatter.value = P.scatter;
-    u.uSpread.value = P.spread;       u.uLooseBoost.value = P.looseBoost;
-    /* uDrift gates the wander, the idle motion and the life cycle at
-       once, so reduced motion is a single switch */
-    u.uDrift.value = reduce ? 0 : P.drift;
-    u.uIdleAmt.value = P.idleAmt;     u.uIdleSpeed.value = P.idleSpeed;
-    u.uIdleZ.value = P.idleZ;         u.uIdleMode.value = IDLE.indexOf(P.idleMode);
-    u.uLifeMix.value = P.lifeMix;     u.uLifeRate.value = P.lifeRate;
-    u.uLifeVary.value = P.lifeVary;   u.uLifeSize.value = P.lifeSize;
-    u.uLifeRise.value = P.lifeRise;
-    u.uAlphaS.value = P.alphaS;       u.uAlphaInk.value = P.alphaInk;
-    u.uEdge.value = P.edge;
-    u.uBlinkAmt.value = P.blinkAmt;   u.uBlinkSpeed.value = P.blinkSpeed;
-    u.uBlinkPow.value = P.blinkPow;
-    u.uHoverMode.value = HOVER.indexOf(P.hoverMode);
-    u.uMonoMix.value = P.monoMix;     u.uInkShade.value = P.inkShade;
-    u.uShadeClean.value = P.shadeClean;
-    /* radii are fixed; the STRENGTH of every cursor effect starts at zero
-       and is driven from o.hov in the loop. They must not start at their P
-       values: uPointer rests at the centre of the field, so a non-zero
-       strength paints a gradient there with no cursor present - and under
-       reduced motion the loop never runs to correct it. */
-    u.uHoverR.value = P.hoverR;       u.uHoverColR.value = P.hoverColR;
-    u.uHoverS.value = 0;              u.uParallax.value = 0;
-    u.uHoverColMix.value = 0;         u.uHoverAlpha.value = 0;
-    u.uHuePath.value = HUEP.indexOf(P.huePath);
-    u.uGradSrc.value = GRAD.indexOf(P.gradSrc);
-    u.uBase.value.set(P.baseL, P.baseC, P.baseH);
-    u.uGA.value.set(P.gaL, P.gaC, P.gaH);
-    u.uGB.value.set(P.gbL, P.gbC, P.gbH);
 
     const scene = new THREE.Scene();
     const cam = new THREE.PerspectiveCamera(FOV, 4/3, .1, 100);
@@ -830,7 +857,7 @@
         bakeMat.uniforms.uImg.value = tex;
         bakeMat.uniforms.uReady.value = 1;
         o.ready = true;
-        if(reduce && o.on && !o.drawn){ o.drawn = true; draw(o, P.formEnd); }
+        if(reduce && o.on && !o.drawn){ o.drawn = true; draw(o, Q.formEnd); }
       });
     }
 
@@ -889,7 +916,7 @@
       o.on = en[0].isIntersecting;
       /* reduced motion never starts the loop, so draw the one settled
          frame here instead, the first time the card is on screen */
-      if(reduce && o.on && o.ready && !o.drawn){ o.drawn = true; draw(o, P.formEnd); }
+      if(reduce && o.on && o.ready && !o.drawn){ o.drawn = true; draw(o, Q.formEnd); }
     }, {threshold:.05}).observe(cv);
 
     o.clear = clear;
@@ -925,12 +952,12 @@
          it starts and stops at zero velocity, so entering, crossing and
          leaving a card all ease instead of jumping. Per stage, so the
          felt settle time is about 2.5x tau. */
-      const kp = 1 - Math.exp(-dt/P.ptrTau);
-      const kh = 1 - Math.exp(-dt/P.hovTau);
+      const kp = 1 - Math.exp(-dt/Q.ptrTau);
+      const kh = 1 - Math.exp(-dt/Q.hovTau);
       inst.forEach(o => {
         if(!o.on || !o.ready || o.exit >= 1) return;
-        o.tAnim  += dt*P.timeSpeed*o.speed;
-        o.tCycle += dt*P.timeSpeed*o.speed;
+        o.tAnim  += dt*Q.timeSpeed*o.speed;
+        o.tCycle += dt*Q.timeSpeed*o.speed;
         /* the drive is a normalised 0..1 sweep; start/end decide what it
            spans. start above 0 means the field never fully scatters.
            A background gathers once, from a loose cloud, then holds. */
@@ -938,8 +965,8 @@
         if(o.bg){
           o.age += dt;
           const k = Math.min(1, o.age/1.6);
-          form = .55 + (P.formEnd - .55)*(1 - Math.pow(1 - k, 3));
-        } else form = P.formStart + (P.formEnd-P.formStart)*cycle(o, o.tCycle);
+          form = .55 + (Q.formEnd - .55)*(1 - Math.pow(1 - k, 3));
+        } else form = Q.formStart + (Q.formEnd-Q.formStart)*cycle(o, o.tCycle);
         /* the film opened: scatter fully over ~0.9s while CSS fades the
            canvas, then stop drawing it for good */
         if(o.box && o.box.classList.contains('open')){
@@ -956,10 +983,10 @@
            illustrations. Resting state has to be the monochrome base. */
         o.hovMid += ((o.over ? 1 : 0) - o.hovMid)*kh;
         o.hov    += (o.hovMid - o.hov)*kh;
-        u.uHoverColMix.value = P.hoverColMix*o.hov;
-        u.uHoverAlpha.value  = P.hoverAlpha*o.hov;
-        u.uHoverS.value      = P.hoverS*o.hov;
-        u.uParallax.value    = P.parallax*o.hov;
+        u.uHoverColMix.value = Q.hoverColMix*o.hov;
+        u.uHoverAlpha.value  = Q.hoverAlpha*o.hov;
+        u.uHoverS.value      = Q.hoverS*o.hov;
+        u.uParallax.value    = Q.parallax*o.hov;
         draw(o, form);
       });
       requestAnimationFrame(loop);
