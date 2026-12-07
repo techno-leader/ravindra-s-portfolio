@@ -63,7 +63,7 @@
      assets/worlds/<id>.css + .js. The css is also linked from the head when a page opens
      already in that world, so nothing shows in Studio first; the js registers HR_SKINS[id]. */
   const SKINS = ['sunken'];
-  const SKV = V || '?v=dc826cabb0';
+  const SKV = V || '?v=381dda8808';
   const skinLoad = id => () => Promise.all([css(HERE + 'worlds/' + id + '.css' + SKV, 'hr-skin-' + id), js(HERE + 'worlds/' + id + '.js' + SKV)]).then(() => (window.HR_SKINS || {})[id]);
 
   /* ---- the look you're in, and the way back ----
