@@ -63,14 +63,16 @@
        Each project's mark is read as a sea floor (seachart.js) and shown on a sonar scope: a ping
        goes out every few seconds, lights the mark's contours as it passes, and they fade to a faint
        memory until the next one. Pointing at a card sends pings from the pointer, a press sends one
-       at once. One WebGL renderer serves every card; only cards on screen are drawn. The particle
-       field (case-fx.js) is set aside while the world is on and comes back with Studio. */
+       at once. Behind a case page's title the same mark is see-through: only its lines and pings,
+       in sea ink near the surface and in light once the page goes deep. One WebGL renderer serves
+       every card; only cards on screen are drawn. The particle field (case-fx.js) is set aside
+       while the world is on and comes back with Studio. */
     const MARK = { eye: 'eye', tooth: 'molar', rooms: 'plan', ads: 'fan' };
-    const fxs = [...doc.querySelectorAll('canvas.fx')].filter(c => MARK[c.dataset.fx] && c.dataset.mode !== 'bg' && !c.dataset.img);
+    const fxs = [...doc.querySelectorAll('canvas.fx')].filter(c => MARK[c.dataset.fx] && !c.dataset.img);
     if (fxs.length) {
       let alive = true; ctx.cleanup(() => { alive = false; });
       const load = window.SeaChart ? Promise.resolve() : new Promise((res, rej) => {
-        const s = Object.assign(doc.createElement('script'), { src: new URL('seachart.js?v=8c814a01f1', new URL(SELF, location.href)).href, onload: res, onerror: rej }); doc.head.append(s);
+        const s = Object.assign(doc.createElement('script'), { src: new URL('seachart.js?v=881dc8df5c', new URL(SELF, location.href)).href, onload: res, onerror: rej }); doc.head.append(s);
       });
       load.then(() => { if (alive) sonar(); }).catch(() => {});
       function sonar() {
@@ -84,7 +86,9 @@
           const cv = doc.createElement('canvas'); cv.className = 'fx sk-chart'; cv.setAttribute('aria-hidden', 'true');
           fx.after(cv); fx.setAttribute('data-sk-charted', '');
           const box = cv.closest('.vid'); if (box && !box.classList.contains('fx-live')) { box.classList.add('fx-live'); ctx.cleanup(() => box.classList.remove('fx-live')); }
-          const c = { fx, cv, x: cv.getContext('2d'), subject: MARK[fx.dataset.fx], on: false, pings: [], last: -99, ptr: -99, drawn: false };
+          const bg = fx.dataset.mode === 'bg';
+          const c = { fx, cv, bg, x: cv.getContext('2d'), subject: MARK[fx.dataset.fx], on: false, pings: [], last: -99, ptr: -99 };
+          if (bg) return c;                                           // behind a title: no pointer
           // the pointer sends pings from where it is: one on a press, and one now and then while it moves
           const at = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: 1 - (e.clientY - r.top) / r.height }; };
           const host = cv.closest('.fx-wrap, .vid') || cv;
@@ -100,10 +104,15 @@
           const r = c.cv.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height); if (W < 8 || H < 8) return;
           const d = Math.min(devicePixelRatio || 1, 2), pw = Math.round(W * d), ph = Math.round(H * d);
           if (c.cv.width !== pw || c.cv.height !== ph) { c.cv.width = pw; c.cv.height = ph; }
-          if (t - c.last > EVERY) { c.last = t; c.pings.push({ x: .5, y: .5, t }); }
+          if (t - c.last > (c.bg ? 4.2 : EVERY)) { c.last = t; c.pings.push({ x: .5, y: .5, t }); }
           c.pings = c.pings.filter(p => t - p.t < 9).slice(-4);
           c.x.setTransform(d, 0, 0, d, 0, 0);
-          R.render(c.x, W, H, t, Object.assign({ subject: c.subject, pings: c.pings.map(p => ({ x: p.x, y: p.y, age: t - p.t })) }, O));
+          const o = Object.assign({}, O, { subject: c.subject, pings: c.pings.map(p => ({ x: p.x, y: p.y, age: t - p.t })) });
+          if (c.bg) {                                                 // see-through, in the ink of the water it is in
+            const deep = root.hasAttribute('data-sk-deep') || root.dataset.theme === 'dark';
+            Object.assign(o, { clear: true, snow: .35, palette: deep ? window.SeaChart.WATERS.deep : Object.assign({}, window.SeaChart.WATERS.sunlight, { glow: '#0b343e' }) });
+          }
+          R.render(c.x, W, H, t, o);
         }
         if (still) {                                                  // one held frame: the mark, just found
           const frame = () => cards.forEach(c => { c.pings = [{ x: .5, y: .5, t: 0 }]; c.last = 1e9; draw(c, 1.4); });

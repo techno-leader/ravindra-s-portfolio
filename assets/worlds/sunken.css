@@ -198,3 +198,7 @@
 [data-world="sunken"] canvas.fx[data-sk-charted]{display:none !important;}
 [data-world="sunken"] .fx-wrap .sk-chart{border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--line),0 30px 70px -40px rgba(3,40,52,.7);}
 @media (hover:hover) and (pointer:fine){[data-world="sunken"] .fx-wrap:has(.sk-chart){cursor:crosshair;}}
+/* behind a case page's title the mark is see-through, a little stronger than the particles were */
+[data-world="sunken"] .hero-fx .sk-chart{opacity:.9;}
+@media (max-width:900px){[data-world="sunken"] .hero-fx .sk-chart{opacity:.55;}}
+@media (max-width:640px){[data-world="sunken"] .hero-fx .sk-chart{opacity:.32;}}

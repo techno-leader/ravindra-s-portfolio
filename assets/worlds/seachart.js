@@ -223,7 +223,7 @@
   uniform vec2 uRes, uL, uPan;
   uniform float uAsp, uZoom, uT, uDpr;
   uniform int uStyle;
-  uniform float uLevels, uSoft, uSwell, uFlow, uLine, uExag, uRows, uLanes, uSurvey, uCaustic, uSnow, uShore, uLand, uPingSpeed, uIndex;
+  uniform float uClear, uLevels, uSoft, uSwell, uFlow, uLine, uExag, uRows, uLanes, uSurvey, uCaustic, uSnow, uShore, uLand, uPingSpeed, uIndex;
   uniform vec3 cPaper, cTA, cTB, cInk, cLit, cShade, cGlow, cLand;
   uniform vec4 uPing[4];
   out vec4 outC;
@@ -345,6 +345,9 @@
     if (uSnow > 0.){ for (int k = 0; k < 2; k++){ float s = k == 0 ? 18. : 30.; vec2 p = uv * vec2(uAsp, 1.) * s; p.y += uT * (k == 0 ? .35 : .2) * s / 18.; p.x += sin(p.y * .4 + float(k)) * .3;
       vec2 cell = floor(p), fp = fract(p) - vec2(hash(cell), hash(cell + 7.)); float on = step(.72, hash(cell + 3.));
       col += cGlow * on * smoothstep(.07 * (k == 0 ? 1. : .7), 0., length(fp)) * uSnow * .55; } }
+    if (uClear > .5){          // see-through: the ground becomes transparent and only the marks stay
+      vec3 d = abs(col - cPaper); float a = clamp(max(d.r, max(d.g, d.b)) * 2.6, 0., 1.);
+      outC = vec4(clamp(cPaper + (col - cPaper) / max(a, .001), 0., 1.), a); return; }
     outC = vec4(col, 1.);
   }`;
 
@@ -382,12 +385,13 @@
         gl.uniform1f(U('uZoom'), o.zoom); gl.uniform2f(U('uPan'), 0, 0); gl.uniform1f(U('uT'), t);
         gl.uniform1i(U('uStyle'), STYLES[o.style] ?? 0);
         const f1 = { uLevels: o.levels, uSoft: o.soft, uSwell: o.swell, uFlow: o.flow, uLine: o.line, uExag: o.exag, uRows: o.rows, uLanes: o.lanes, uSurvey: o.survey,
-          uCaustic: o.caustic, uSnow: o.snow, uShore: o.shore, uLand: o.land ? 1 : 0, uPingSpeed: o.pingSpeed, uIndex: o.index };
+          uCaustic: o.caustic, uSnow: o.snow, uClear: o.clear ? 1 : 0, uShore: o.shore, uLand: o.land ? 1 : 0, uPingSpeed: o.pingSpeed, uIndex: o.index };
         for (const k in f1) gl.uniform1f(U(k), f1[k]);
         gl.uniform2f(U('uL'), o.light[0], o.light[1]);
         const P = o.palette; for (const k of ['Paper', 'TA', 'TB', 'Ink', 'Lit', 'Shade', 'Glow', 'Land']) gl.uniform3fv(U('c' + k), rgb(P[k.toLowerCase()]));
         const pings = new Float32Array(16); (o.pings || []).slice(0, 4).forEach((p, i) => pings.set([p.x, p.y, p.age, 1], i * 4)); gl.uniform4fv(U('uPing[0]'), pings);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (o.clear) ctx.clearRect(0, 0, W, H);
         ctx.drawImage(cv, 0, 0, W, H);
       },
     };
