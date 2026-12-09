@@ -102,13 +102,84 @@
     });
     ctx.cleanup(() => cv && cv.remove());
 
-    /* ---------- the work: a named piece of the set on its own floor ---------- */
-    const G = A.GROUNDS;
+    /* ---------- the work: a kolam for each project, on its own floor ----------
+       Each is drawn in the threshold's own hand: dot grids woven into one line, bands,
+       double lines, drops, buds and vines. Laid out on a 640 x 420 floor, fitted to the box. */
+    const G = A.GROUNDS, M = A.motif, TAU = Math.PI * 2;
+    const pt = q => q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+    const floor = (W, H) => { const Z = Math.min(W / 640, H / 420); return { Z, X: (x, y) => [W / 2 + (x - 320) * Z, H / 2 + (y - 210) * Z] }; };
+    const woven = (rows, seed, o = {}) => A.gen({ ascii: rows, sym: o.sym || 'mirror', density: o.density ?? .3, seed, rings: o.rings ?? false });
+    const grid = (cols, rows) => Array.from({ length: rows }, () => 'o'.repeat(cols));
+    const bez = (a, b, c, d) => t => { const u = 1 - t; return [0, 1].map(m => u * u * u * a[m] + 3 * u * u * t * b[m] + 3 * u * t * t * c[m] + t * t * t * d[m]); };
+    const KOLAMS = {
+      /* ViewRyt, an eye supplement that tripled conversion: an eye in a double line,
+         lashes of drops, an iris of three woven rings, the pupil lit at its centre */
+      eye(p, W, H, o) {
+        const { Z, X } = floor(W, H), ink = o.ink || A.INKS.flour, C = X(320, 210), lw = 1.6 * Z;
+        const up = [X(64, 210), X(190, 24), X(450, 24), X(576, 210)], dn = [X(576, 210), X(450, 396), X(190, 396), X(64, 210)];
+        const lid = `M${pt(up[0])}C${pt(up[1])} ${pt(up[2])} ${pt(up[3])}C${pt(dn[1])} ${pt(dn[2])} ${pt(dn[3])}Z`;
+        p.stroke(lid, 7 * Z, ink); p.stroke(lid, 2.6 * Z, o.ground);
+        const U = bez(...up), D = bez(...dn), nrm = (f, t) => { const a = f(t - .01), b = f(t + .01), L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[1] - a[1]) / L, -(b[0] - a[0]) / L]; };
+        for (let i = 0; i < 11; i++) { const t = .2 + i * .06, q = U(t), n = nrm(U, t); M.drop(p, q[0] + n[0] * 8 * Z, q[1] + n[1] * 8 * Z, (i % 2 ? 18 : 25) * Z, 6.5 * Z, Math.atan2(n[1], n[0]) + Math.PI / 2, ink, lw); }
+        for (let i = 0; i < 15; i++) { const t = .16 + i * .0486, q = D(t), n = nrm(D, t); p.dot(q[0] + n[0] * 14 * Z, q[1] + n[1] * 14 * Z, 2 * Z, ink); }
+        [[1, 16, 4, 36, 54], [1, 24, 4, 62, 84], [1, 32, 4, 92, 118]].forEach(([rows, cols, per, a, b], i) =>
+          A.band(p, rows, cols, per, 300 + i, A.polar(cols, rows, a * Z, b * Z, C[0], C[1]), { density: .3, rings: i === 0, color: ink, lw: 1.4 * Z, dotR: Z, per: 8, food: o.food }));
+        A.piece(p, A.gen({ shape: 'diamond', n: 3, sym: 'C4', density: 0, seed: 3, rings: false }), C[0], C[1], 52 * Z, { tips: 'round', color: ink, lw: 1.4 * Z, dotR: Z, dots: false });
+        p.dot(C[0], C[1], 7 * Z, o.flame || ink); p.dot(C[0], C[1], 3.4 * Z, o.kaavi || '#8e1a14');
+        M.bud(p, ...X(46, 210), 22 * Z, -Math.PI / 2, ink, lw); M.bud(p, ...X(594, 210), 22 * Z, Math.PI / 2, ink, lw);
+      },
+      /* Dentomate, so the patient comes back: a molar woven as one line, inside the ring
+         of recall, with a bud for each of the six months to the next cleaning */
+      tooth(p, W, H, o) {
+        const { Z, X } = floor(W, H), ink = o.ink || A.INKS.flour, kv = o.kaavi || A.INKS.kaavi, C = X(320, 210);
+        const molar = ['.ooo...ooo.', 'ooooo.ooooo', 'ooooooooooo', 'ooooooooooo', 'ooooooooooo', '.ooooooooo.', '..ooooooo..', '..ooo.ooo..', '..oo...oo..', '..oo...oo..', '...o...o...'];
+        A.piece(p, woven(molar, 52, { density: .34 }), C[0], C[1] + 4 * Z, 252 * Z, { color: ink, lw: 1.8 * Z, dotR: 1.4 * Z, food: o.food });
+        A.band(p, 1, 60, 4, 61, A.polar(60, 1, 156 * Z, 174 * Z, C[0], C[1]), { density: .45, color: ink, lw: 1.4 * Z, dotR: Z, per: 8, food: o.food });
+        for (let i = 0; i < 6; i++) { const a = i / 6 * TAU - Math.PI / 2, b = a + Math.PI / 6;
+          M.bud(p, C[0] + Math.cos(a) * 184 * Z, C[1] + Math.sin(a) * 184 * Z, 20 * Z, a + Math.PI / 2, ink, 1.4 * Z);
+          p.dot(C[0] + Math.cos(b) * 186 * Z, C[1] + Math.sin(b) * 186 * Z, 3.2 * Z, kv); }
+      },
+      /* IRBS, four kinds of rooms and one queue: three small club rooms, a board room and a
+         common room, each walled in kaavi with its door to the corridor; the clubs with no
+         room are a kolam with no walls; the queue is one chain along the foot */
+      rooms(p, W, H, o) {
+        const { Z, X } = floor(W, H), ink = o.ink || A.INKS.flour, kv = o.kaavi || A.INKS.kaavi, u = 24;
+        const room = (x, y, cols, rows, seed, door) => {
+          const q = X(x, y), sym = cols === rows ? 'C4' : 'D2';
+          A.piece(p, A.gen({ ascii: grid(cols, rows), sym, density: .3, seed, rings: cols * rows > 12 }), q[0], q[1], u * (Math.max(cols, rows) + .6) * Z, { tips: 'round', color: ink, lw: 1.5 * Z, dotR: 1.1 * Z, food: o.food });
+          if (door === undefined) return;
+          const hw = cols * u / 2 + 5, hh = rows * u / 2 + 5, d = u * 1.1, L = (...ps) => 'M' + ps.map(v => pt(X(x + v[0], y + v[1]))).join('L');
+          p.stroke(door === 'down' ? L([-d, hh], [-hw, hh], [-hw, -hh], [hw, -hh], [hw, hh], [d, hh]) : L([d, -hh], [hw, -hh], [hw, hh], [-hw, hh], [-hw, -hh], [-d, -hh]), 3.4 * Z, kv, { cap: 'square', join: 'miter' });
+        };
+        [155, 245, 335].forEach((x, i) => room(x, 105, 3, 3, 81 + i * 7, 'down'));
+        room(461, 105, 5, 4, 95, 'down');
+        room(245, 255, 9, 4, 103, 'up');
+        const q = X(443, 255); A.piece(p, A.gen({ shape: 'plus', n: 5, sym: 'C4', density: .25, seed: 111, rings: false }), q[0], q[1], 118 * Z, { color: ink, lw: 1.5 * Z, dotR: 1.1 * Z, food: o.food });
+        const r = X(320, 366); A.piece(p, A.gen({ ascii: ['ooooooooooooooooooo'], sym: 'mirror', density: .2, seed: 120, rings: false }), r[0], r[1], 19.6 * u * Z, { color: ink, lw: 1.5 * Z, dotR: 1.1 * Z, food: o.food });
+      },
+      /* TAE Ad Studio, one brief to every market: a wide film, so the brief is the play
+         button itself inside a ring of feedback; vines carry it out both ways to six
+         variants, each a different shape, hung above and below the road */
+      ads(p, W, H, o) {
+        const Z = Math.min(W / 960, H / 320), X = (x, y) => [W / 2 + (x - 480) * Z, H / 2 + (y - 160) * Z], ink = o.ink || A.INKS.flour, C = X(480, 160);
+        // the play button is 88px with a halo whatever the card's size: the ring clears it
+        const r0 = Math.max(62, 56 / Z), r1 = r0 + Math.max(16, 8 / Z), half = W / Z / 2, near = r1 + 60, far = half - 56;
+        A.band(p, 1, 32, 4, 137, A.polar(32, 1, r0 * Z, r1 * Z, C[0], C[1]), { density: .4, color: ink, lw: 1.5 * Z, dotR: 1.1 * Z, per: 8, food: o.food });
+        for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + TAU / 16; p.dot(C[0] + Math.cos(a) * (r1 + 10) * Z, C[1] + Math.sin(a) * (r1 + 10) * Z, 2.4 * Z, ink); }
+        [-1, 1].forEach(sd => {
+          const a = X(480 + sd * (r1 + 18), 160), b = X(480 + sd * (far - 10), 160); M.grain(p, a[0], a[1], b[0], b[1], 12, ink, 1.4 * Z);
+          [70, 250, 70].forEach((y, k) => {
+            const q = X(480 + sd * (near + (far - near) * k / 2), y), shape = (sd < 0 ? ['diamond', 'plus', 'octagon'] : ['star', 'stepped', 'cross'])[k];
+            A.piece(p, A.gen({ shape, n: shape === 'star' || shape === 'stepped' ? 7 : 5, sym: 'C4', density: .3, seed: 141 + k + (sd > 0 ? 3 : 0), rings: false }), q[0], q[1], 96 * Z, { color: ink, lw: 1.5 * Z, dotR: 1.1 * Z, food: o.food });
+          });
+        });
+      },
+    };
     const WORK = {
-      eye:   { set: 'star', ground: G.indigo },          // a double-line star: an eye, lit at its centre
-      tooth: { set: 'kaavi', ground: G.ochre },          // the kaavi frame of a house front
-      rooms: { set: 'field', ground: G.stone },          // a stepped field of rooms, in kaavi
-      ads:   { layout: 'knots', ground: G.oxide },       // one brief, knotted out to every side
+      eye:   { draw: KOLAMS.eye,   ground: G.indigo },
+      tooth: { draw: KOLAMS.tooth, ground: G.ochre },
+      rooms: { draw: KOLAMS.rooms, ground: G.stone },
+      ads:   { draw: KOLAMS.ads,   ground: G.oxide },
     };
     const FILM = { layout: 'threshold', ground: G.maroon };  // a case page's film: a doorstep with its lamps lit
     const pieces = [];
@@ -117,7 +188,8 @@
       const W = bg ? 400 : Math.max(200, Math.round(r.width)), H = bg ? 300 : Math.max(150, Math.round(r.height));
       const p = A.pen(), col = bg ? 'currentColor' : undefined, GAP = '#010203';   // GAP: where a double line shows its floor
       const o = { seed: 7, flame: '#f0932b', ground: bg ? GAP : w.ground, ink: col, kaavi: bg ? 'currentColor' : undefined };
-      if (w.layout) A.LAYOUTS[w.layout](p, W, H, K.rng(11), Object.assign({ ink: col || A.INKS.flour }, o));
+      if (w.draw) w.draw(p, W, H, o);
+      else if (w.layout) A.LAYOUTS[w.layout](p, W, H, K.rng(11), Object.assign({ ink: col || A.INKS.flour }, o));
       else A.SET[w.set].draw(p, W, H, o);
       // behind a title the piece is a drawing on the page's own floor: one ink, no ground
       let svg = p.svg(W, H, { inner: true });
