@@ -193,3 +193,8 @@
 /* case pages: the depth is read off the section's own label, on the same line */
 [data-world="sunken"] .sec-label[data-sk-m]::before{content:none;}
 [data-world="sunken"] .sec-label[data-sk-m]::after{content:"\00a0\00a0·\00a0\00a0" attr(data-sk-m);color:var(--mut);opacity:.8;}
+
+/* ---------- the case cards on a sonar scope (sunken.js, seachart.js) ---------- */
+[data-world="sunken"] canvas.fx[data-sk-charted]{display:none !important;}
+[data-world="sunken"] .fx-wrap .sk-chart{border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--line),0 30px 70px -40px rgba(3,40,52,.7);}
+@media (hover:hover) and (pointer:fine){[data-world="sunken"] .fx-wrap:has(.sk-chart){cursor:crosshair;}}

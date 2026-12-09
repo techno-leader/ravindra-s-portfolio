@@ -8,6 +8,7 @@
    - fits each picture of the closing grid to its own shape, so it can have a rim like glass;
    - the word that converts answers in bubbles, and so do the closing asks. */
 (() => {
+  const SELF = (document.currentScript && document.currentScript.src) || '/assets/worlds/sunken.js';   // read now: by mount time another script is current
   window.HR_SKINS = window.HR_SKINS || {};
   window.HR_SKINS.sunken = (ctx, world) => {
     const doc = document, root = doc.documentElement, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -57,6 +58,67 @@
     fitAll(); ctx.later(fitAll, 600);
     let rt = 0; ctx.on(window, 'resize', () => { clearTimeout(rt); rt = setTimeout(fitAll, 150); });
     ctx.cleanup(() => fitted.forEach(img => { img.classList.remove('sk-fit'); img.style.width = img.style.height = img.style.margin = ''; }));
+
+    /* ---------- the case cards, found by sonar ----------
+       Each project's mark is read as a sea floor (seachart.js) and shown on a sonar scope: a ping
+       goes out every few seconds, lights the mark's contours as it passes, and they fade to a faint
+       memory until the next one. Pointing at a card sends pings from the pointer, a press sends one
+       at once. One WebGL renderer serves every card; only cards on screen are drawn. The particle
+       field (case-fx.js) is set aside while the world is on and comes back with Studio. */
+    const MARK = { eye: 'eye', tooth: 'molar', rooms: 'plan', ads: 'fan' };
+    const fxs = [...doc.querySelectorAll('canvas.fx')].filter(c => MARK[c.dataset.fx] && c.dataset.mode !== 'bg' && !c.dataset.img);
+    if (fxs.length) {
+      let alive = true; ctx.cleanup(() => { alive = false; });
+      const load = window.SeaChart ? Promise.resolve() : new Promise((res, rej) => {
+        const s = Object.assign(doc.createElement('script'), { src: new URL('seachart.js?v=8c814a01f1', new URL(SELF, location.href)).href, onload: res, onerror: rej }); doc.head.append(s);
+      });
+      load.then(() => { if (alive) sonar(); }).catch(() => {});
+      function sonar() {
+        const R = window.__hrSeaChart || (window.__hrSeaChart = window.SeaChart && window.SeaChart.create());
+        if (!R) return;                                               // no WebGL2: the particle field stays
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const O = { motion: 1, zoom: .92, style: 'sonar', levels: 24, index: 5, soft: .55, swell: .45, flow: 0, line: 1.1, exag: 1, rows: 36, lanes: 5, survey: 5,
+          caustic: 0, snow: .7, shore: .5, land: false, pingSpeed: .38, light: [-.57, .82], palette: window.SeaChart.WATERS.deep };
+        const EVERY = 3.2, t0 = performance.now(), now = () => (performance.now() - t0) / 1000;
+        const cards = fxs.map(fx => {
+          const cv = doc.createElement('canvas'); cv.className = 'fx sk-chart'; cv.setAttribute('aria-hidden', 'true');
+          fx.after(cv); fx.setAttribute('data-sk-charted', '');
+          const box = cv.closest('.vid'); if (box && !box.classList.contains('fx-live')) { box.classList.add('fx-live'); ctx.cleanup(() => box.classList.remove('fx-live')); }
+          const c = { fx, cv, x: cv.getContext('2d'), subject: MARK[fx.dataset.fx], on: false, pings: [], last: -99, ptr: -99, drawn: false };
+          // the pointer sends pings from where it is: one on a press, and one now and then while it moves
+          const at = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: 1 - (e.clientY - r.top) / r.height }; };
+          const host = cv.closest('.fx-wrap, .vid') || cv;
+          ctx.on(host, 'pointerdown', e => { const p = at(e); c.pings.push({ x: p.x, y: p.y, t: now() }); });
+          ctx.on(host, 'pointermove', e => { const t = now(); if (t - c.ptr < .9) return; c.ptr = t; const p = at(e); c.pings.push({ x: p.x, y: p.y, t }); });
+          return c;
+        });
+        const io = new IntersectionObserver(es => es.forEach(e => { const c = cards.find(k => k.cv === e.target); if (c) c.on = e.isIntersecting; }), { rootMargin: '80px' });
+        cards.forEach(c => io.observe(c.cv));
+        ctx.cleanup(() => { io.disconnect(); cards.forEach(c => { c.cv.remove(); c.fx.removeAttribute('data-sk-charted'); }); });
+
+        function draw(c, t) {
+          const r = c.cv.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height); if (W < 8 || H < 8) return;
+          const d = Math.min(devicePixelRatio || 1, 2), pw = Math.round(W * d), ph = Math.round(H * d);
+          if (c.cv.width !== pw || c.cv.height !== ph) { c.cv.width = pw; c.cv.height = ph; }
+          if (t - c.last > EVERY) { c.last = t; c.pings.push({ x: .5, y: .5, t }); }
+          c.pings = c.pings.filter(p => t - p.t < 9).slice(-4);
+          c.x.setTransform(d, 0, 0, d, 0, 0);
+          R.render(c.x, W, H, t, Object.assign({ subject: c.subject, pings: c.pings.map(p => ({ x: p.x, y: p.y, age: t - p.t })) }, O));
+        }
+        if (still) {                                                  // one held frame: the mark, just found
+          const frame = () => cards.forEach(c => { c.pings = [{ x: .5, y: .5, t: 0 }]; c.last = 1e9; draw(c, 1.4); });
+          frame(); let rt2 = 0; ctx.on(window, 'resize', () => { clearTimeout(rt2); rt2 = setTimeout(frame, 150); });
+          return;
+        }
+        let raf = 0, prev = 0;
+        const loop = ms => {
+          raf = requestAnimationFrame(loop);
+          if (doc.hidden || ms - prev < 33) return; prev = ms;          // 30 frames a second is plenty for sonar
+          const t = now(); cards.forEach(c => c.on && draw(c, t));
+        };
+        raf = requestAnimationFrame(loop); ctx.cleanup(() => cancelAnimationFrame(raf));
+      }
+    }
 
     /* ---------- the headline goes under as the work comes up ---------- */
     const hero = doc.getElementById('hero');
