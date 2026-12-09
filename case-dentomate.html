@@ -499,8 +499,11 @@ window.HR_LOOK=l;})();</script>
   .jr{position:relative;margin-top:24px;}
   .jr-stage{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;overflow:hidden;}
   .jr-track{display:flex;align-items:flex-start;gap:40px;padding:0 var(--jr-pad,44px);will-change:transform;}
-  .jr-card{flex:none;margin:0;display:flex;flex-direction:column;gap:18px;opacity:.38;transition:opacity .5s ease;}
-  .jr-card.on{opacity:1;}
+  /* the cards either side step back: their pictures fade well back, their words only a little, so they can still be read */
+  .jr-card{flex:none;margin:0;display:flex;flex-direction:column;gap:18px;}
+  .jr-card > *{opacity:.38;transition:opacity .5s ease;}
+  .jr-card > .jr-cap{opacity:.82;}
+  .jr-card.on > *{opacity:1;}
   /* the page's base figure/figcaption are a padded surface card with an
      absolutely placed mono caption; journey cards are neither */
   figure.jr-card{position:static;padding:0;border:0;background:none;border-radius:0;overflow:visible;
@@ -614,21 +617,21 @@ window.HR_LOOK=l;})();</script>
   /* growth: the app's analytics screen rebuilt in HTML. Its colours are the
      app's, named here and used nowhere else on the page. */
   :root{--app-blue:#2563eb;--app-green:#10b981;--app-red:#ef4444;--app-orange:#f97316;--app-amber:#eab308;
-    --app-indigo:#6366f1;--app-bg:#f8fafc;--app-line:#e5e7eb;--app-ink:#111827;--app-mut:#6b7280;}
+    --app-indigo:#6366f1;--app-bg:#f8fafc;--app-card:#fff;--app-blue-ink:#1d4ed8;--app-line:#e5e7eb;--app-ink:#111827;--app-mut:#6b7280;}
   .app-ui{display:grid;gap:12px;padding:14px;background:var(--app-bg);border:1px solid var(--line);border-radius:var(--r-sm);
     font-family:var(--sans);color:var(--app-ink);}
   .au-row3{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:12px;}
   .au-row2{display:grid;grid-template-columns:1fr 1.25fr;gap:12px;}
-  .au-card{position:relative;background:var(--paper);border:1px solid var(--app-line);border-radius:var(--r-md);padding:14px;min-width:0;}
+  .au-card{position:relative;background:var(--app-card);border:1px solid var(--app-line);border-radius:var(--r-md);padding:14px;min-width:0;}
   /* dots live in their card, top-right, so they follow it when the cards stack */
   .pin.au-pin{left:auto;top:-11px;right:-11px;margin:0;}
   .au-card > b{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin-bottom:10px;}
-  .au-blue{background:var(--app-blue);border-color:var(--app-blue);color:var(--paper);}
+  .au-blue{background:var(--app-blue);border-color:var(--app-blue);color:var(--app-card);}
   .au-blue > b{justify-content:center;}
   .au-split{display:grid;grid-template-columns:1fr 1fr;text-align:center;}
-  .au-split > div + div{border-left:1px solid color-mix(in srgb, var(--paper) 30%, transparent);}
+  .au-split > div + div{border-left:1px solid color-mix(in srgb, var(--app-card) 30%, transparent);}
   .au-split strong{display:block;font-size:28px;font-weight:600;line-height:1.1;}
-  .au-split small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;opacity:.85;margin-top:4px;}
+  .au-split small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;margin-top:4px;}
   .au-risk{display:flex;align-items:center;gap:12px;}
   .au-donut{flex:none;width:56px;height:56px;border-radius:var(--r-pill);
     background:conic-gradient(var(--app-red) 0 34%, var(--app-orange) 0 89%, var(--app-amber) 0 100%);
@@ -640,8 +643,8 @@ window.HR_LOOK=l;})();</script>
   .au-ai .icon{color:var(--app-blue);}
   .au-card p{font-size:12px;line-height:1.45;color:var(--app-mut);margin:0 0 10px;}
   .au-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-right:6px;border-radius:var(--r-pill);
-    background:color-mix(in srgb, var(--app-blue) 12%, var(--paper));color:var(--app-blue);font-size:11px;font-weight:600;}
-  .au-btn{display:inline-block;font-size:11px;font-weight:600;color:var(--paper);background:var(--app-blue);padding:5px 10px;border-radius:var(--r-sm);}
+    background:color-mix(in srgb, var(--app-blue) 12%, var(--app-card));color:var(--app-blue-ink);font-size:11px;font-weight:600;}
+  .au-btn{display:inline-block;font-size:11px;font-weight:600;color:var(--app-card);background:var(--app-blue);padding:5px 10px;border-radius:var(--r-sm);}
   .au-key{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--app-mut);margin:-4px 0 8px;}
   .au-key i.rt{margin-left:8px;background:var(--app-blue);}
   .au-chart{display:flex;align-items:flex-end;gap:10px;height:96px;padding-top:4px;border-bottom:1px solid var(--app-line);}
@@ -701,7 +704,7 @@ window.HR_LOOK=l;})();</script>
 <!-- owner-only copy editor: loads only on a device that has unlocked it, or with #edit -->
 <script>(function(){try{if(localStorage.getItem('hr-edit')||/(^|[#&?])edit($|[&=])/.test(location.hash+location.search)){var E=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8125/':'https://system.heyrav.in/';window.HR_EDIT={repo:'ravindra-s-portfolio',site:'heyrav.in',scope:'body > header, main',src:'case-dentomate.html',slug:'case-dentomate',root:'/',css:E+'heyrav.css'};var s=document.createElement('script');s.src=E+'js/edit.bundle.js'+(E.indexOf('localhost')>0?'?t='+Date.now():'');document.head.appendChild(s)}}catch(e){}})();</script>
 <!-- the look's world, after the page's own styles so its tokens win -->
-<script>(function(){var l=window.HR_LOOK;if(l&&l.world&&l.world!=='studio'){document.write('<link rel="stylesheet" crossorigin="anonymous" id="hr-worlds-css" href="'+window.HR_SYS+'worlds.css'+window.HR_SYSV+'">');if(['sunken'].indexOf(l.world)>-1)document.write('<link rel="stylesheet" id="hr-skin-'+l.world+'" href="/assets/worlds/'+l.world+'.css'+(window.HR_SYSV||'?v=b117bc5b16')+'">');}})();</script>
+<script>(function(){var l=window.HR_LOOK;if(l&&l.world&&l.world!=='studio'){document.write('<link rel="stylesheet" crossorigin="anonymous" id="hr-worlds-css" href="'+window.HR_SYS+'worlds.css'+window.HR_SYSV+'">');if(['sunken'].indexOf(l.world)>-1)document.write('<link rel="stylesheet" id="hr-skin-'+l.world+'" href="/assets/worlds/'+l.world+'.css'+(window.HR_SYSV||'?v=35d69324d9')+'">');}})();</script>
 </head>
 <body>
 <div class="progress" id="progress"></div><div class="progress-head" id="progressHead"></div>
@@ -1275,6 +1278,6 @@ document.querySelectorAll('.rv').forEach(el => io.observe(el));
 };</script>
 <script src="assets/scroll-nav.js?v=e93f4471fa" data-mount defer></script>
 <script src="assets/case-fx.js?v=0ddf62d658"></script>
-<script src="assets/looks.js?v=0444805c9d" defer></script>
+<script src="assets/looks.js?v=f0cc2f8801" defer></script>
 </body>
 </html>
