@@ -1,0 +1,147 @@
+/* kolam.css - heyrav.in, made in the Kolam world.
+
+   The site is a threshold in the morning. The floor is washed: lime wash by day, stone before
+   sunrise, never one flat colour. This file makes the site's own sections belong to that floor
+   instead of laying Studio's paper over it:
+   - the first screen is a courtyard: rings of kolam round the headline (kolam.js);
+   - lines that divide are a chain of flour, one line round a row of dots (--kl-chain, drawn by
+     the system's Kolam module);
+   - each project's card is a floor of its own material - indigo wall, ochre, stone, red oxide -
+     with a piece of the set drawn on it in flour and kaavi;
+   - pictures sit on the floor with a flour border, and rest in the floor's own two tones;
+   - Studio's code rain, glitch, pixel pointer and film grain are not of this world.
+   Every rule here is scoped to [data-world="kolam"]; the page is untouched elsewhere. */
+
+/* ---------- the floor, everywhere the page is read ---------- */
+[data-world="kolam"]{--kl-ink:#8c3420;--kl-chain-a:.7;}
+[data-world="kolam"][data-theme="dark"]{--kl-ink:#f2ece1;--kl-chain-a:.6;}
+[data-world="kolam"] :is(#content,.gridsec,body > header,body > main:not(#content)){background-color:var(--paper);background-image:var(--tex);background-size:360px 360px;
+  -webkit-backdrop-filter:none;backdrop-filter:none;}
+[data-world="kolam"] .loader{display:none;}
+
+/* the bar: the floor's own wash, with a chain of flour along its foot instead of a hairline */
+[data-world="kolam"] nav{background-color:color-mix(in srgb,var(--paper) 92%,transparent);background-image:var(--tex);background-size:360px 360px;border-bottom:0;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+[data-world="kolam"] nav::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;pointer-events:none;
+  background:var(--kl-chain,linear-gradient(var(--line),var(--line))) 0 50%/auto 14px repeat-x;opacity:var(--kl-chain-a);}
+[data-world="kolam"] nav a{font-family:var(--label-font);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;}
+[data-world="kolam"][data-theme="dark"] nav .logo img{filter:invert(1) sepia(.25) brightness(1.05);}
+
+/* ---------- the first screen: a courtyard ---------- */
+[data-world="kolam"] .codefield{display:none;}
+[data-world="kolam"] h1 .convert .cur{display:none;}
+[data-world="kolam"] h1 .convert.playing .w{color:inherit;}
+[data-world="kolam"] h1 .convert.playing .w::before,[data-world="kolam"] h1 .convert.playing .w::after{content:none;}
+[data-world="kolam"] .hero{isolation:isolate;}
+[data-world="kolam"] .hero > .wrap{position:relative;z-index:1;}
+[data-world="kolam"] .hero-cred{z-index:1;}
+.kl-yard{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;color:var(--kl-ink);}
+.kl-yard svg,.kl-yard canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.kl-yard svg{opacity:.62;}
+[data-world="kolam"][data-theme="dark"] .kl-yard svg{opacity:.5;}
+[data-world="kolam"] .hero h1{font-weight:400;letter-spacing:-.01em;}
+/* the word that converts is kaavi by day, turmeric before sunrise, upright like the world's other accent words */
+[data-world="kolam"] h1 .convert,[data-world="kolam"] h1 .convert .w{font-style:normal;color:var(--accent);background:none;-webkit-text-stroke:0;filter:none;}
+[data-world="kolam"] h1 .convert{transition:transform .5s cubic-bezier(.22,1,.36,1);}
+[data-world="kolam"] h1 .convert .w::before,[data-world="kolam"] h1 .convert .w::after{content:none;}
+@media (hover:hover) and (pointer:fine){[data-world="kolam"] h1 .convert:hover{transform:translateY(-2px);}}
+[data-world="kolam"] h1 .convert:active{transform:translateY(1px);}
+[data-world="kolam"] .hero-cred{font-family:var(--label-font);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);}
+[data-world="kolam"] .hero-cred .wrap{display:inline-block;width:auto;max-width:calc(100% - 32px);padding:9px 16px;border-radius:22px;background:var(--paper);}
+[data-world="kolam"] .hero-cred{text-align:center;}
+[data-world="kolam"] .hero-cred .dot{color:var(--accent);}
+@media (prefers-reduced-motion:reduce){[data-world="kolam"] h1 .convert{transition:none;}}
+
+/* ---------- section titles: a chain of flour either side ---------- */
+[data-world="kolam"] .sec-head::before,[data-world="kolam"] .sec-head::after{height:14px;background:var(--kl-chain,linear-gradient(var(--line),var(--line))) 0 50%/auto 14px repeat-x;opacity:var(--kl-chain-a);}
+[data-world="kolam"] .sec-head::after{background-position:100% 50%;}
+[data-world="kolam"] .sec-head h2{font-weight:400;letter-spacing:-.01em;}
+[data-world="kolam"] .case + .case{border-top:0;position:relative;}
+[data-world="kolam"] .case + .case::before{content:"";position:absolute;left:0;right:0;top:-7px;height:14px;pointer-events:none;
+  background:var(--kl-chain,linear-gradient(var(--line),var(--line))) 50% 50%/auto 14px repeat-x;opacity:var(--kl-chain-a);}
+[data-world="kolam"] .case h3{font-weight:400;letter-spacing:-.01em;}
+
+/* ---------- the work: each card a floor of its own ---------- */
+[data-world="kolam"] canvas.fx[data-kl-drawn]{display:none !important;}
+[data-world="kolam"] .fx-wrap:has(.kl-floor){border:0;background:var(--kl-ground,#291f1a);box-shadow:var(--lift);}
+.kl-floor{position:absolute;inset:0;border-radius:inherit;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 38%,rgba(255,240,215,.13),transparent 60%),radial-gradient(140% 120% at 50% 110%,rgba(0,0,0,.28),transparent 55%),var(--tex) 0 0/360px 360px,var(--kl-ground,#291f1a);}
+.kl-floor svg{position:absolute;inset:0;width:100%;height:100%;display:block;transition:transform .9s cubic-bezier(.22,1,.36,1);}
+@media (hover:hover) and (pointer:fine){[data-world="kolam"] .fx-wrap:hover .kl-floor svg{transform:scale(1.025);}}
+[data-world="kolam"] .vid:has(.kl-floor) .vid-poster{opacity:0;}
+[data-world="kolam"] .vid:has(.kl-floor){background:var(--kl-ground);border:0;box-shadow:var(--lift);}
+/* behind a case page's title the piece is drawn faintly on the page's own floor */
+.kl-mark{position:absolute;inset:0;color:var(--kl-ink);opacity:.32;}
+.kl-mark svg{width:100%;height:100%;display:block;overflow:visible;}
+.kl-mark .kl-gap{stroke:var(--paper);}
+@media (max-width:900px){.kl-mark{opacity:.2;}}
+@media (prefers-reduced-motion:reduce){.kl-floor svg{transition:none;}}
+
+/* the film: its play button is a kaavi ledge like the world's filled buttons */
+[data-world="kolam"] .vid-start .ring{background:var(--accent-fill);color:var(--on-accent);box-shadow:var(--btn-lift);}
+[data-world="kolam"] .vid-start .ring::before,[data-world="kolam"] .vid-start .ring::after{border-color:color-mix(in srgb,var(--on-accent) 55%,transparent);}
+[data-world="kolam"] .vid-start:active .ring{box-shadow:var(--btn-lift-press);transform:translateY(1px) scale(var(--press-scale,.97));}
+[data-world="kolam"] .vid.open{background:#1c1510;}
+[data-world="kolam"] .vid-bar{background:rgba(28,21,16,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+[data-world="kolam"] .vid-btn{color:#f2ece1;}
+
+/* ---------- about: the picture with a flour border drawn round it ---------- */
+[data-world="kolam"] .about-frame{position:relative;}
+[data-world="kolam"] .about-frame img{border:0 !important;box-shadow:var(--lift) !important;}
+.kl-border{position:absolute;pointer-events:none;color:var(--kl-ink);opacity:.75;}
+.kl-border svg{width:100%;height:100%;display:block;overflow:visible;}
+[data-world="kolam"] .about-grid p a{border-bottom:1.5px dotted color-mix(in srgb,var(--accent) 70%,transparent);}
+
+/* ---------- the magic button ---------- */
+[data-world="kolam"] .magic-line{font-weight:400;letter-spacing:-.01em;}
+
+/* ---------- the closing grid: pictures laid on the floor ---------- */
+[data-world="kolam"] .tile::after{content:none;}
+[data-world="kolam"] .tile img.kl-fit{border-radius:var(--r-sm);box-shadow:0 0 0 1px var(--line-2),0 14px 30px -22px rgba(60,35,18,.55);}
+[data-world="kolam"] .tile:focus-visible{outline:none;}
+[data-world="kolam"] .tile:focus-visible img{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--focus);}
+[data-world="kolam"] .cap h2{font-weight:400;letter-spacing:-.01em;}
+[data-world="kolam"] .pitch h2 em{font-style:normal;color:var(--accent);}
+[data-world="kolam"] .cap :is(.pitch,.now){border-radius:var(--r-lg);background:radial-gradient(closest-side,var(--paper) 55%,transparent);}
+/* at rest the pictures are printed onto the floor: their white is the floor's own wash (by day; at night a print would vanish) */
+[data-world="kolam"]:not([data-theme="dark"]) .tile:not(.lit):not(.hint) img{mix-blend-mode:multiply;}
+
+/* ---------- case studies ---------- */
+/* a stacking context, so the faint mark behind the title (z-index:-1) lies on this floor, not under it */
+[data-world="kolam"] body > header{isolation:isolate;}
+[data-world="kolam"] :is(body > header h1){font-weight:400;letter-spacing:-.01em;}
+[data-world="kolam"] :is(body > header h1) em{font-style:normal;color:var(--accent);}
+[data-world="kolam"] .sec-label{color:var(--accent);}
+[data-world="kolam"] .sec-label::after{height:14px;background:var(--kl-chain,linear-gradient(var(--line),var(--line))) 0 50%/auto 14px repeat-x;opacity:var(--kl-chain-a);}
+/* the reading progress: a line of kaavi over a row of dots */
+[data-world="kolam"] :is(.progress,.progress-head){background:var(--accent) !important;box-shadow:none !important;}
+/* the scroll nav: a tile of the floor */
+[data-world="kolam"] .snav{--sn-bg:var(--paper) !important;--sn-fg:var(--ink) !important;--sn-accent:var(--accent) !important;--sn-rest:var(--ink-3) !important;--sn-mut:var(--mut) !important;
+  --sn-shadow:inset 0 0 0 1px var(--line-2),var(--lift) !important;}
+[data-world="kolam"] .snav .sn-num,[data-world="kolam"] .snav-head{font-family:var(--label-font);letter-spacing:.06em;}
+/* pull quotes in the world's title face */
+[data-world="kolam"] :is(blockquote,.quote,q) :is(p,span){font-family:var(--em-font,var(--head-font));}
+/* figures: lime-wash card on the floor; the screenshots inside keep their own colour */
+[data-world="kolam"] :is(.mat,.jr-img,.ia-tree,.frame,.slides,.sys .stage,.shot){background-color:var(--surface) !important;background-image:var(--tex) !important;background-size:360px 360px !important;
+  border-color:var(--line-2) !important;box-shadow:var(--lift);}
+[data-world="kolam"] .ia-leaf{background:var(--paper) !important;border-color:var(--line-2) !important;}
+[data-world="kolam"] .shot:not(.dark) .ev-screen{background:#fff;}
+[data-world="kolam"]{scrollbar-color:color-mix(in srgb,var(--accent) 45%,transparent) transparent;}
+
+/* ---------- the museum: the drawings in flour and kaavi on the floor ----------
+   museum.html reads these for its drawings: the line work, the parasol and the window glass */
+[data-world="kolam"]:has(#runway){--mu-line:#8c3420;--mu-fill:#e0d6c3;--mu-pane:#344965;}
+[data-world="kolam"][data-theme="dark"]:has(#runway){--mu-line:#f2ece1;--mu-fill:#41352d;--mu-pane:#e9b44d;}
+[data-world="kolam"]:has(#runway) body{color:var(--ink);}
+[data-world="kolam"]:has(#runway) nav{mix-blend-mode:normal;color:var(--ink);background:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
+[data-world="kolam"]:has(#runway) nav::after{content:none;}
+[data-world="kolam"]:has(#runway) nav .logo{font-family:var(--head-font,var(--sans));font-size:19px;font-weight:500;letter-spacing:0;text-transform:none;opacity:1;}
+[data-world="kolam"]:has(#runway) .card :is(h1,h2){font-family:var(--head-font);font-style:normal;font-weight:400;color:var(--ink);}
+[data-world="kolam"]:has(#runway) .card{background:none;}   /* the system gives a .card a floor tile; these are captions */
+[data-world="kolam"]:has(#runway) .card p{color:var(--ink-2);}
+[data-world="kolam"]:has(#runway) :is(.card .place,.hint){font-family:var(--label-font);font-size:11px;letter-spacing:.14em;color:var(--mut);}
+[data-world="kolam"]:has(#runway) .card.on{text-shadow:0 0 18px var(--paper),0 0 2px var(--paper);}
+[data-world="kolam"]:has(#runway) .back{color:var(--on-accent);background:var(--accent-fill);border:0;font-family:inherit;box-shadow:var(--btn-lift);}
+[data-world="kolam"]:has(#runway) .back:active{box-shadow:var(--btn-lift-press);transform:translateY(1px);}
+
+@media print{.kl-yard,.kl-border,.kl-mark{display:none;}}
