@@ -1,0 +1,172 @@
+/* aurora.css - heyrav.in, made in the Aurora world (with aurora.js).
+
+   The site is a night in Lapland. The design system draws the sky behind the page (fells,
+   spruce, a frozen lake, the aurora coloured by height) and makes scroll the night. This file
+   makes the site's own sections belong to that night instead of laying Studio's paper over it:
+   - nothing is painted over the sky but glass where words are read; the glass takes the
+     aurora's light at its edge (--au-glow, set by the module from the sky of the moment);
+   - the top of a page is the blue hour; once the night has come the page wears the world's
+     night palette ([data-au-night], cloned by the module from the dark theme);
+   - the rules between sections are drawn like the aurora's lower edge: a sharp line of light
+     that fades upward;
+   - each project is a window onto its own night (aurora.js);
+   - Studio's glitch, code rain, particles and film grain are not of this world.
+   Every rule here is scoped to [data-world="aurora"]; the page is untouched elsewhere. */
+
+[data-world="aurora"]{--au-g:var(--au-glow,rgba(59,232,168,.4));
+  --au-halo:0 0 2px var(--paper),0 0 8px color-mix(in srgb,var(--paper) 80%,transparent),0 0 22px color-mix(in srgb,var(--paper) 55%,transparent);
+  --au-rim:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px var(--line);
+  --au-pane:color-mix(in srgb,var(--paper) 62%,transparent);}
+[data-world="aurora"]:is([data-au-night],[data-theme="dark"]){--au-rim:inset 0 1px 0 color-mix(in srgb,var(--au-g) 70%,transparent),inset 0 0 0 1px var(--line);
+  --au-pane:color-mix(in srgb,var(--paper) 58%,transparent);}
+
+/* ---------- the sky shows through ---------- */
+[data-world="aurora"] :is(body,#content,body > header,body > main,.gridsec,.loader){background:transparent !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
+[data-world="aurora"] .loader{display:none;}
+/* before the sky has drawn (or with no WebGL) the page is already dusk into night, not paper */
+[data-world="aurora"] body{background:linear-gradient(180deg,#9fb2d6 0,#c9b3cf 40vh,#2a3762 110vh,#060a18 180vh) fixed !important;}
+[data-world="aurora"] .au-sky ~ * body{background:none;}
+
+/* the bar is a strip of glass under the sky */
+[data-world="aurora"] nav{background:var(--au-pane);border-bottom:0;box-shadow:0 1px 0 var(--line),0 10px 30px -24px rgba(2,6,20,.6);
+  -webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);}
+[data-world="aurora"] nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--au-g) 20%,var(--au-g) 80%,transparent);opacity:.8;}
+[data-world="aurora"] nav a{font-family:var(--label-font);font-size:11px;letter-spacing:.14em;text-transform:uppercase;}
+[data-world="aurora"]:is([data-au-night],[data-theme="dark"]) nav .logo img{filter:invert(1) brightness(1.1);}
+
+/* ---------- the blue hour: the hero ---------- */
+[data-world="aurora"] .codefield{display:none;}
+[data-world="aurora"] h1 .convert .cur{display:none;}
+[data-world="aurora"] h1 .convert.playing .w{color:inherit;}
+[data-world="aurora"] h1 .convert.playing .w::before,[data-world="aurora"] h1 .convert.playing .w::after{content:none;}
+[data-world="aurora"] .hero h1{text-shadow:var(--au-halo);}
+/* the word that converts is lit like the aurora: green at the edge, blue, then violet */
+[data-world="aurora"] h1 .convert .w{background:var(--accent-fill);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0;
+  filter:drop-shadow(0 0 14px rgba(59,232,168,.35));text-shadow:none;}
+[data-world="aurora"] h1 .convert .w::before,[data-world="aurora"] h1 .convert .w::after{content:none;}
+[data-world="aurora"] h1 .convert{transition:transform .5s cubic-bezier(.22,1,.36,1);}
+@media (hover:hover) and (pointer:fine){[data-world="aurora"] h1 .convert:hover{transform:translateY(-2px);}}
+[data-world="aurora"] h1 .convert:focus-visible{outline:none;box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--focus);border-radius:12px;}
+/* the credit sits on the frozen lake: a chip of glass, like the clock's */
+[data-world="aurora"] .hero-cred{z-index:1;text-align:center;font-family:var(--label-font);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);}
+[data-world="aurora"] .hero-cred .wrap{display:inline-block;width:auto;max-width:calc(100% - 32px);padding:9px 16px;border-radius:22px;background:var(--au-pane);box-shadow:var(--au-rim);
+  -webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);}
+[data-world="aurora"] .hero-cred .dot{color:var(--accent);}
+@media (prefers-reduced-motion:reduce){[data-world="aurora"] h1 .convert{transition:none;}}
+
+/* ---------- section titles: under each, the aurora's lower edge ---------- */
+[data-world="aurora"] .sec-head::before,[data-world="aurora"] .sec-head::after{height:12px;background:linear-gradient(0deg,var(--au-g) 0 1px,color-mix(in srgb,var(--au-g) 30%,transparent) 1px,transparent);opacity:.9;}
+[data-world="aurora"] .sec-head::before{-webkit-mask:linear-gradient(90deg,transparent,#000 70%);mask:linear-gradient(90deg,transparent,#000 70%);}
+[data-world="aurora"] .sec-head::after{-webkit-mask:linear-gradient(270deg,transparent,#000 70%);mask:linear-gradient(270deg,transparent,#000 70%);}
+[data-world="aurora"] :is(.sec-head h2,.magic-line,.cap h2,.case h3){text-shadow:var(--au-halo);}
+[data-world="aurora"] .case + .case{border-top:0;position:relative;}
+[data-world="aurora"] .case + .case::before{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;pointer-events:none;
+  background:linear-gradient(0deg,var(--au-g) 0 1px,color-mix(in srgb,var(--au-g) 25%,transparent) 1px,transparent);
+  -webkit-mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);}
+[data-world="aurora"] :is(.case p,.about-grid p){color:var(--ink-2);text-shadow:var(--au-halo);}
+/* titles drawn in the aurora's own gradient are clipped text: a text-shadow would show through
+   them, so their halo is a drop-shadow on the shape instead */
+[data-world="aurora"] :is(.sec-head h2,.pitch h2 em,body > header h1 em,h1 .convert .w){text-shadow:none !important;}
+[data-world="aurora"] .sec-head h2{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--paper) 70%,transparent));}
+
+/* ---------- glass where words are read ---------- */
+[data-world="aurora"] :is(.case-info,.about-grid > div:first-child){position:relative;padding:32px 34px 28px;border-radius:var(--r-lg);background:var(--au-pane);box-shadow:var(--au-rim),0 24px 60px -40px rgba(2,6,20,.6);
+  -webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);}
+[data-world="aurora"] :is(.case-info,.about-grid > div:first-child) :is(p,h3){text-shadow:none;}
+[data-world="aurora"] .about-grid p a{border-bottom:1.5px solid transparent;border-image:var(--accent-fill) 1;}
+
+/* ---------- each project, a window onto its own night (aurora.js) ---------- */
+[data-world="aurora"] canvas.fx[data-au-drawn]{display:none !important;}
+[data-world="aurora"] .hero-fx:has(canvas.fx[data-au-drawn]){display:none;}
+[data-world="aurora"] .fx-wrap:has(.au-night){background:#04070f !important;border:0 !important;overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(150,200,255,.14),0 0 0 1px rgba(2,6,20,.2),0 30px 70px -36px rgba(2,6,20,.75),0 0 60px -30px var(--au-g) !important;}
+[data-world="aurora"] .au-night{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit;}
+/* the night's own name and hour, read like the clock in the corner */
+[data-world="aurora"] .au-chip{position:absolute;left:14px;bottom:14px;z-index:2;display:flex;align-items:center;gap:8px;padding:6px 11px 6px 9px;border-radius:999px;pointer-events:none;
+  font:500 10.5px/1 var(--label-font);letter-spacing:.14em;text-transform:uppercase;color:#c6d9eb;background:rgba(4,7,15,.55);box-shadow:inset 0 0 0 1px rgba(150,200,255,.16);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);}
+[data-world="aurora"] .au-chip i{width:6px;height:6px;border-radius:50%;background:#4ff0b0;box-shadow:0 0 8px 1px rgba(79,240,176,.7);}
+[data-world="aurora"] .au-chip b{font-weight:500;color:#ecf6ff;font-variant-numeric:tabular-nums;}
+[data-world="aurora"] .vid .au-chip{left:auto;right:14px;}
+[data-world="aurora"] .vid:has(.au-night) .vid-poster{opacity:0;}
+[data-world="aurora"] .vid:has(.au-night){background:#04070f;border:0;box-shadow:inset 0 0 0 1px rgba(150,200,255,.14),0 30px 70px -36px rgba(2,6,20,.75),0 0 60px -30px var(--au-g);}
+[data-world="aurora"] .vid.open .au-chip{display:none;}
+/* the play button is lit like the word that converts */
+[data-world="aurora"] .vid-start .ring{background:var(--accent-fill);color:#fff;box-shadow:0 10px 30px -10px rgba(59,232,168,.55),0 0 0 1px rgba(255,255,255,.2) inset;}
+[data-world="aurora"] .vid-start .ring::before,[data-world="aurora"] .vid-start .ring::after{border-color:rgba(127,245,196,.55);}
+[data-world="aurora"] .vid-start:active .ring{transform:translateY(1px) scale(var(--press-scale,.98));}
+[data-world="aurora"] .vid.open{background:#02040b;}
+[data-world="aurora"] .vid-bar{background:rgba(4,7,15,.72);box-shadow:inset 0 1px 0 rgba(127,245,196,.2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+[data-world="aurora"] .vid-btn{color:#ecf6ff;}
+
+/* ---------- the picture on the about wall takes the light at its edge ---------- */
+[data-world="aurora"] .about-frame img{border:0 !important;border-radius:var(--r-lg);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 1px var(--line),0 30px 60px -36px rgba(2,6,20,.7),0 0 70px -24px var(--au-g) !important;}
+
+/* ---------- the magic button ---------- */
+[data-world="aurora"] .magic-note{color:var(--ink-2);text-shadow:var(--au-halo);}
+
+/* ---------- the closing grid: the work, seen by the light of the night ---------- */
+[data-world="aurora"] .tile::after{content:none;}
+[data-world="aurora"] .tile img{transition:filter .6s ease,box-shadow .6s ease;}
+[data-world="aurora"]:is([data-au-night],[data-theme="dark"]) .tile:not(.lit):not(.hint) img{filter:brightness(.62) saturate(.8) !important;}
+[data-world="aurora"] .tile img.au-fit{border-radius:calc(var(--r-md) + 2px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 0 0 1px var(--line),0 18px 40px -26px rgba(2,6,20,.7);}
+[data-world="aurora"] :is(.tile.lit,.tile.hint) img{filter:none !important;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 0 46px -8px var(--au-g),0 22px 50px -26px rgba(2,6,20,.7);}
+[data-world="aurora"] .tile:focus-visible{outline:none;}
+[data-world="aurora"] .tile:focus-visible img{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--focus);}
+[data-world="aurora"] .cap :is(.pitch,.now){border-radius:var(--r-lg);background:radial-gradient(closest-side,var(--au-pane) 60%,transparent);}
+[data-world="aurora"] .pitch h2 em{background:var(--accent-fill);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em;}
+
+/* ---------- case studies: a column of glass to read in ----------
+   A long read can't sit on moving curtains, and a stack of boxes would wall the sky off. The
+   reading column is a pane of frosted glass instead, feathered at its sides, with the sky
+   open down both edges. Its top opens out of the blue hour. */
+[data-world="aurora"] :is(body > header,body > main:not(#content)){position:relative;isolation:isolate;}
+[data-world="aurora"] :is(body > header,body > main:not(#content))::before{content:"";position:absolute;z-index:-1;pointer-events:none;
+  top:0;bottom:0;left:50%;width:min(100%,1320px);transform:translateX(-50%);background:color-mix(in srgb,var(--paper) 74%,transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+  -webkit-mask:linear-gradient(90deg,transparent,#000 110px,#000 calc(100% - 110px),transparent);mask:linear-gradient(90deg,transparent,#000 110px,#000 calc(100% - 110px),transparent);}
+[data-world="aurora"] body > header::before{-webkit-mask:linear-gradient(90deg,transparent,#000 110px,#000 calc(100% - 110px),transparent),linear-gradient(180deg,transparent,#000 70%);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent,#000 110px,#000 calc(100% - 110px),transparent) intersect,linear-gradient(180deg,transparent,#000 70%);}
+@media (max-width:760px){[data-world="aurora"] :is(body > header,body > main:not(#content))::before{width:100%;-webkit-mask:none;mask:none;}}
+[data-world="aurora"] body > header h1{text-shadow:var(--au-halo);}
+[data-world="aurora"] body > header h1 em{background:var(--accent-fill);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;}
+[data-world="aurora"] .sec-label{color:var(--accent);}
+[data-world="aurora"] .sec-label::after{background:linear-gradient(90deg,var(--au-g),transparent);height:1px;}
+
+/* the scroll nav is an instrument, like the clock */
+[data-world="aurora"] .snav{--sn-bg:var(--au-pane) !important;--sn-fg:var(--ink) !important;--sn-accent:var(--accent) !important;--sn-rest:var(--ink-3) !important;--sn-mut:var(--mut) !important;
+  --sn-shadow:var(--au-rim),0 12px 28px -16px rgba(2,6,20,.6) !important;}
+[data-world="aurora"] :is(.snav-i.sn-act,.snav-i.sn-open,.snav-i.sn-ann){box-shadow:var(--au-rim),0 12px 28px -16px rgba(2,6,20,.6);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);}
+[data-world="aurora"] .snav .sn-num,[data-world="aurora"] .snav-head{font-family:var(--label-font);letter-spacing:.08em;}
+[data-world="aurora"] .snav-row.sn-on .sn-pb i{background:var(--accent-fill);}
+[data-world="aurora"] :is(.progress,.progress-head){background:var(--accent-fill) !important;box-shadow:0 0 12px rgba(59,232,168,.5) !important;}
+
+/* case figures: no paper plates; slabs of glass. The screenshots are the evidence and keep their own colour. */
+[data-world="aurora"] :is(.mat,.jr-img,.ia-tree,.frame,.slides,.sys .stage,.shot){background:var(--au-pane) !important;border-color:transparent !important;
+  box-shadow:var(--au-rim),0 26px 60px -38px rgba(2,6,20,.6);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);}
+[data-world="aurora"] :is(.mat > img,.jr-img img,.shot > img){border-color:var(--line) !important;}
+[data-world="aurora"] .ia-leaf{background:var(--au-pane) !important;border-color:var(--line) !important;}
+[data-world="aurora"] :is(.device,.phone,.ev-phone){box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 30px 70px -40px rgba(2,6,20,.7),0 0 50px -26px var(--au-g) !important;}
+[data-world="aurora"] .shot:not(.dark) .ev-screen{background:#fff;}
+[data-world="aurora"] .shot:not(.dark) .wire i{background:#e6ecee;}
+
+/* the label naming the look: glass, like the clock opposite it */
+[data-world="aurora"] .hr-tag{background:var(--au-pane);box-shadow:var(--au-rim),0 12px 28px -16px rgba(2,6,20,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink-2);}
+
+/* ---------- the museum: the drawings in the night's own ink ---------- */
+[data-world="aurora"]:has(#runway){--mu-line:var(--ink);--mu-pane:var(--accent);--mu-fill:#d8e6ec;}
+[data-world="aurora"]:has(#runway):is([data-au-night],[data-theme="dark"]){--mu-line:#dff1ff;--mu-pane:#4ff0b0;--mu-fill:#0e1531;}
+[data-world="aurora"]:has(#runway) body{color:var(--ink);}
+[data-world="aurora"]:has(#runway) nav{mix-blend-mode:normal;color:var(--ink);background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
+[data-world="aurora"]:has(#runway) nav::after{content:none;}
+[data-world="aurora"]:has(#runway) nav .logo{font-family:var(--head-font,var(--sans));font-size:16px;letter-spacing:.02em;text-transform:none;}
+[data-world="aurora"]:has(#runway) .card{background:none;}
+[data-world="aurora"]:has(#runway) .card :is(h1,h2){text-shadow:var(--au-halo);}
+[data-world="aurora"]:has(#runway) .card p{color:var(--ink-2);text-shadow:var(--au-halo);}
+[data-world="aurora"]:has(#runway) .card .place,[data-world="aurora"]:has(#runway) .hint{font-family:var(--label-font);font-size:11px;letter-spacing:.14em;color:var(--ink-2);text-shadow:var(--au-halo);}
+[data-world="aurora"]:has(#runway) .back{color:#fff;background:var(--accent-fill);border:0;font-family:inherit;box-shadow:var(--btn-lift);}
+[data-world="aurora"]:has(#runway) .back:active{box-shadow:var(--btn-lift-press);transform:translateY(1px);}
+
+@media print{.au-night,.au-chip{display:none;}}
