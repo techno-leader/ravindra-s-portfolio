@@ -34,13 +34,12 @@
 /* Studio's tear, code rain and pixel pointer are not of this world */
 [data-world="sunken"] .codefield{display:none;}
 [data-world="sunken"] h1 .convert .cur{display:none;}
-[data-world="sunken"] h1 .convert{color:color-mix(in srgb,var(--accent) 30%,var(--ink));}
 [data-world="sunken"] h1 .convert.playing .w{color:inherit;}
 [data-world="sunken"] h1 .convert.playing .w::before,[data-world="sunken"] h1 .convert.playing .w::after{content:none;}
 [data-world="sunken"] .hero h1{font-weight:400;letter-spacing:-.015em;max-width:14ch;text-shadow:0 1px 18px color-mix(in srgb,var(--paper) 55%,transparent);}
 /* the word that converts is set like the other accent words in this world: the serif's italic in sea-glass teal,
    lit a little from inside; pressing it sends up bubbles */
-[data-world="sunken"] h1 .convert{color:var(--accent);font-style:italic;transition:transform .5s cubic-bezier(.22,1,.36,1);}
+[data-world="sunken"] h1 .convert{color:color-mix(in srgb,var(--accent) 30%,var(--ink));font-style:italic;transition:transform .5s cubic-bezier(.22,1,.36,1);}
 [data-world="sunken"] h1 .convert .w{font-family:var(--em-font,var(--head-font));font-style:italic;color:color-mix(in srgb,var(--accent) 30%,var(--ink));background:none;-webkit-text-stroke:0;filter:none;
   text-shadow:var(--sk-halo);}
 [data-world="sunken"] h1 .convert .w::before,[data-world="sunken"] h1 .convert .w::after{content:none;}
@@ -210,6 +209,8 @@ html[data-world="sunken"]:not([data-sk-deep]):not([data-theme="dark"]) main{--mu
 /* case pages: the depth is read off the section's own label, on the same line */
 [data-world="sunken"] .sec-label[data-sk-m]::before{content:none;}
 [data-world="sunken"] .sec-label[data-sk-m]::after{content:"\00a0\00a0·\00a0\00a0" attr(data-sk-m);color:inherit;}
+/* at night the label takes the full ink: the muted grey sits too close to the twilight water just after the turn */
+[data-world="sunken"]:is([data-sk-deep],[data-theme="dark"]) .sec-label{color:var(--ink);}
 
 /* ---------- the case cards on a sonar scope (sunken.js, seachart.js) ---------- */
 [data-world="sunken"] canvas.fx[data-sk-charted]{display:none !important;}
