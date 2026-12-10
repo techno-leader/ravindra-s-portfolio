@@ -172,3 +172,7 @@
 [data-world="pixel"] .hero.px-scened::after{background:none;}
 [data-world="pixel"] .px-hero-scene{position:absolute;z-index:-1;pointer-events:none;image-rendering:pixelated;top:calc(var(--px-nav,57px) + 12px + var(--px-pad));left:calc(var(--px-inset) + 3px + var(--px-pad));width:calc(100% - 2 * (var(--px-inset) + 3px + var(--px-pad)));height:calc(100% - var(--px-nav,57px) - 12px - var(--px-pad) - var(--px-strip,45px) - 18px);border-radius:9px;corner-shape:notch;}
 @media (max-width:640px){[data-world="pixel"] .px-hero-scene{height:calc(100% - var(--px-nav,57px) - 12px - var(--px-pad) - var(--px-strip,45px) - 62px);}}
+
+/* a case title with its mission: the scene is the ground, so the ledge goes */
+[data-world="pixel"] body > header.px-mission-host::before,[data-world="pixel"] body > header.px-mission-host::after{display:none;}
+[data-world="pixel"] body > header.px-mission-host > .hero-fx{display:none;}

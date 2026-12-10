@@ -99,6 +99,11 @@
       const m = PS.mount(cv, name); ctx.cleanup(() => m && m.stop());
     });
 
+    /* ---------- a case study's title: its scene, and the case acted out as a mission ---------- */
+    const MISSION = { eye: 'lighthouse', tooth: 'clinic', rooms: 'campus' };
+    const head = doc.querySelector('body > header'), hfx = head && head.querySelector('.hero-fx canvas.fx');
+    if (world && world.mission && hfx && MISSION[hfx.dataset.fx]) world.mission(head, MISSION[hfx.dataset.fx], { card: head.querySelector('.wrap') });
+
     /* ---------- critters and curios round the page: something on most boxes ---------- */
     const EGGS = {
       /* flyers in the open only where the page is sky (the museum's room); elsewhere the panel's own boxes */
