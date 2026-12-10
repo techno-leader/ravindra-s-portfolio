@@ -45,12 +45,12 @@
     });
     ctx.cleanup(() => word && word.classList.remove('px-hit'));
 
-    /* ---------- the closing grid: pictures printed in four of the world's own tones ----------
-       navy, line blue, sky and cream, stepped, not blended; a lit tile shows its true colour */
+    /* ---------- the closing grid: pictures printed in the world's ink on its cream ----------
+       a smooth navy-to-cream duotone, so they sit calmly on the sky; a lit tile shows its true colour */
     const NS = 'http://www.w3.org/2000/svg', svg = own(doc.createElementNS(NS, 'svg'));
     svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.style.position = 'absolute';
     svg.innerHTML = '<filter id="px-print" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer>' +
-      '<feFuncR type="discrete" tableValues=".078 .31 .639 1"/><feFuncG type="discrete" tableValues=".094 .561 .855 .969"/><feFuncB type="discrete" tableValues=".239 .788 1 .882"/></feComponentTransfer></filter>';
+      '<feFuncR type="table" tableValues=".078 1"/><feFuncG type="table" tableValues=".094 .969"/><feFuncB type="table" tableValues=".239 .882"/></feComponentTransfer></filter>';
     doc.body.append(svg);
 
     /* ---------- the closing grid: each picture fitted to its own shape ---------- */
