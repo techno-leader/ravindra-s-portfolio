@@ -1,0 +1,137 @@
+/* pixel.css - heyrav.in, made in the Pixel world (with pixel.js).
+
+   The site is a level in a pixel land. The design system draws the land behind the page (sky,
+   clouds, two ranges of mountains, hills with trees) and the strip of ground along the bottom,
+   where Juni walks with the cat. This file lays the site out the way the system's own pages are:
+   - the sky is the page; the top of the home page is open land, a title screen;
+   - what is read sits on one cream panel with a navy outline and stepped corners, the land
+     showing round it, as the docs' pages do;
+   - titles stand on a ledge of grass over earth;
+   - a bonus block between two bricks floats in the sky over the title (placed by the module);
+   - the closing grid hangs its pictures in the sky, framed like the world's blocks, and the
+     pitch is a dialogue box;
+   - Studio's glitch, code rain and film grain are not of this world.
+   Every rule here is scoped to [data-world="pixel"]; the page is untouched elsewhere. */
+
+[data-world="pixel"]{--px-inset:max(20px,calc((100vw - 1320px) / 2));--px-out:3px solid var(--line-2);
+  --px-ledge:linear-gradient(var(--px-grass-3) 0 0) 0 0/100% 2px no-repeat,linear-gradient(var(--px-grass) 0 0) 0 2px/100% 3px no-repeat,linear-gradient(var(--px-grass-2) 0 0) 0 5px/100% 2px no-repeat,
+    repeating-linear-gradient(90deg,var(--px-dirt) 0 10px,var(--px-dirt-2) 10px 12px,var(--px-dirt) 12px 22px,var(--px-dirt-2) 22px 24px) 0 7px/100% 7px no-repeat;
+  --px-tufts:repeating-linear-gradient(90deg,transparent 0 6px,var(--px-grass) 6px 8px,transparent 8px 13px,var(--px-grass-2) 13px 15px,transparent 15px 22px);
+  background:var(--paper);}
+
+/* ---------- the sky is the page ---------- */
+[data-world="pixel"] :is(body,#content,.gridsec,.loader){background:transparent !important;}
+[data-world="pixel"] .loader{display:none;}
+[data-world="pixel"] #content{border-top:0;padding-bottom:var(--px-strip,0px);}
+
+/* the bar: a cream strip with a navy edge */
+[data-world="pixel"] nav{background:var(--panel);border-bottom:var(--px-out);box-shadow:0 3px 0 color-mix(in srgb,var(--line-2) 25%,transparent);}
+[data-world="pixel"] nav a{font-family:"Pixelify Sans",monospace;font-size:14px;letter-spacing:.02em;}
+[data-world="pixel"] nav .links a{color:var(--ink-2);}
+@media (hover:hover) and (pointer:fine){[data-world="pixel"] nav .links a:hover{color:var(--ink);background:var(--px-gold);}}
+
+/* ---------- the title screen: the hero ---------- */
+[data-world="pixel"] .codefield{display:none;}
+[data-world="pixel"] h1 .convert .cur{display:none;}
+[data-world="pixel"] h1 .convert.playing .w{color:inherit;}
+[data-world="pixel"] h1 .convert.playing .w::before,[data-world="pixel"] h1 .convert.playing .w::after,
+[data-world="pixel"] h1 .convert .w::before,[data-world="pixel"] h1 .convert .w::after{content:none;}
+[data-world="pixel"] .hero h1{text-shadow:3px 3px 0 var(--sel);}
+/* the word that converts is a hit block's word: red like the world's accents, upright; a press
+   bumps it up a step and it pays out a coin (pixel.js) */
+[data-world="pixel"] h1 .convert,[data-world="pixel"] h1 .convert .w{font-style:normal;color:var(--accent);background:none;-webkit-text-stroke:0;filter:none;}
+[data-world="pixel"] h1 .convert{pointer-events:auto;}
+[data-world="pixel"] h1 .convert.px-hit{animation:px-bump 220ms steps(4,end);}
+[data-world="pixel"] h1 .convert:focus-visible{outline:3px dashed var(--focus);outline-offset:3px;}
+/* the bonus block and its bricks float in the sky over the title */
+[data-world="pixel"] .px-row{display:flex;justify-content:center;gap:0;margin:0 auto 28px;pointer-events:auto;}
+[data-world="pixel"] .px-row > :first-child{margin-left:0;}
+/* the credit is a signpost standing on the land */
+[data-world="pixel"] .hero-cred{z-index:1;bottom:calc(var(--px-strip,45px) + 28px);text-align:center;color:var(--ink);font-family:"Pixelify Sans",monospace;}
+[data-world="pixel"] .hero-cred .wrap{display:inline-block;width:auto;max-width:calc(100% - 32px);padding:8px 16px;background:var(--panel);border:2px solid var(--line-2);box-shadow:4px 4px 0 var(--line-2);}
+[data-world="pixel"] .hero-cred .dot{color:var(--accent);}
+@media (prefers-reduced-motion:reduce){[data-world="pixel"] h1 .convert.px-hit{animation:none;}}
+/* on a phone the look's label takes the bottom-left corner: the signpost stands above it */
+@media (max-width:640px){[data-world="pixel"] .hero-cred{bottom:calc(var(--px-strip,45px) + 72px);}}
+
+/* ---------- the panel: what is read sits on cream ----------
+   #work, #about and #magic on the home page, the header and main of a case study, the column of
+   the component lab: one cream panel, outlined, with the land showing down both sides. */
+[data-world="pixel"] :is(#work,#about,#magic,body > header,body > main:not(#content),body > .wrap:has(> header.top)){
+  position:relative;background:var(--panel);margin-inline:var(--px-inset);border-inline:var(--px-out);}
+[data-world="pixel"] :is(#work,body > header,body > .wrap:has(> header.top)){border-top:var(--px-out);margin-top:12px;}
+[data-world="pixel"] :is(#magic,body > main:not(#content),body > .wrap:has(> header.top)){border-bottom:var(--px-out);margin-bottom:calc(var(--px-strip,45px) + 24px);box-shadow:0 6px 0 color-mix(in srgb,var(--line-2) 22%,transparent);}
+@supports (corner-shape:notch){
+  [data-world="pixel"] :is(#work,body > header,body > .wrap:has(> header.top)){border-top-left-radius:9px;border-top-right-radius:9px;corner-shape:notch;}
+  [data-world="pixel"] :is(#magic,body > main:not(#content),body > .wrap:has(> header.top)){border-bottom-left-radius:9px;border-bottom-right-radius:9px;corner-shape:notch;}
+}
+[data-world="pixel"] body > .wrap:has(> header.top){max-width:none;margin-inline:var(--px-inset);}
+[data-world="pixel"] body > .wrap:has(> header.top) > *{max-width:1092px;margin-inline:auto;}
+/* the land can be seen down both sides: inside the panel the gutter narrows */
+@media (max-width:640px){[data-world="pixel"]{--px-inset:8px;}}
+
+/* ---------- titles stand on a ledge of grass over earth ---------- */
+[data-world="pixel"] .sec-head{position:relative;padding-bottom:30px;}
+[data-world="pixel"] .sec-head::before{content:"";position:absolute;left:0;right:0;bottom:14px;height:4px;flex:none;background:var(--px-tufts);-webkit-mask:none;mask:none;}
+[data-world="pixel"] .sec-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;flex:none;background:var(--px-ledge);box-shadow:0 2px 0 var(--line-2),0 -2px 0 var(--line-2);}
+[data-world="pixel"] .sec-head h2{margin:0 auto;text-shadow:3px 3px 0 var(--sel);}
+[data-world="pixel"] :is(.sec-head h2,.magic-line,.case h3,body > header h1) em{font-style:normal;color:var(--accent);}
+/* a case study's title stands on the same ledge, as the system's page titles do */
+[data-world="pixel"] body > header{padding-bottom:34px;}
+[data-world="pixel"] body > header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;pointer-events:none;background:var(--px-ledge);box-shadow:0 2px 0 var(--line-2),0 -2px 0 var(--line-2);z-index:2;}
+[data-world="pixel"] body > header::before{content:"";position:absolute;left:0;right:0;bottom:14px;height:4px;pointer-events:none;background:var(--px-tufts);z-index:2;}
+[data-world="pixel"] body > header h1{text-shadow:3px 3px 0 var(--sel);}
+[data-world="pixel"] body > header .px-row{position:absolute;z-index:3;top:96px;right:32px;margin:0;}
+@media (max-width:760px){[data-world="pixel"] body > header .px-row{top:76px;right:14px;transform:scale(.8);transform-origin:top right;}}
+
+/* ---------- the work ---------- */
+[data-world="pixel"] .case + .case{border-top:2px dashed var(--line);}
+[data-world="pixel"] .case h3{text-shadow:2px 2px 0 var(--sel);}
+[data-world="pixel"] .about-frame img{border:2px solid var(--line-2) !important;border-radius:0 !important;box-shadow:4px 4px 0 var(--line-2) !important;}
+[data-world="pixel"] .about-grid p a{border-bottom:2px dotted currentColor;}
+[data-world="pixel"] .magic-note{font-family:"Tiny5",monospace;letter-spacing:.08em;color:var(--ink-2);}
+[data-world="pixel"] .magic-line{text-shadow:3px 3px 0 var(--sel);}
+
+/* ---------- the closing grid: the work hung in the sky ---------- */
+[data-world="pixel"] .gridsec .tile::after{content:none;}
+[data-world="pixel"] .gridsec .tile img{filter:var(--grade,brightness(1)) url(#px-print);transition:filter 160ms steps(2,end);}
+[data-world="pixel"] .gridsec .tile img.px-fit{border:2px solid var(--line-2);box-shadow:4px 4px 0 var(--line-2);background:var(--panel);}
+[data-world="pixel"] .gridsec :is(.tile.lit,.tile.hint) img{filter:none;translate:-2px -2px;box-shadow:6px 6px 0 var(--line-2);}
+[data-world="pixel"] .gridsec .tile:focus-visible{outline:none;}
+[data-world="pixel"] .gridsec .tile:focus-visible img{outline:3px dashed var(--focus);outline-offset:3px;}
+/* the pitch, and the line that takes its place, speak from a dialogue box */
+[data-world="pixel"] .cap :is(.pitch,.now){position:relative;padding:26px 30px 30px;background:var(--panel);border:2px solid var(--line-2);
+  box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 5px var(--line-2),6px 6px 0 var(--line-2);}
+[data-world="pixel"] .cap .now:empty{display:none;}
+[data-world="pixel"] .cap .pitch::after{content:"▼" / "";position:absolute;right:16px;bottom:10px;color:var(--accent);font-size:12px;animation:px-blink .8s steps(2,end) infinite;}
+[data-world="pixel"] .pitch h2{margin-bottom:22px;text-shadow:3px 3px 0 var(--sel);}
+[data-world="pixel"] .pitch h2 em{font-style:normal;font-weight:inherit;color:var(--accent);}
+@media (prefers-reduced-motion:reduce){[data-world="pixel"] .cap .pitch::after{animation:none;}}
+
+/* ---------- case studies ---------- */
+[data-world="pixel"] .sec-label{color:var(--accent);font-family:"Tiny5",monospace;}
+[data-world="pixel"] .snav.sn-fixed{bottom:var(--px-strip,0px);}
+[data-world="pixel"] .snav{--sn-bg:var(--panel) !important;--sn-fg:var(--ink) !important;--sn-accent:var(--accent) !important;--sn-rest:var(--ink-3) !important;--sn-mut:var(--mut) !important;
+  --sn-shadow:0 0 0 2px var(--line-2),4px 4px 0 var(--line-2) !important;}
+[data-world="pixel"] .snav .sn-num,[data-world="pixel"] .snav-head{font-family:"Tiny5",monospace;letter-spacing:.06em;}
+[data-world="pixel"] :is(.progress,.progress-head){background:repeating-linear-gradient(90deg,var(--accent) 0 8px,transparent 8px 10px) !important;box-shadow:none !important;}
+
+/* ---------- the components lab ---------- */
+[data-world="pixel"] header.top h1{text-shadow:3px 3px 0 var(--sel);}
+
+/* ---------- the label naming the look, and the score: clear of the ground and the bar ---------- */
+[data-world="pixel"] .hr-tag{bottom:calc(var(--px-strip,0px) + 12px);border-radius:0;background:var(--panel);box-shadow:0 0 0 2px var(--line-2),4px 4px 0 var(--line-2);color:var(--ink);font-family:"Tiny5",monospace;}
+[data-world="pixel"] .hr-tag-k{border-radius:0;background:var(--px-gold);color:#14183d;box-shadow:inset 0 0 0 2px var(--line-2),inset -3px -3px 0 var(--px-gold-2),inset 3px 3px 0 #fff3b0;}
+[data-world="pixel"] .hr-tag-b{border-radius:0;}
+[data-world="pixel"] .px-hud{top:auto;bottom:calc(var(--px-strip,0px) + 12px);}
+[data-world="pixel"] body:has(.snav) .px-hud{bottom:calc(var(--px-strip,0px) + 70px);}
+
+/* ---------- the museum: the drawings in the world's own ink ---------- */
+[data-world="pixel"]:has(#runway){--mu-line:#14183d;--mu-pane:#ffd23f;--mu-fill:#fff7e1;}
+[data-world="pixel"]:has(#runway) body{color:var(--ink);}
+[data-world="pixel"]:has(#runway) nav{mix-blend-mode:normal;color:var(--ink);}
+[data-world="pixel"]:has(#runway) .card :is(h1,h2){text-shadow:3px 3px 0 var(--sel);}
+[data-world="pixel"]:has(#runway) .card p{color:var(--ink);text-shadow:0 0 2px var(--panel),0 0 6px var(--panel),0 0 12px var(--panel);}
+[data-world="pixel"]:has(#runway) .card .place,[data-world="pixel"]:has(#runway) .hint{font-family:"Tiny5",monospace;letter-spacing:.08em;color:var(--ink-2);}
+[data-world="pixel"]:has(#runway) .back{color:#14183d;background:var(--px-gold);border:2px solid var(--line-2);border-radius:0;font-family:"Pixelify Sans",monospace;box-shadow:inset -3px -3px 0 var(--px-gold-2),inset 3px 3px 0 #fff3b0,0 4px 0 var(--line-2);}
+[data-world="pixel"]:has(#runway) .back:active{translate:0 4px;box-shadow:inset -3px -3px 0 var(--px-gold-2),inset 3px 3px 0 #fff3b0;}

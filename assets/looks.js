@@ -62,9 +62,9 @@
   /* ---- skins: the site's own sections made natively for a world ----
      assets/worlds/<id>.css + .js. The css is also linked from the head when a page opens
      already in that world, so nothing shows in Studio first; the js registers HR_SKINS[id].
-     SKV is one stamp for every skin: sha1 of sunken.css, sunken.js, kolam.css, kolam.js, aurora.css, aurora.js in that order. */
-  const SKINS = ['sunken', 'kolam', 'aurora'];
-  const SKV = V || '?v=e411cad115';
+     SKV is one stamp for every skin: sha1 of sunken.css, sunken.js, kolam.css, kolam.js, aurora.css, aurora.js, pixel.css, pixel.js in that order. */
+  const SKINS = ['sunken', 'kolam', 'aurora', 'pixel'];
+  const SKV = V || '?v=c2cfea3e23';
   const skinLoad = id => () => Promise.all([css(HERE + 'worlds/' + id + '.css' + SKV, 'hr-skin-' + id), js(HERE + 'worlds/' + id + '.js' + SKV)]).then(() => (window.HR_SKINS || {})[id]);
 
   /* ---- the look you're in, and the way back ----
