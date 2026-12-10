@@ -163,3 +163,8 @@
 [data-world="pixel"]:has(#runway) .card .place,[data-world="pixel"]:has(#runway) .hint{font-family:"Tiny5",monospace;letter-spacing:.08em;color:var(--ink-2);}
 [data-world="pixel"]:has(#runway) .back{color:var(--on-accent);background:var(--accent);border:1px solid var(--line-2);border-radius:6px;corner-shape:notch;font-family:"Pixelify Sans",monospace;box-shadow:var(--btn-lift);}
 [data-world="pixel"]:has(#runway) .back:active{translate:0 4px;box-shadow:var(--btn-lift-press);}
+
+/* ---------- the project pictures: a little world for each case (pixel.js) ---------- */
+[data-world="pixel"] canvas.fx[data-px-drawn]{display:none !important;}
+[data-world="pixel"] .px-scene{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;border-radius:inherit;z-index:1;pointer-events:none;}
+[data-world="pixel"] .vid.open .px-scene{opacity:0;}
