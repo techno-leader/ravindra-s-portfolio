@@ -700,7 +700,13 @@
     pixel:  {shape:1, snap:6, alpha:.32},
     paper:  {shape:1, snap:0},
     kolam:  {shape:0, snap:7, edge:.2, alpha:.7},
-    aurora: {shape:2, snap:0},
+    /* Under Aurora's sky the page runs from the blue hour into night (the site asks for
+       nightfall). In the blue hour the illustrations are drawn in the world's ink; once
+       the night has come they are drawn in light, the aurora's own green, added to the dark. */
+    aurora: {shape:2, snap:0, add:false, alpha:1,
+      light:['#06202e', '#2c6378'], grad:['#0b9a6c', '#7448d8'],
+      night: {shape:2, snap:0, add:true, alpha:1.2,
+        light:['#f1fffa', '#6fe3bf'], grad:['#4ff0b0', '#a77bff']}},
     /* In the sea the water changes under the cards: sunlit lagoon near the top,
        the abyss further down. In sunlight the illustrations are drawn in sea ink;
        once the page goes deep they are drawn in light, like plankton, added to
@@ -756,8 +762,10 @@
   function tok(n, fb){ const v = getComputedStyle(root).getPropertyValue(n).trim(); return v || fb; }
   function brushOne(o){
     const w = root.dataset.world, b0 = w && BRUSH[w], u = o.mat.uniforms;
-    /* a world with a deep state (Sunken) swaps to it when the page goes deep */
-    const b = b0 && b0.deep && root.hasAttribute('data-sk-deep') ? Object.assign({}, b0, b0.deep) : b0;
+    /* a world with a deep state (Sunken) swaps to it when the page goes deep, and one with
+       a night (Aurora) when night has come or the theme is dark */
+    const b = b0 && b0.deep && root.hasAttribute('data-sk-deep') ? Object.assign({}, b0, b0.deep)
+      : b0 && b0.night && (root.hasAttribute('data-au-night') || root.dataset.theme === 'dark') ? Object.assign({}, b0, b0.night) : b0;
     Q = b && b.P ? Object.assign({}, P, b.P) : P;
     tune(o);
     if(!b){
@@ -780,7 +788,7 @@
   }
   const brushAll = () => inst.forEach(brushOne);
   addEventListener('worldchange', () => requestAnimationFrame(brushAll));
-  new MutationObserver(() => brushAll()).observe(root, {attributes:true, attributeFilter:['data-sk-deep']});
+  new MutationObserver(() => brushAll()).observe(root, {attributes:true, attributeFilter:['data-sk-deep','data-au-night']});
   new MutationObserver(() => requestAnimationFrame(brushAll)).observe(root, {attributes:true, attributeFilter:['data-world','data-theme']});
 
   const inst = [];

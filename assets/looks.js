@@ -64,7 +64,7 @@
      already in that world, so nothing shows in Studio first; the js registers HR_SKINS[id].
      SKV is one stamp for every skin: sha1 of sunken.css, sunken.js, kolam.css, kolam.js, aurora.css, aurora.js in that order. */
   const SKINS = ['sunken', 'kolam', 'aurora'];
-  const SKV = V || '?v=c40fce0a7c';
+  const SKV = V || '?v=e3c10ee790';
   const skinLoad = id => () => Promise.all([css(HERE + 'worlds/' + id + '.css' + SKV, 'hr-skin-' + id), js(HERE + 'worlds/' + id + '.js' + SKV)]).then(() => (window.HR_SKINS || {})[id]);
 
   /* ---- the look you're in, and the way back ----
