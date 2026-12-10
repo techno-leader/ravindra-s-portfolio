@@ -86,7 +86,7 @@
 [data-world="aurora"] .vid{border:0;background:var(--au-pane);box-shadow:var(--au-rim),0 30px 70px -40px rgba(2,6,20,.7),0 0 60px -34px var(--au-g);}
 [data-world="aurora"]:is([data-au-night],[data-theme="dark"]) .vid:not(.open){background:color-mix(in srgb,#04070f 74%,transparent);}
 /* the play button is lit like the word that converts */
-[data-world="aurora"] .vid-start .ring{background:var(--accent-fill);color:#fff;box-shadow:0 10px 30px -10px rgba(59,232,168,.55),0 0 0 1px rgba(255,255,255,.2) inset;}
+[data-world="aurora"] .vid-start .ring{background:var(--accent-fill);color:var(--on-accent);box-shadow:0 10px 30px -10px rgba(59,232,168,.55),0 0 0 1px rgba(255,255,255,.2) inset;}
 [data-world="aurora"] .vid-start .ring::before,[data-world="aurora"] .vid-start .ring::after{border-color:rgba(127,245,196,.55);}
 [data-world="aurora"] .vid-start:active .ring{transform:translateY(1px) scale(var(--press-scale,.98));}
 [data-world="aurora"] .vid.open{background:#02040b;}
@@ -101,13 +101,13 @@
 [data-world="aurora"] .magic-note{color:var(--ink-2);text-shadow:var(--au-halo);}
 
 /* ---------- the closing grid: the work, seen by the light of the night ---------- */
-[data-world="aurora"] .tile::after{content:none;}
-[data-world="aurora"] .tile img{transition:filter .6s ease,box-shadow .6s ease;}
-[data-world="aurora"]:is([data-au-night],[data-theme="dark"]) .tile:not(.lit):not(.hint) img{filter:brightness(.62) saturate(.8) !important;}
-[data-world="aurora"] .tile img.au-fit{border-radius:calc(var(--r-md) + 2px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 0 0 1px var(--line),0 18px 40px -26px rgba(2,6,20,.7);}
-[data-world="aurora"] :is(.tile.lit,.tile.hint) img{filter:none !important;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 0 46px -8px var(--au-g),0 22px 50px -26px rgba(2,6,20,.7);}
-[data-world="aurora"] .tile:focus-visible{outline:none;}
-[data-world="aurora"] .tile:focus-visible img{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--focus);}
+[data-world="aurora"] .gridsec .tile::after{content:none;}
+[data-world="aurora"] .gridsec .tile img{transition:filter .6s ease,box-shadow .6s ease;}
+[data-world="aurora"]:is([data-au-night],[data-theme="dark"]) .gridsec .tile:not(.lit):not(.hint) img{filter:brightness(.62) saturate(.8) !important;}
+[data-world="aurora"] .gridsec .tile img.au-fit{border-radius:calc(var(--r-md) + 2px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 0 0 1px var(--line),0 18px 40px -26px rgba(2,6,20,.7);}
+[data-world="aurora"] .gridsec :is(.tile.lit,.tile.hint) img{filter:none !important;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 0 46px -8px var(--au-g),0 22px 50px -26px rgba(2,6,20,.7);}
+[data-world="aurora"] .gridsec .tile:focus-visible{outline:none;}
+[data-world="aurora"] .gridsec .tile:focus-visible img{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--focus);}
 [data-world="aurora"] .cap :is(.pitch,.now){border-radius:var(--r-lg);background:radial-gradient(closest-side,var(--au-pane) 60%,transparent);}
 [data-world="aurora"] .pitch h2 em{background:var(--accent-fill);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em;}
 
@@ -137,7 +137,7 @@
 [data-world="aurora"] :is(.progress,.progress-head){background:var(--accent-fill) !important;box-shadow:0 0 12px rgba(59,232,168,.5) !important;}
 
 /* case figures: no paper plates; slabs of glass. The screenshots are the evidence and keep their own colour. */
-[data-world="aurora"] :is(.mat,.jr-img,.ia-tree,.frame,.slides,.sys .stage,.shot){background:var(--au-pane) !important;border-color:transparent !important;
+[data-world="aurora"] :is(.mat,.jr-img,.ia-tree,.slides,.sys .stage,.shot){background:var(--au-pane) !important;border-color:transparent !important;
   box-shadow:var(--au-rim),0 26px 60px -38px rgba(2,6,20,.6);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);}
 [data-world="aurora"] :is(.mat > img,.jr-img img,.shot > img){border-color:var(--line) !important;}
 [data-world="aurora"] .ia-leaf{background:var(--au-pane) !important;border-color:var(--line) !important;}
@@ -146,7 +146,8 @@
 [data-world="aurora"] .shot:not(.dark) .wire i{background:#e6ecee;}
 
 /* the label naming the look: glass, like the clock opposite it */
-[data-world="aurora"] .hr-tag{background:var(--au-pane);box-shadow:var(--au-rim),0 12px 28px -16px rgba(2,6,20,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink-2);}
+/* floating controls can pass over a white screenshot: their glass is dense enough to keep its own ink */
+[data-world="aurora"] .hr-tag{background:color-mix(in srgb,var(--paper) 86%,transparent);box-shadow:var(--au-rim),0 12px 28px -16px rgba(2,6,20,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink-2);}
 
 /* ---------- the museum: the drawings in the night's own ink ---------- */
 [data-world="aurora"]:has(#runway){--mu-line:var(--ink);--mu-pane:var(--accent);--mu-fill:#d8e6ec;}
@@ -159,6 +160,6 @@
 [data-world="aurora"]:has(#runway) .card :is(h1,h2){text-shadow:var(--au-halo);}
 [data-world="aurora"]:has(#runway) .card p{color:var(--ink-2);text-shadow:var(--au-halo);}
 [data-world="aurora"]:has(#runway) .card .place,[data-world="aurora"]:has(#runway) .hint{font-family:var(--label-font);font-size:11px;letter-spacing:.14em;color:var(--ink-2);text-shadow:var(--au-halo);}
-[data-world="aurora"]:has(#runway) .back{color:#fff;background:var(--accent-fill);border:0;font-family:inherit;box-shadow:var(--btn-lift);}
+[data-world="aurora"]:has(#runway) .back{color:var(--on-accent);background:var(--accent-fill);border:0;font-family:inherit;box-shadow:var(--btn-lift);}
 [data-world="aurora"]:has(#runway) .back:active{box-shadow:var(--btn-lift-press);transform:translateY(1px);}
 

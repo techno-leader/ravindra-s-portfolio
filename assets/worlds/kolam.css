@@ -98,15 +98,15 @@
 [data-world="kolam"] .magic-line{font-weight:400;letter-spacing:-.01em;}
 
 /* ---------- the closing grid: pictures laid on the floor ---------- */
-[data-world="kolam"] .tile::after{content:none;}
-[data-world="kolam"] .tile img.kl-fit{border-radius:var(--r-sm);box-shadow:0 0 0 1px var(--line-2),0 14px 30px -22px rgba(60,35,18,.55);}
-[data-world="kolam"] .tile:focus-visible{outline:none;}
-[data-world="kolam"] .tile:focus-visible img{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--focus);}
+[data-world="kolam"] .gridsec .tile::after{content:none;}
+[data-world="kolam"] .gridsec .tile img.kl-fit{border-radius:var(--r-sm);box-shadow:0 0 0 1px var(--line-2),0 14px 30px -22px rgba(60,35,18,.55);}
+[data-world="kolam"] .gridsec .tile:focus-visible{outline:none;}
+[data-world="kolam"] .gridsec .tile:focus-visible img{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--focus);}
 [data-world="kolam"] .cap h2{font-weight:400;letter-spacing:-.01em;}
 [data-world="kolam"] .pitch h2 em{font-style:normal;color:var(--accent);}
 [data-world="kolam"] .cap :is(.pitch,.now){border-radius:var(--r-lg);background:radial-gradient(closest-side,var(--paper) 55%,transparent);}
 /* at rest the pictures are printed onto the floor: their white is the floor's own wash (by day; at night a print would vanish) */
-[data-world="kolam"]:not([data-theme="dark"]) .tile:not(.lit):not(.hint) img{mix-blend-mode:multiply;}
+[data-world="kolam"]:not([data-theme="dark"]) .gridsec .tile:not(.lit):not(.hint) img{mix-blend-mode:multiply;}
 
 /* ---------- case studies ---------- */
 /* a stacking context, so the faint mark behind the title (z-index:-1) lies on this floor, not under it */
@@ -124,7 +124,7 @@
 /* pull quotes in the world's title face */
 [data-world="kolam"] :is(blockquote,.quote,q) :is(p,span){font-family:var(--em-font,var(--head-font));}
 /* figures: lime-wash card on the floor; the screenshots inside keep their own colour */
-[data-world="kolam"] :is(.mat,.jr-img,.ia-tree,.frame,.slides,.sys .stage,.shot){background-color:var(--surface) !important;background-image:var(--tex) !important;background-size:360px 360px !important;
+[data-world="kolam"] :is(.mat,.jr-img,.ia-tree,.slides,.sys .stage,.shot){background-color:var(--surface) !important;background-image:var(--tex) !important;background-size:360px 360px !important;
   border-color:var(--line-2) !important;box-shadow:var(--lift);}
 [data-world="kolam"] .ia-leaf{background:var(--paper) !important;border-color:var(--line-2) !important;}
 [data-world="kolam"] .shot:not(.dark) .ev-screen{background:#fff;}

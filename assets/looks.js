@@ -64,7 +64,7 @@
      already in that world, so nothing shows in Studio first; the js registers HR_SKINS[id].
      SKV is one stamp for every skin: sha1 of sunken.css, sunken.js, kolam.css, kolam.js, aurora.css, aurora.js in that order. */
   const SKINS = ['sunken', 'kolam', 'aurora'];
-  const SKV = V || '?v=f272b32faa';
+  const SKV = V || '?v=e411cad115';
   const skinLoad = id => () => Promise.all([css(HERE + 'worlds/' + id + '.css' + SKV, 'hr-skin-' + id), js(HERE + 'worlds/' + id + '.js' + SKV)]).then(() => (window.HR_SKINS || {})[id]);
 
   /* ---- the look you're in, and the way back ----
@@ -87,11 +87,11 @@
   }
   if (!document.getElementById('hr-tag-css')) {
     const st = document.createElement('style'); st.id = 'hr-tag-css';
-    st.textContent = `.hr-tag{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:59;display:flex;align-items:center;gap:10px;height:44px;padding:0 4px 0 6px;border-radius:999px;
+    st.textContent = `.hr-tag{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:59;display:flex;align-items:center;gap:10px;height:44px;padding:0 4px 0 7px;border-radius:999px;
       background:var(--panel,var(--paper));color:var(--ink);box-shadow:inset 0 0 0 1px var(--line),var(--lift,0 6px 18px -10px rgba(0,0,0,.35));font:500 11px/1 var(--label-font,var(--mono,ui-monospace,monospace));letter-spacing:.1em;text-transform:uppercase;
       animation:hr-tag-in .32s cubic-bezier(.22,1,.36,1) both;}
     .hr-tag.hr-tag-out{animation:hr-tag-in .28s ease reverse both;}
-    .hr-tag-k{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line-2),inset 0 -2px 0 var(--line-2);font-weight:600;color:var(--ink-2);}
+    .hr-tag-k{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line-2),inset 0 -2px 0 var(--line-2);font-weight:600;color:var(--ink-2);}
     .hr-tag-b{all:unset;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;cursor:pointer;color:var(--ink-2);}
     .hr-tag-b svg{width:16px;height:16px;fill:currentColor;}
     .hr-tag-b:focus-visible{box-shadow:0 0 0 2px var(--focus,var(--ink));}

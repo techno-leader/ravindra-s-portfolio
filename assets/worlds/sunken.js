@@ -54,7 +54,7 @@
       Object.assign(img.style, { width: w + 'px', height: h + 'px', margin: `${Math.floor((ph - h) / 2)}px ${Math.floor((pw - w) / 2)}px` });
       img.classList.add('sk-fit'); fitted.add(img);
     }
-    const fitAll = () => doc.querySelectorAll('.tile img').forEach(img => img.complete ? fit(img) : img.addEventListener('load', () => fit(img), { once: true }));
+    const fitAll = () => doc.querySelectorAll('.gridsec .tile img').forEach(img => img.complete ? fit(img) : img.addEventListener('load', () => fit(img), { once: true }));
     fitAll(); ctx.later(fitAll, 600);
     let rt = 0; ctx.on(window, 'resize', () => { clearTimeout(rt); rt = setTimeout(fitAll, 150); });
     ctx.cleanup(() => fitted.forEach(img => { img.classList.remove('sk-fit'); img.style.width = img.style.height = img.style.margin = ''; }));
