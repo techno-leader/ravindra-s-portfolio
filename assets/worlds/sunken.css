@@ -46,7 +46,7 @@
 @media (hover:hover) and (pointer:fine){[data-world="sunken"] h1 .convert:hover{transform:translateY(-2px);}}
 [data-world="sunken"] h1 .convert:active{transform:translateY(1px);}
 [data-world="sunken"] h1 .convert:focus-visible{outline:none;box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--focus);border-radius:12px;}
-[data-world="sunken"] .hero-cred{font-family:var(--label-font);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);}
+[data-world="sunken"] .hero-cred{color:var(--ink-2);}
 [data-world="sunken"] .hero-cred .dot{color:var(--accent);}
 @media (prefers-reduced-motion:reduce){[data-world="sunken"] h1 .convert{transition:none;}}
 

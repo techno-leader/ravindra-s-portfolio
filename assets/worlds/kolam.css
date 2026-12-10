@@ -46,7 +46,7 @@
 [data-world="kolam"] h1 .convert .w::before,[data-world="kolam"] h1 .convert .w::after{content:none;}
 @media (hover:hover) and (pointer:fine){[data-world="kolam"] h1 .convert:hover{transform:translateY(-2px);}}
 [data-world="kolam"] h1 .convert:active{transform:translateY(1px);}
-[data-world="kolam"] .hero-cred{font-family:var(--label-font);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);}
+[data-world="kolam"] .hero-cred{color:var(--ink-2);}
 [data-world="kolam"] .hero-cred .wrap{display:inline-block;width:auto;max-width:calc(100% - 32px);padding:9px 16px;border-radius:22px;background:var(--paper);}
 [data-world="kolam"] .hero-cred{text-align:center;}
 [data-world="kolam"] .hero-cred .dot{color:var(--accent);}

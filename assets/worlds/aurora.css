@@ -49,7 +49,7 @@
 @media (hover:hover) and (pointer:fine){[data-world="aurora"] h1 .convert:hover{transform:translateY(-2px);}}
 [data-world="aurora"] h1 .convert:focus-visible{outline:none;box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--focus);border-radius:12px;}
 /* the credit sits on the frozen lake: a chip of glass, like the clock's */
-[data-world="aurora"] .hero-cred{z-index:1;text-align:center;font-family:var(--label-font);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);}
+[data-world="aurora"] .hero-cred{z-index:1;text-align:center;color:var(--ink-2);}
 [data-world="aurora"] .hero-cred .wrap{display:inline-block;width:auto;max-width:calc(100% - 32px);padding:9px 16px;border-radius:22px;background:var(--au-pane);box-shadow:var(--au-rim);
   -webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);}
 [data-world="aurora"] .hero-cred .dot{color:var(--accent);}
