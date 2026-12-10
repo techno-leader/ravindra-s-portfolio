@@ -13,6 +13,10 @@
     const doc = document;
     const own = el => { ctx.cleanup(() => el.remove()); return el; };
 
+    /* the bar's height, so the panel drawn behind the home title starts just under it */
+    const nav = doc.querySelector('body > nav'), navH = () => nav && doc.documentElement.style.setProperty('--px-nav', nav.offsetHeight + 'px');
+    navH(); ctx.on(window, 'resize', navH); ctx.cleanup(() => doc.documentElement.style.removeProperty('--px-nav'));
+
     /* ---------- blocks: over the home title, by a case study's ---------- */
     if (world && world.blocks) {
       const homeH1 = doc.querySelector('.hero h1'), caseHead = doc.querySelector('body > header');

@@ -3,26 +3,28 @@
    The site is a level in a pixel land. The design system draws the land behind the page (sky,
    clouds, two ranges of mountains, hills with trees) and the strip of ground along the bottom,
    where Juni walks with the cat. This file lays the site out the way the system's own pages are:
-   - the sky is the page; the top of the home page is open land, a title screen;
-   - what is read sits on one cream panel with a navy outline and stepped corners, the land
-     showing round it, as the docs' pages do;
-   - titles stand on a ledge of grass over earth;
-   - a bonus block between two bricks floats in the sky over the title (placed by the module);
-   - the closing grid hangs its pictures in the sky, framed like the world's blocks and printed
-     in its navy on cream, and the pitch is a dialogue box;
+   - the sky is the page, and the whole site sits on one cream panel with a navy outline and
+     stepped corners, the land showing round it, as the docs' pages do;
+   - inside the panel, the pieces are the docs' own: the home title is a sky tile like the docs'
+     hero, the project pictures, films and figures are sky tiles with a blue line, the asks are
+     red bevelled buttons and the second asks cream ones;
+   - titles stand on a ledge of grass over earth, in Jersey with a gold shadow;
+   - a bonus block between two bricks sits over the title (placed by the module);
+   - the closing grid sits in the panel too, its pictures framed by the tile line and printed in
+     the world's navy on cream, and the pitch is a dialogue box;
    - Studio's glitch, code rain and film grain are not of this world.
    Every rule here is scoped to [data-world="pixel"]; the page is untouched elsewhere. */
 
-[data-world="pixel"]{--px-inset:max(20px,calc((100vw - 1320px) / 2));--px-out:3px solid var(--line-2);
+[data-world="pixel"]{--px-inset:max(20px,calc((100vw - 1320px) / 2));--px-pad:24px;--px-out:3px solid var(--line-2);
   --px-ledge:linear-gradient(var(--px-grass-3) 0 0) 0 0/100% 2px no-repeat,linear-gradient(var(--px-grass) 0 0) 0 2px/100% 3px no-repeat,linear-gradient(var(--px-grass-2) 0 0) 0 5px/100% 2px no-repeat,
     repeating-linear-gradient(90deg,var(--px-dirt) 0 10px,var(--px-dirt-2) 10px 12px,var(--px-dirt) 12px 22px,var(--px-dirt-2) 22px 24px) 0 7px/100% 7px no-repeat;
   --px-tufts:repeating-linear-gradient(90deg,transparent 0 6px,var(--px-grass) 6px 8px,transparent 8px 13px,var(--px-grass-2) 13px 15px,transparent 15px 22px);
   background:var(--paper);}
 
 /* ---------- the sky is the page ---------- */
-[data-world="pixel"] :is(body,#content,.gridsec,.loader){background:transparent !important;}
+[data-world="pixel"] :is(body,#content,.loader){background:transparent !important;}
 [data-world="pixel"] .loader{display:none;}
-[data-world="pixel"] #content{border-top:0;padding-bottom:var(--px-strip,0px);}
+[data-world="pixel"] #content{border-top:0;}
 
 /* the bar: a cream strip with a navy edge */
 [data-world="pixel"] nav{background:var(--panel);border-bottom:var(--px-out);box-shadow:0 3px 0 color-mix(in srgb,var(--line-2) 25%,transparent);}
@@ -43,38 +45,54 @@
 [data-world="pixel"] h1 .convert{pointer-events:auto;}
 [data-world="pixel"] h1 .convert.px-hit{animation:px-bump 220ms steps(4,end);}
 [data-world="pixel"] h1 .convert:focus-visible{outline:3px dashed var(--focus);outline-offset:3px;}
-/* the bonus block and its bricks float in the sky over the title */
+/* the title screen is the panel's first tile, as the docs' hero is: the hero draws the panel
+   (::before, open at its foot so the panel scrolling up over it reads as one) and a sky tile
+   inside it (::after); --px-nav is the bar's height, measured by pixel.js */
+[data-world="pixel"] .hero::before{content:"";position:absolute;z-index:-2;pointer-events:none;top:calc(var(--px-nav,57px) + 12px);left:var(--px-inset);right:var(--px-inset);bottom:-6px;
+  background:var(--panel);border:var(--px-out);border-bottom:0;}
+[data-world="pixel"] .hero::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:calc(var(--px-nav,57px) + 12px + var(--px-pad));left:calc(var(--px-inset) + 3px + var(--px-pad));right:calc(var(--px-inset) + 3px + var(--px-pad));
+  bottom:calc(var(--px-strip,45px) + 18px);background:var(--paper);border:2px solid var(--line);}
+@supports (corner-shape:notch){
+  [data-world="pixel"] .hero::before{border-top-left-radius:9px;border-top-right-radius:9px;corner-shape:notch;}
+  [data-world="pixel"] .hero::after{border-radius:9px;corner-shape:notch;}
+}
+/* the bonus block and its bricks sit over the title */
 [data-world="pixel"] .px-row{display:flex;justify-content:center;gap:0;margin:0 auto 28px;pointer-events:auto;}
 [data-world="pixel"] .px-row > :first-child{margin-left:0;}
-/* the credit is a signpost standing on the land */
-[data-world="pixel"] .hero-cred{z-index:1;bottom:calc(var(--px-strip,45px) + 28px);text-align:center;color:var(--ink);font-family:"Pixelify Sans",monospace;}
-[data-world="pixel"] .hero-cred .wrap{display:inline-block;width:auto;max-width:calc(100% - 32px);padding:8px 16px;background:var(--panel);border:2px solid var(--line-2);box-shadow:4px 4px 0 var(--line-2);}
+/* the credit is a cream card in the tile, as the docs' examples are */
+[data-world="pixel"] .hero-cred{z-index:1;bottom:calc(var(--px-strip,45px) + 40px);text-align:center;color:var(--ink);font-family:"Pixelify Sans",monospace;}
+[data-world="pixel"] .hero-cred .wrap{display:inline-block;width:auto;max-width:calc(100% - 2 * (var(--px-inset) + 3px + var(--px-pad)) - 24px);padding:8px 16px;background:var(--panel);border:2px solid var(--line-2);box-shadow:4px 4px 0 var(--line-2);}
 [data-world="pixel"] .hero-cred .dot{color:var(--accent);}
 @media (prefers-reduced-motion:reduce){[data-world="pixel"] h1 .convert.px-hit{animation:none;}}
 /* on a phone the look's label takes the bottom-left corner: the signpost stands above it */
-@media (max-width:640px){[data-world="pixel"] .hero-cred{bottom:calc(var(--px-strip,45px) + 72px);}}
+@media (max-width:640px){[data-world="pixel"] .hero-cred{bottom:calc(var(--px-strip,45px) + 72px);}[data-world="pixel"] .hero::after{bottom:calc(var(--px-strip,45px) + 62px);}}
 
 /* ---------- the panel: what is read sits on cream ----------
    #work, #about and #magic on the home page, the header and main of a case study, the column of
    the component lab: one cream panel, outlined, with the land showing down both sides. */
-[data-world="pixel"] :is(#work,#about,#magic,body > header,body > main:not(#content),body > .wrap:has(> header.top)){
+[data-world="pixel"] :is(#work,#about,#magic,.gridsec,body > header,body > main:not(#content),body > .wrap:has(> header.top)){
   position:relative;background:var(--panel);margin-inline:var(--px-inset);border-inline:var(--px-out);}
 [data-world="pixel"] :is(#work,body > header,body > .wrap:has(> header.top)){border-top:var(--px-out);margin-top:12px;}
-[data-world="pixel"] :is(#magic,body > main:not(#content),body > .wrap:has(> header.top)){border-bottom:var(--px-out);margin-bottom:calc(var(--px-strip,45px) + 24px);box-shadow:0 6px 0 color-mix(in srgb,var(--line-2) 22%,transparent);}
+[data-world="pixel"] .gridsec{width:auto;box-sizing:border-box;padding:var(--px-pad) !important;margin-top:0 !important;}
+/* inside the panel the grid is one sky tile, as the title screen is */
+[data-world="pixel"] .gridsec .field{box-sizing:border-box;background:var(--paper);border:2px solid var(--line);border-radius:9px;}
+@supports (corner-shape:notch){[data-world="pixel"] .gridsec .field{corner-shape:notch;}}
+[data-world="pixel"] :is(.gridsec,body > main:not(#content),body > .wrap:has(> header.top)){border-bottom:var(--px-out);margin-bottom:calc(var(--px-strip,45px) + 24px);box-shadow:0 6px 0 color-mix(in srgb,var(--line-2) 22%,transparent);}
 @supports (corner-shape:notch){
   [data-world="pixel"] :is(#work,body > header,body > .wrap:has(> header.top)){border-top-left-radius:9px;border-top-right-radius:9px;corner-shape:notch;}
-  [data-world="pixel"] :is(#magic,body > main:not(#content),body > .wrap:has(> header.top)){border-bottom-left-radius:9px;border-bottom-right-radius:9px;corner-shape:notch;}
+  [data-world="pixel"] :is(.gridsec,body > main:not(#content),body > .wrap:has(> header.top)){border-bottom-left-radius:9px;border-bottom-right-radius:9px;corner-shape:notch;}
 }
 [data-world="pixel"] body > .wrap:has(> header.top){max-width:none;margin-inline:var(--px-inset);}
 [data-world="pixel"] body > .wrap:has(> header.top) > *{max-width:1092px;margin-inline:auto;}
 /* the land can be seen down both sides: inside the panel the gutter narrows */
-@media (max-width:640px){[data-world="pixel"]{--px-inset:8px;}}
+@media (max-width:640px){[data-world="pixel"]{--px-inset:8px;--px-pad:10px;}}
 
 /* ---------- titles stand on a ledge of grass over earth ---------- */
 [data-world="pixel"] .sec-head{position:relative;padding-bottom:30px;}
 [data-world="pixel"] .sec-head::before{content:"";position:absolute;left:0;right:0;bottom:14px;height:4px;flex:none;background:var(--px-tufts);-webkit-mask:none;mask:none;}
 [data-world="pixel"] .sec-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;flex:none;background:var(--px-ledge);box-shadow:0 2px 0 var(--line-2),0 -2px 0 var(--line-2);}
-[data-world="pixel"] .sec-head h2{margin:0 auto;text-shadow:3px 3px 0 var(--sel);}
+[data-world="pixel"] .sec-head{justify-content:flex-start;}
+[data-world="pixel"] .sec-head h2{margin:0;text-shadow:3px 3px 0 var(--sel);}
 [data-world="pixel"] :is(.sec-head h2,.magic-line,.case h3,body > header h1) em{font-style:normal;color:var(--accent);}
 /* a case study's title stands on the same ledge, as the system's page titles do */
 [data-world="pixel"] body > header{padding-bottom:34px;}
@@ -87,7 +105,17 @@
 /* ---------- the work ---------- */
 [data-world="pixel"] .case + .case{border-top:2px dashed var(--line);}
 [data-world="pixel"] .case h3{text-shadow:2px 2px 0 var(--sel);}
-[data-world="pixel"] .about-frame img{border:2px solid var(--line-2) !important;border-radius:0 !important;box-shadow:4px 4px 0 var(--line-2) !important;}
+/* the project pictures, the films, the portrait and a case study's figures are sky tiles with a
+   blue line and stepped corners, as the docs' examples are */
+[data-world="pixel"] :is(.fx-wrap,.vid:not(.open),.mat,.jr-img,.ia-tree,.slides,.sys .stage,.shot){background:var(--paper) !important;border:2px solid var(--line) !important;box-shadow:none !important;border-radius:9px !important;}
+[data-world="pixel"] .about-frame img{border:2px solid var(--line) !important;border-radius:9px !important;box-shadow:none !important;}
+@supports (corner-shape:notch){[data-world="pixel"] :is(.fx-wrap,.vid,.mat,.jr-img,.ia-tree,.slides,.sys .stage,.shot,.about-frame img){corner-shape:notch;}}
+/* the asks: red bevelled buttons; the second asks cream ones */
+[data-world="pixel"] :is(.case-link,.contact-actions .primary){background:var(--accent);color:var(--on-accent);border:1px solid var(--line-2);box-shadow:var(--btn-lift);}
+[data-world="pixel"] .contact-actions .ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line-2);box-shadow:var(--btn-lift);}
+@media (hover:hover) and (pointer:fine){[data-world="pixel"] :is(.case-link,.contact-actions .primary):hover{background:var(--accent-hover);}
+  [data-world="pixel"] .contact-actions .ghost:hover{background:var(--px-gold);color:#14183d;}}
+[data-world="pixel"] :is(.case-link,.contact-actions a):active{scale:1;box-shadow:var(--btn-lift-press);}
 [data-world="pixel"] .about-grid p a{border-bottom:2px dotted currentColor;}
 [data-world="pixel"] .magic-note{font-family:"Tiny5",monospace;letter-spacing:.08em;color:var(--ink-2);}
 [data-world="pixel"] .magic-line{text-shadow:3px 3px 0 var(--sel);}
@@ -95,8 +123,8 @@
 /* ---------- the closing grid: the work hung in the sky ---------- */
 [data-world="pixel"] .gridsec .tile::after{content:none;}
 [data-world="pixel"] .gridsec .tile img{filter:var(--grade,brightness(1)) url(#px-print);transition:filter 160ms steps(2,end);}
-[data-world="pixel"] .gridsec .tile img.px-fit{border:2px solid var(--line-2);box-shadow:4px 4px 0 var(--line-2);background:var(--panel);}
-[data-world="pixel"] .gridsec :is(.tile.lit,.tile.hint) img{filter:none;translate:-2px -2px;box-shadow:6px 6px 0 var(--line-2);}
+[data-world="pixel"] .gridsec .tile img.px-fit{border:2px solid var(--line);border-radius:9px;corner-shape:notch;background:var(--panel);}
+[data-world="pixel"] .gridsec :is(.tile.lit,.tile.hint) img{filter:none;border-color:var(--line-2);translate:-2px -2px;box-shadow:4px 4px 0 var(--line-2);}
 [data-world="pixel"] .gridsec .tile:focus-visible{outline:none;}
 [data-world="pixel"] .gridsec .tile:focus-visible img{outline:3px dashed var(--focus);outline-offset:3px;}
 /* the pitch, and the line that takes its place, speak from a dialogue box */
@@ -133,5 +161,5 @@
 [data-world="pixel"]:has(#runway) .card :is(h1,h2){text-shadow:3px 3px 0 var(--sel);}
 [data-world="pixel"]:has(#runway) .card p{color:var(--ink);text-shadow:0 0 2px var(--panel),0 0 6px var(--panel),0 0 12px var(--panel);}
 [data-world="pixel"]:has(#runway) .card .place,[data-world="pixel"]:has(#runway) .hint{font-family:"Tiny5",monospace;letter-spacing:.08em;color:var(--ink-2);}
-[data-world="pixel"]:has(#runway) .back{color:#14183d;background:var(--px-gold);border:2px solid var(--line-2);border-radius:0;font-family:"Pixelify Sans",monospace;box-shadow:inset -3px -3px 0 var(--px-gold-2),inset 3px 3px 0 #fff3b0,0 4px 0 var(--line-2);}
-[data-world="pixel"]:has(#runway) .back:active{translate:0 4px;box-shadow:inset -3px -3px 0 var(--px-gold-2),inset 3px 3px 0 #fff3b0;}
+[data-world="pixel"]:has(#runway) .back{color:var(--on-accent);background:var(--accent);border:1px solid var(--line-2);border-radius:6px;corner-shape:notch;font-family:"Pixelify Sans",monospace;box-shadow:var(--btn-lift);}
+[data-world="pixel"]:has(#runway) .back:active{translate:0 4px;box-shadow:var(--btn-lift-press);}
