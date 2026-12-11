@@ -209,6 +209,8 @@ html[data-world="sunken"]:not([data-sk-deep]):not([data-theme="dark"]) main{--mu
 /* case pages: the depth is read off the section's own label, on the same line */
 [data-world="sunken"] .sec-label[data-sk-m]::before{content:none;}
 [data-world="sunken"] .sec-label[data-sk-m]::after{content:"\00a0\00a0·\00a0\00a0" attr(data-sk-m);color:inherit;}
+[data-world="sunken"] .sec-label[data-sk-m]{flex-wrap:wrap;row-gap:4px;}
+[data-world="sunken"] .sec-label[data-sk-m]::after{flex:none;white-space:nowrap;}
 /* at night the label takes the full ink: the muted grey sits too close to the twilight water just after the turn */
 [data-world="sunken"]:is([data-sk-deep],[data-theme="dark"]) .sec-label{color:var(--ink);}
 
@@ -224,3 +226,4 @@ html[data-world="sunken"]:not([data-sk-deep]):not([data-theme="dark"]) main{--mu
 [data-world="sunken"] .hero-cred > .wrap{width:fit-content;max-width:calc(100% - 32px);margin-inline:auto;padding:7px 16px 6px;border-radius:22px;background:var(--sk-chip);box-shadow:var(--sk-chip-edge),0 10px 30px -22px rgba(3,40,52,.55);-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2);text-shadow:none;}
 [data-world="sunken"] .hero-cred .claim{text-shadow:none;}
 [data-world="sunken"] .magic-note :is(.keys,.touch){color:var(--ink);}
+@media (max-width:560px){[data-world="sunken"] .sec-label[data-sk-m]::after{content:attr(data-sk-m);flex-basis:100%;}}
