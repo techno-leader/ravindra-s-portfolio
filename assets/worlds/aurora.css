@@ -150,16 +150,17 @@
 [data-world="aurora"] .hr-tag{background:color-mix(in srgb,var(--paper) 86%,transparent);box-shadow:var(--au-rim),0 12px 28px -16px rgba(2,6,20,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink-2);}
 
 /* ---------- the museum: the drawings in the night's own ink ---------- */
-[data-world="aurora"]:has(#runway){--mu-line:var(--ink);--mu-pane:var(--accent);--mu-fill:#d8e6ec;}
-[data-world="aurora"]:has(#runway):is([data-au-night],[data-theme="dark"]){--mu-line:#dff1ff;--mu-pane:#4ff0b0;--mu-fill:#0e1531;}
-[data-world="aurora"]:has(#runway) body{color:var(--ink);}
-[data-world="aurora"]:has(#runway) nav{mix-blend-mode:normal;color:var(--ink);background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
-[data-world="aurora"]:has(#runway) nav::after{content:none;}
-[data-world="aurora"]:has(#runway) nav .logo{font-family:var(--head-font,var(--sans));font-size:16px;letter-spacing:.02em;text-transform:none;}
-[data-world="aurora"]:has(#runway) .card{background:none;}
-[data-world="aurora"]:has(#runway) .card :is(h1,h2){text-shadow:var(--au-halo);}
-[data-world="aurora"]:has(#runway) .card p{color:var(--ink-2);text-shadow:var(--au-halo);}
-[data-world="aurora"]:has(#runway) .card .place,[data-world="aurora"]:has(#runway) .hint{font-family:var(--label-font);font-size:11px;letter-spacing:.14em;color:var(--ink-2);text-shadow:var(--au-halo);}
-[data-world="aurora"]:has(#runway) .back{color:var(--on-accent);background:var(--accent-fill);border:0;font-family:inherit;box-shadow:var(--btn-lift);}
-[data-world="aurora"]:has(#runway) .back:active{box-shadow:var(--btn-lift-press);transform:translateY(1px);}
+[data-world="aurora"]:has(#c-title){--mu-line:var(--ink);--mu-pane:var(--accent);--mu-fill:#d8e6ec;}
+[data-world="aurora"]:has(#c-title):is([data-au-night],[data-theme="dark"]){--mu-line:#dff1ff;--mu-pane:#4ff0b0;--mu-fill:#0e1531;}
+[data-world="aurora"]:has(#c-title) body{color:var(--ink);}
+[data-world="aurora"]:has(#c-title) nav{mix-blend-mode:normal;color:var(--ink);background:var(--au-pane);box-shadow:none;-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);}   /* the drawings pass under the links: they keep a pane of frost */
+[data-world="aurora"]:has(#c-title) nav::after{content:none;}
+[data-world="aurora"]:has(#c-title) nav .logo{font-family:var(--head-font,var(--sans));font-size:16px;letter-spacing:.02em;text-transform:none;}
+[data-world="aurora"]:has(#c-title) .card{background:none;}
+[data-world="aurora"]:has(#c-title) .card :is(h1,h2){text-shadow:var(--au-halo);}
+[data-world="aurora"]:has(#c-title) .card p{color:var(--ink-2);text-shadow:var(--au-halo);}
+[data-world="aurora"]:has(#c-title) .card .place,[data-world="aurora"]:has(#c-title) .hint{font-family:var(--label-font);font-size:11px;letter-spacing:.14em;color:var(--ink-2);text-shadow:var(--au-halo);}
+[data-world="aurora"]:has(#c-title) .back{color:var(--on-accent);background:var(--accent-fill);border:0;font-family:inherit;box-shadow:var(--btn-lift);}
+[data-world="aurora"]:has(#c-title) .back:active{box-shadow:var(--btn-lift-press);transform:translateY(1px);}
 
+[data-world="aurora"]:has(#c-title) :is(.card .place,.hint){text-shadow:0 0 1px var(--paper),0 0 3px var(--paper),0 0 6px var(--paper),0 0 12px var(--paper),0 0 22px color-mix(in srgb,var(--paper) 60%,transparent);}   /* 11px labels over line work need a full halo */

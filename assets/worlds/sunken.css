@@ -176,20 +176,20 @@ html[data-world="sunken"]:not([data-sk-deep]):not([data-theme="dark"]) main{--mu
 /* ---------- the museum: a drowned gallery ----------
    the drawings are drawn in the water's own ink (museum.html reads these), the parasol is
    sea glass, and the captions are read on the water like everything else */
-[data-world="sunken"]:has(#runway){--mu-line:var(--ink);--mu-pane:var(--accent);--mu-fill:#c4ebe4;}
-[data-world="sunken"]:has(#runway):is([data-sk-deep],[data-theme="dark"]){--mu-fill:#0b3447;}
-[data-world="sunken"]:has(#runway) body{color:var(--ink);}
-[data-world="sunken"]:has(#runway) nav{mix-blend-mode:normal;color:var(--ink);}
-[data-world="sunken"]:has(#runway) nav .logo{font-family:var(--head-font,var(--sans));font-size:18px;font-weight:500;letter-spacing:-.01em;text-transform:none;opacity:1;}
-[data-world="sunken"]:has(#runway) .card :is(h1,h2){font-family:var(--em-font,var(--head-font));font-style:italic;font-weight:400;letter-spacing:-.01em;}
-[data-world="sunken"]:has(#runway) .card p{color:var(--ink-2);}
-[data-world="sunken"]:has(#runway) .card .place,[data-world="sunken"]:has(#runway) .hint{font-family:var(--label-font);font-size:11px;letter-spacing:.14em;color:var(--mut);}
-[data-world="sunken"]:has(#runway) .card.on{text-shadow:0 0 18px var(--paper),0 0 2px var(--paper);}
-[data-world="sunken"]:has(#runway) .back{color:var(--on-accent);border:0;font-family:inherit;
+[data-world="sunken"]:has(#c-title){--mu-line:var(--ink);--mu-pane:var(--accent);--mu-fill:#c4ebe4;}
+[data-world="sunken"]:has(#c-title):is([data-sk-deep],[data-theme="dark"]){--mu-fill:#0b3447;}
+[data-world="sunken"]:has(#c-title) body{color:var(--ink);}
+[data-world="sunken"]:has(#c-title) nav{mix-blend-mode:normal;color:var(--ink);}
+[data-world="sunken"]:has(#c-title) nav .logo{font-family:var(--head-font,var(--sans));font-size:18px;font-weight:500;letter-spacing:-.01em;text-transform:none;opacity:1;}
+[data-world="sunken"]:has(#c-title) .card :is(h1,h2){font-family:var(--em-font,var(--head-font));font-style:italic;font-weight:400;letter-spacing:-.01em;}
+[data-world="sunken"]:has(#c-title) .card p{color:var(--ink-2);}
+[data-world="sunken"]:has(#c-title) .card .place,[data-world="sunken"]:has(#c-title) .hint{font-family:var(--label-font);font-size:11px;letter-spacing:.14em;color:var(--mut);}
+[data-world="sunken"]:has(#c-title) .card.on{text-shadow:0 0 18px var(--paper),0 0 2px var(--paper);}
+[data-world="sunken"]:has(#c-title) .back{color:var(--on-accent);border:0;font-family:inherit;
   background:radial-gradient(120% 140% at 30% 0%,rgba(255,255,255,.14),transparent 40%),linear-gradient(180deg,var(--sk-teal-1),var(--sk-teal-2) 55%,var(--sk-teal-3));
   box-shadow:var(--btn-lift);text-shadow:0 1px 0 rgba(0,30,36,.25);}
-[data-world="sunken"]:has(#runway) .back:active{box-shadow:var(--btn-lift-press);}
-@media (hover:hover) and (pointer:fine){[data-world="sunken"]:has(#runway) .back:hover{background:radial-gradient(120% 140% at 30% 0%,rgba(255,255,255,.5),transparent 45%),linear-gradient(180deg,var(--sk-teal-1),var(--sk-teal-2) 55%,var(--sk-teal-3));filter:brightness(1.06);}}
+[data-world="sunken"]:has(#c-title) .back:active{box-shadow:var(--btn-lift-press);}
+@media (hover:hover) and (pointer:fine){[data-world="sunken"]:has(#c-title) .back:hover{background:radial-gradient(120% 140% at 30% 0%,rgba(255,255,255,.5),transparent 45%),linear-gradient(180deg,var(--sk-teal-1),var(--sk-teal-2) 55%,var(--sk-teal-3));filter:brightness(1.06);}}
 
 /* ---------- the film: a window of water with a sea-glass play button ---------- */
 [data-world="sunken"] .vid{background:var(--sk-glass-2);}

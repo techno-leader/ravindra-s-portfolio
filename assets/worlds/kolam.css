@@ -132,18 +132,18 @@
 
 /* ---------- the museum: the drawings in flour and kaavi on the floor ----------
    museum.html reads these for its drawings: the line work, the parasol and the window glass */
-[data-world="kolam"]:has(#runway){--mu-line:#8c3420;--mu-fill:#e0d6c3;--mu-pane:#344965;}
-[data-world="kolam"][data-theme="dark"]:has(#runway){--mu-line:#f2ece1;--mu-fill:#41352d;--mu-pane:#e9b44d;}
-[data-world="kolam"]:has(#runway) body{color:var(--ink);}
-[data-world="kolam"]:has(#runway) nav{mix-blend-mode:normal;color:var(--ink);background:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
-[data-world="kolam"]:has(#runway) nav::after{content:none;}
-[data-world="kolam"]:has(#runway) nav .logo{font-family:var(--head-font,var(--sans));font-size:19px;font-weight:500;letter-spacing:0;text-transform:none;opacity:1;}
-[data-world="kolam"]:has(#runway) .card :is(h1,h2){font-family:var(--head-font);font-style:normal;font-weight:400;color:var(--ink);}
-[data-world="kolam"]:has(#runway) .card{background:none;}   /* the system gives a .card a floor tile; these are captions */
-[data-world="kolam"]:has(#runway) .card p{color:var(--ink-2);}
-[data-world="kolam"]:has(#runway) :is(.card .place,.hint){font-family:var(--label-font);font-size:11px;letter-spacing:.14em;color:var(--mut);}
-[data-world="kolam"]:has(#runway) .card.on{text-shadow:0 0 18px var(--paper),0 0 2px var(--paper);}
-[data-world="kolam"]:has(#runway) .back{color:var(--on-accent);background:var(--accent-fill);border:0;font-family:inherit;box-shadow:var(--btn-lift);}
-[data-world="kolam"]:has(#runway) .back:active{box-shadow:var(--btn-lift-press);transform:translateY(1px);}
+[data-world="kolam"]:has(#c-title){--mu-line:#8c3420;--mu-fill:#e0d6c3;--mu-pane:#344965;}
+[data-world="kolam"][data-theme="dark"]:has(#c-title){--mu-line:#f2ece1;--mu-fill:#41352d;--mu-pane:#e9b44d;}
+[data-world="kolam"]:has(#c-title) body{color:var(--ink);}
+[data-world="kolam"]:has(#c-title) nav{mix-blend-mode:normal;color:var(--ink);background:color-mix(in srgb,var(--paper) 86%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}   /* a band of lime wash: the kaavi drawings pass under the links */
+[data-world="kolam"]:has(#c-title) nav::after{content:none;}
+[data-world="kolam"]:has(#c-title) nav .logo{font-family:var(--head-font,var(--sans));font-size:19px;font-weight:500;letter-spacing:0;text-transform:none;opacity:1;}
+[data-world="kolam"]:has(#c-title) .card :is(h1,h2){font-family:var(--head-font);font-style:normal;font-weight:400;color:var(--ink);}
+[data-world="kolam"]:has(#c-title) .card{background:none;}   /* the system gives a .card a floor tile; these are captions */
+[data-world="kolam"]:has(#c-title) .card p{color:var(--ink-2);}
+[data-world="kolam"]:has(#c-title) :is(.card .place,.hint){font-family:var(--label-font);font-size:11px;letter-spacing:.14em;color:var(--ink-2);}
+[data-world="kolam"]:has(#c-title) .card{text-shadow:0 0 1px var(--paper),0 0 3px var(--paper),0 0 7px var(--paper),0 0 14px var(--paper),0 0 28px color-mix(in srgb,var(--paper) 80%,transparent);}
+[data-world="kolam"]:has(#c-title) .back{color:var(--on-accent);background:var(--accent-fill);border:0;font-family:inherit;box-shadow:var(--btn-lift);}
+[data-world="kolam"]:has(#c-title) .back:active{box-shadow:var(--btn-lift-press);transform:translateY(1px);}
 
 @media print{.kl-yard,.kl-border,.kl-mark{display:none;}}
