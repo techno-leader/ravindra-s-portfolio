@@ -164,3 +164,6 @@
 [data-world="aurora"]:has(#c-title) .back:active{box-shadow:var(--btn-lift-press);transform:translateY(1px);}
 
 [data-world="aurora"]:has(#c-title) :is(.card .place,.hint){text-shadow:0 0 1px var(--paper),0 0 3px var(--paper),0 0 6px var(--paper),0 0 12px var(--paper),0 0 22px color-mix(in srgb,var(--paper) 60%,transparent);}   /* 11px labels over line work need a full halo */
+/* small labels over frost and snow light: secondary ink, and the accent taken toward the ink so 11px caps hold */
+[data-world="aurora"] .facts small{color:var(--ink-2);}
+[data-world="aurora"] .sec-label{color:color-mix(in srgb,var(--accent) 50%,var(--ink));}
