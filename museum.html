@@ -4,6 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#ffffff">
+<!-- Light or dark before the first paint: the visitor's choice (hr-theme), else their system. assets/theme.js keeps it in step. -->
+<script>(function(){var m,d=document.documentElement,t;try{m=localStorage.getItem('hr-theme')}catch(e){}d.dataset.theme=m==='light'||m==='dark'?m:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(d.dataset.theme==='dark'&&(t=document.querySelector('meta[name=theme-color]')))t.content='#121212';})();</script>
+<link rel="stylesheet" href="assets/theme.css?v=8b4a41cd0d">
 <title>Museum - Ravindra</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -499,6 +502,7 @@ window.HR_LOOK=l;})();</script>
   });
 })();
 </script>
-<script src="assets/looks.js?v=ea6d940dd7" defer></script>
+<script src="assets/theme.js?v=2a76a5f46a" defer></script>
+<script src="assets/looks.js?v=c80c3cde93" defer></script>
 </body>
 </html>

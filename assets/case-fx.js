@@ -717,6 +717,10 @@
       deep: {shape:2, snap:0, add:true, alpha:1.25,
         light:['#f3fffc', '#8ff0dc'], grad:['#63f2d6', '#bff3ec']}}
   };
+  /* Studio in the dark theme: the same stipple, drawn in light on the dark paper.
+     Lightness runs the other way - the densest marks are the lightest - so the
+     modelling reads as it does in ink on white; the canvas clears to --paper. */
+  const STUDIO_DARK = {baseL: 0.86, inkShade: -1.85};
   /* Every value a card draws with, from Q: Studio's P, or P with a world's own
      values laid over it (BRUSH[world].P, tuned in particles.html under that look). */
   function tune(o){
@@ -766,11 +770,12 @@
        a night (Aurora) when night has come or the theme is dark */
     const b = b0 && b0.deep && root.hasAttribute('data-sk-deep') ? Object.assign({}, b0, b0.deep)
       : b0 && b0.night && (root.hasAttribute('data-au-night') || root.dataset.theme === 'dark') ? Object.assign({}, b0, b0.night) : b0;
-    Q = b && b.P ? Object.assign({}, P, b.P) : P;
+    const dark = !b && root.dataset.theme === 'dark';
+    Q = b && b.P ? Object.assign({}, P, b.P) : dark ? Object.assign({}, P, STUDIO_DARK) : P;
     tune(o);
     if(!b){
       u.uWorld.value = 0; u.uShape.value = 0; u.uSnap.value = 0; u.uEdge.value = Q.edge;
-      o.rd.setClearColor(o.clear, 1);
+      o.rd.setClearColor(dark ? new THREE.Color().setStyle(tok('--paper', '#121212')) : o.clear, 1);
     } else {
       const ink = tok('--ink', '#161616'), paper = tok('--paper', '#ffffff'), acc = tok('--accent', ink);
       const chips = ((window.HR_WORLDS || []).find(x => x.id === w) || {}).chips || [acc, acc, ink];
@@ -805,7 +810,8 @@
     const bg = cv.dataset.mode === 'bg';
     const speed = +(cv.dataset.speed || 1);
     const clear = new THREE.Color(P.bg);
-    if(bg){ const pc = getComputedStyle(document.body).backgroundColor; if(!/rgba\(.*,\s*0\)|transparent/.test(pc)) clear.setStyle(pc); }
+    /* the light paper: read off the page only when the page is light, dark is set in brushOne */
+    if(bg && root.dataset.theme !== 'dark'){ const pc = getComputedStyle(document.body).backgroundColor; if(!/rgba\(.*,\s*0\)|transparent/.test(pc)) clear.setStyle(pc); }
     rd.setClearColor(clear, 1);
 
     /* data-img swaps the picture behind an image source (Dentomate's film

@@ -1,0 +1,63 @@
+/* theme.css - the site in light and in dark.
+
+   The theme is chosen the way the design system's docs choose it: the visitor's
+   system setting, unless they have picked one (localStorage hr-theme). An inline
+   script in each page's head sets data-theme on <html> before the first paint, so
+   no page ever opens in the wrong one; assets/theme.js keeps the nav's button and
+   the system setting in step after that.
+
+   Dark is Studio's dark from the design system (tokens/tokens.json): the same
+   tokens, the dark values. :root[data-theme] outranks each page's own :root, so this
+   file can be linked anywhere in the head, and a world's own [data-theme="dark"]
+   tokens (worlds.css, loaded later) still win over these. components.html and
+   museum.html keep palettes of their own and set their dark values inline. */
+:root[data-theme="dark"]{
+  --ink:#ededed;
+  --ink-hover:#ffffff;
+  --ink-2:#b3b3b3;
+  --ink-body:#9b9b9b;
+  --ink-3:#868686;
+  --mut:#838383;
+  --line:#262626;
+  --line-2:#2e2e2e;
+  --paper:#121212;
+  --surface:#181818;
+  --surface-2:#1f1f1f;
+  --surface-3:#262626;
+  --tint:#5e5e5e;
+  --sel:#0c473e;
+  --shadow-pop:0 18px 40px -18px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+:root[data-theme="light"]{color-scheme:light;}
+
+/* the mark is drawn in black: in the dark it is drawn in light (a world may draw it its own way) */
+:root[data-theme="dark"]:not([data-world]) nav .logo img,:root[data-theme="dark"] footer .sig img{filter:invert(1);}
+
+/* ---- the button: one icon in the nav, the state it shows is the theme you are in ---- */
+.theme-tip{position:relative;display:inline-flex;align-items:center;}
+.theme-t{appearance:none;border:0;background:none;color:inherit;font:inherit;cursor:pointer;
+  display:inline-grid;place-items:center;width:36px;min-height:44px;margin-right:-9px;padding:0;
+  opacity:.65;transition:opacity .2s;-webkit-tap-highlight-color:transparent;}
+.theme-t svg{grid-area:1/1;width:18px;height:18px;fill:currentColor;transition:opacity .2s,transform .35s cubic-bezier(.22,1,.36,1);}
+.theme-t .th-moon{opacity:0;transform:rotate(-40deg) scale(.6);}
+:root[data-theme="dark"] .theme-t .th-sun{opacity:0;transform:rotate(40deg) scale(.6);}
+:root[data-theme="dark"] .theme-t .th-moon{opacity:1;transform:none;}
+@media (hover:hover) and (pointer:fine){.theme-t:hover{opacity:1;}}
+.theme-t:focus-visible{opacity:1;outline:2px solid currentColor;outline-offset:-6px;border-radius:8px;}
+.theme-t:active svg{transform:scale(.88);}
+:root[data-theme="dark"] .theme-t:active .th-moon{transform:scale(.88);}
+/* the tooltip hangs under the bar: the bar is at the top of the screen */
+.theme-tip [role="tooltip"]{position:absolute;top:calc(100% + 4px);right:-9px;z-index:2;white-space:nowrap;
+  padding:6px 10px;border-radius:8px;background:var(--ink);color:var(--paper);
+  font-family:var(--sans);font-size:12px;letter-spacing:.01em;line-height:1.3;text-transform:none;
+  opacity:0;pointer-events:none;transform:translateY(-4px);transition:opacity .2s,transform .2s cubic-bezier(.22,1,.36,1);}
+.theme-tip:has(.theme-t:focus-visible) [role="tooltip"]{opacity:1;transform:none;transition-delay:300ms;}
+@media (hover:hover) and (pointer:fine){.theme-tip:hover [role="tooltip"]{opacity:1;transform:none;transition-delay:300ms;}}
+@media (prefers-reduced-motion:reduce){.theme-t svg,.theme-tip [role="tooltip"]{transition:none;}}
+
+/* ---- the change: the new theme spreads from the button, in place ---- */
+html.th-switching::view-transition-old(root){animation:none;}
+html.th-switching::view-transition-new(root){animation:th-reveal 600ms cubic-bezier(.65,0,.15,1) both;mix-blend-mode:normal;}
+html.th-switching *,html.th-switching *::before,html.th-switching *::after{transition:none !important;}
+@keyframes th-reveal{from{clip-path:circle(0 at var(--thx,100%) var(--thy,0));}to{clip-path:circle(var(--thr,150vmax) at var(--thx,100%) var(--thy,0));}}
