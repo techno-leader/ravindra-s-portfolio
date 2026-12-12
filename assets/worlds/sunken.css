@@ -105,7 +105,7 @@
 /* words that sit on open water rather than a pane: a pool of the water's own paper, tight at the letter and fading out,
    so they read wherever the water behind them is in its fall from bright top to dark bottom */
 [data-world="sunken"]{--sk-halo:0 0 1px var(--paper),0 0 3px var(--paper),0 0 7px var(--paper),0 0 14px color-mix(in srgb,var(--paper) 85%,transparent),0 0 30px color-mix(in srgb,var(--paper) 55%,transparent);}
-[data-world="sunken"] :is(.hero h1,header.top h1,.co span,.sec-head h2,.magic-line,.cap h2,.magic-note,.hero-cred,.hero .lede,[data-sk-m],.sec-label,.lead,.hero-meta,.facts,.entry-head,.hint,.ph-stage .shelf){text-shadow:var(--sk-halo);}
+[data-world="sunken"] :is(.hero h1,header.top h1,.co span,.jr-cap,table th,.sec-head h2,.magic-line,.cap h2,.magic-note,.hero-cred,.hero .lede,[data-sk-m],.sec-label,.lead,.hero-meta,.facts,.entry-head,.hint,.ph-stage .shelf){text-shadow:var(--sk-halo);}
 [data-world="sunken"] :is([data-sk-m],.sec-label)::before,[data-world="sunken"] :is([data-sk-m],.sec-label)::after{text-shadow:var(--sk-halo);}
 /* small words that sit on open water ride on a chip of glass, like the depth gauge: a halo cannot hold thin
    letters over a sea that moves (a whale passing behind is darker than any halo is light) */
