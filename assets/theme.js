@@ -7,8 +7,8 @@
    - while following the system, a change of system setting changes the page;
    - another tab's choice is taken up here too;
    - the browser's bar (theme-color) takes the page's paper.
-   hr-theme holds "light", "dark" or "system", the same values the design system's
-   docs use, so a choice made on one site holds on the other. */
+   hr-theme holds "light", "dark" or "system": the key and values the design
+   system's docs use. */
 (() => {
   const root = document.documentElement, KEY = 'hr-theme';
   const mq = matchMedia('(prefers-color-scheme: dark)');

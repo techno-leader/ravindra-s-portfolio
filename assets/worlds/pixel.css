@@ -169,7 +169,7 @@
 [data-world="pixel"]:has(#c-title) .card :is(h1,h2){text-shadow:3px 3px 0 var(--sel);}
 [data-world="pixel"]:has(#c-title) .card p{color:var(--ink);text-shadow:0 0 2px var(--panel),0 0 6px var(--panel),0 0 12px var(--panel);}
 /* the hint stands on the sky, clear of the ground strip */
-[data-world="pixel"]:has(#c-title) .hint{bottom:calc(var(--px-strip,45px) + 14px);}
+[data-world="pixel"]:has(#c-title) .hint{bottom:calc(var(--px-strip,45px) + 14px);text-shadow:0 0 2px var(--panel),0 0 6px var(--panel),0 0 12px var(--panel);}
 [data-world="pixel"]:has(#c-title) .card .place,[data-world="pixel"]:has(#c-title) .hint{font-family:"Tiny5",monospace;letter-spacing:.08em;color:var(--ink-2);}
 [data-world="pixel"]:has(#c-title) .back{color:var(--on-accent);background:var(--accent);border:1px solid var(--line-2);border-radius:6px;corner-shape:notch;font-family:"Pixelify Sans",monospace;box-shadow:var(--btn-lift);}
 [data-world="pixel"]:has(#c-title) .back:active{translate:0 4px;box-shadow:var(--btn-lift-press);}
