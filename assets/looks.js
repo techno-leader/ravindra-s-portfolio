@@ -64,7 +64,7 @@
      already in that world, so nothing shows in Studio first; the js registers HR_SKINS[id].
      SKV is one stamp for every skin: sha1 of sunken.css, sunken.js, kolam.css, kolam.js, aurora.css, aurora.js, pixel.css, pixel.js in that order. */
   const SKINS = ['sunken', 'kolam', 'aurora', 'pixel'];
-  const SKV = V || '?v=9cfe3dd269';
+  const SKV = V || '?v=7b4d40ba41';
   const skinLoad = id => () => Promise.all([css(HERE + 'worlds/' + id + '.css' + SKV, 'hr-skin-' + id), js(HERE + 'worlds/' + id + '.js' + SKV)]).then(() => (window.HR_SKINS || {})[id]);
 
   /* ---- the look you're in, and the way back ----
@@ -99,6 +99,8 @@
     @keyframes hr-tag-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
     @media (prefers-reduced-motion:reduce){.hr-tag,.hr-tag.hr-tag-out{animation:none;}}
     @media (max-width:640px){.hr-tag{gap:4px;}.hr-tag-n{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}.hr-tag-b{width:44px;height:44px;}}
+    /* the phone section capsule rides above the world's bottom row (this chip, the world's gauge), never on it */
+    html[data-world] .snav{--sn-pbottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 54px)!important;}
     @media print{.hr-tag{display:none;}}`;
     document.head.append(st);
   }

@@ -142,6 +142,8 @@
 [data-world="pixel"] .snav{--sn-bg:var(--panel) !important;--sn-fg:var(--ink) !important;--sn-accent:var(--accent) !important;--sn-rest:var(--ink-3) !important;--sn-mut:var(--mut) !important;
   --sn-shadow:0 0 0 2px var(--line-2),4px 4px 0 var(--line-2) !important;}
 [data-world="pixel"] .snav .sn-num,[data-world="pixel"] .snav-head{font-family:"Tiny5",monospace;letter-spacing:.06em;}
+[data-world="pixel"] :is(.snav-p,.snav-sheet){border-radius:0;box-shadow:0 0 0 2px var(--line-2),4px 4px 0 var(--line-2);}
+[data-world="pixel"] :is(.snav-pm,.snav-pa,.snav-sheet .snav-row){border-radius:0;}
 [data-world="pixel"] :is(.progress,.progress-head){background:repeating-linear-gradient(90deg,var(--accent) 0 8px,transparent 8px 10px) !important;box-shadow:none !important;}
 
 /* ---------- the components lab ---------- */
@@ -152,7 +154,6 @@
 [data-world="pixel"] .hr-tag-k{border-radius:0;background:var(--px-gold);color:#14183d;box-shadow:inset 0 0 0 2px var(--line-2),inset -3px -3px 0 var(--px-gold-2),inset 3px 3px 0 #fff3b0;}
 [data-world="pixel"] .hr-tag-b{border-radius:0;}
 [data-world="pixel"] .px-hud{top:auto;bottom:calc(var(--px-strip,0px) + 12px);}
-[data-world="pixel"] body:has(.snav-p) .px-hud{bottom:calc(var(--px-strip,0px) + 70px);}
 
 /* ---------- the museum: the drawings in the world's own ink ---------- */
 [data-world="pixel"]:has(#c-title){--mu-line:#14183d;--mu-pane:#ffd23f;--mu-fill:#fff7e1;}

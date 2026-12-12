@@ -140,7 +140,7 @@ html[data-world="sunken"]:not([data-sk-deep]):not([data-theme="dark"]) main{--mu
 /* ---------- the scroll nav is an instrument, like the depth gauge ---------- */
 [data-world="sunken"] .snav{--sn-bg:var(--sk-glass) !important;--sn-fg:var(--ink) !important;--sn-accent:var(--accent) !important;--sn-rest:var(--ink-3) !important;--sn-mut:var(--mut) !important;
   --sn-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line),0 12px 28px -16px rgba(3,40,52,.6) !important;}
-[data-world="sunken"] :is(.snav-i.sn-act,.snav-i.sn-open,.snav-i.sn-ann){box-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line),0 12px 28px -16px rgba(3,40,52,.6);
+[data-world="sunken"] :is(.snav-i.sn-act,.snav-i.sn-open,.snav-i.sn-ann,.snav-p,.snav-sheet){box-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line),0 12px 28px -16px rgba(3,40,52,.6);
   -webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);}
 [data-world="sunken"] .snav .sn-num,[data-world="sunken"] .snav-head{font-family:var(--label-font);letter-spacing:.08em;}
 [data-world="sunken"] .snav-row.sn-on .sn-pb i{background:var(--sk-nacre);}

@@ -131,7 +131,7 @@
 /* the scroll nav is an instrument, like the clock */
 [data-world="aurora"] .snav{--sn-bg:var(--au-pane) !important;--sn-fg:var(--ink) !important;--sn-accent:var(--accent) !important;--sn-rest:var(--ink-3) !important;--sn-mut:var(--mut) !important;
   --sn-shadow:var(--au-rim),0 12px 28px -16px rgba(2,6,20,.6) !important;}
-[data-world="aurora"] :is(.snav-i.sn-act,.snav-i.sn-open,.snav-i.sn-ann){box-shadow:var(--au-rim),0 12px 28px -16px rgba(2,6,20,.6);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);}
+[data-world="aurora"] :is(.snav-i.sn-act,.snav-i.sn-open,.snav-i.sn-ann,.snav-p,.snav-sheet){box-shadow:var(--au-rim),0 12px 28px -16px rgba(2,6,20,.6);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);}
 [data-world="aurora"] .snav .sn-num,[data-world="aurora"] .snav-head{font-family:var(--label-font);letter-spacing:.08em;}
 [data-world="aurora"] .snav-row.sn-on .sn-pb i{background:var(--accent-fill);}
 [data-world="aurora"] :is(.progress,.progress-head){background:var(--accent-fill) !important;box-shadow:0 0 12px rgba(59,232,168,.5) !important;}
