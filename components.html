@@ -26,15 +26,16 @@ window.HR_LOOK=l;})();</script>
     /* monochrome only. colour is an event, not a surface. */
     --ink:#0d0d10;
     --ink-2:#3b3b42;
-    --mut:#8c8c96;
+    --mut:#6e6e78;   /* 5:1 on paper: the 12px mono labels read at the floor */
     --line:#e8e8ec;
     --line-2:#f1f1f4;
     --sunk:#fafafa;
     --paper:#ffffff;
     /* the paper the drawings were made on: it stays paper in every look, dark ones included */
     --sheet:#ffffff;
-    /* the skeleton's sheen over --sunk, and selected text */
-    --shine:#f0f0f3;
+    --sheet-sunk:#fafafa;   /* the drawing's own ground, a shade under the sheet: paper in every look too */
+    --sheet-shine:#f0f0f3;  /* the skeleton's sheen across it while the drawing loads */
+    /* selected text */
     --hl:#e9e9ee;
 
     /* the single colour in the system, spent only on live interaction:
@@ -60,7 +61,7 @@ window.HR_LOOK=l;})();</script>
   }
   /* dark: Studio's dark (assets/theme.css) for the shared tokens; these are this page's own.
      --sheet is not here on purpose: the drawings stay on paper in the dark. */
-  :root[data-theme="dark"]{--sunk:#181818;--shine:#232326;--hl:#2e2e33;}
+  :root[data-theme="dark"]{--sunk:#181818;--hl:#2e2e33;}
   *{margin:0;padding:0;box-sizing:border-box;}
   html{scrollbar-gutter:stable;}
   body{
@@ -156,7 +157,7 @@ window.HR_LOOK=l;})();</script>
 
   .frame{
     position:absolute;inset:0;display:block;padding:0;border:0;
-    background:var(--sunk);border-radius:var(--r-lg);corner-shape:squircle;
+    background:var(--sheet-sunk);border-radius:var(--r-lg);corner-shape:squircle;
     overflow:hidden;cursor:zoom-in;
     -webkit-tap-highlight-color:transparent;
     outline:none;isolation:isolate;
@@ -181,7 +182,7 @@ window.HR_LOOK=l;})();</script>
   /* skeleton: a monochrome sheen, removed only once the bitmap has decoded */
   .frame::after{
     content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-    background:linear-gradient(100deg,var(--sunk) 30%,var(--shine) 48%,var(--sunk) 66%);
+    background:linear-gradient(100deg,var(--sheet-sunk) 30%,var(--sheet-shine) 48%,var(--sheet-sunk) 66%);
     background-size:260% 100%;animation:sheen 1.5s linear infinite;
     transition:opacity .5s var(--ease-out);
   }
@@ -622,7 +623,7 @@ window.HR_LOOK=l;})();</script>
 <!-- owner-only copy editor: loads only on a device that has unlocked it, or with #edit -->
 <script>(function(){try{if(localStorage.getItem('hr-edit')||/(^|[#&?])edit($|[&=])/.test(location.hash+location.search)){var E=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8125/':'https://system.heyrav.in/';window.HR_EDIT={repo:'ravindra-s-portfolio',site:'heyrav.in',scope:'body',src:'components.html',slug:'components',root:'/',css:E+'heyrav.css'};var s=document.createElement('script');s.src=E+'js/edit.bundle.js'+(E.indexOf('localhost')>0?'?t='+Date.now():'');document.head.appendChild(s)}}catch(e){}})();</script>
 <!-- the look's world, after the page's own styles so its tokens win -->
-<script>(function(){var l=window.HR_LOOK;if(l&&l.world&&l.world!=='studio'){document.write('<link rel="stylesheet" crossorigin="anonymous" id="hr-worlds-css" href="'+window.HR_SYS+'worlds.css'+window.HR_SYSV+'">');if(['sunken','kolam','aurora','pixel'].indexOf(l.world)>-1)document.write('<link rel="stylesheet" id="hr-skin-'+l.world+'" href="/assets/worlds/'+l.world+'.css'+(window.HR_SYSV||'?v=a36e6ca9e2')+'">');}})();</script>
+<script>(function(){var l=window.HR_LOOK;if(l&&l.world&&l.world!=='studio'){document.write('<link rel="stylesheet" crossorigin="anonymous" id="hr-worlds-css" href="'+window.HR_SYS+'worlds.css'+window.HR_SYSV+'">');if(['sunken','kolam','aurora','pixel'].indexOf(l.world)>-1)document.write('<link rel="stylesheet" id="hr-skin-'+l.world+'" href="/assets/worlds/'+l.world+'.css'+(window.HR_SYSV||'?v=6e03183bb3')+'">');}})();</script>
 </head>
 <body>
 
@@ -1614,6 +1615,6 @@ window.HR_LOOK=l;})();</script>
 })();
 </script>
 <script src="assets/theme.js?v=2a76a5f46a" defer></script>
-<script src="assets/looks.js?v=c80c3cde93" defer></script>
+<script src="assets/looks.js?v=229107c6cd" defer></script>
 </body>
 </html>

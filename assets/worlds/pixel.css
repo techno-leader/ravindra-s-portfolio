@@ -26,11 +26,17 @@
 [data-world="pixel"] .loader{display:none;}
 [data-world="pixel"] #content{border-top:0;}
 
-/* the bar: a cream strip with a navy edge */
+/* ink on the world's gold: the gold is the same by day and by night, so is this */
+[data-world="pixel"]{--px-on-gold:#14183d;}
+/* the title screen's valley is drawn by day in both themes (the system's scene), so the word on it keeps the day's red */
+[data-world="pixel"]{--px-sky-accent:#c73519;}
+
+/* the bar: a cream strip with a navy edge (a night strip in the dark, where the mark is drawn in light) */
+[data-world="pixel"][data-theme="dark"] nav .logo img{filter:invert(1);}
 [data-world="pixel"] nav{background:var(--panel);border-bottom:var(--px-out);box-shadow:0 3px 0 color-mix(in srgb,var(--line-2) 25%,transparent);}
 [data-world="pixel"] nav a{font-family:"Pixelify Sans",monospace;font-size:14px;letter-spacing:.02em;}
 [data-world="pixel"] nav .links a{color:var(--ink-2);}
-@media (hover:hover) and (pointer:fine){[data-world="pixel"] nav .links a:hover{color:var(--ink);background:var(--px-gold);}}
+@media (hover:hover) and (pointer:fine){[data-world="pixel"] nav .links a:hover{color:var(--px-on-gold);background:var(--px-gold);}}
 
 /* ---------- the title screen: the hero ---------- */
 [data-world="pixel"] .codefield{display:none;}
@@ -41,7 +47,7 @@
 [data-world="pixel"] .hero h1{text-shadow:3px 3px 0 var(--sel);}
 /* the word that converts is a hit block's word: red like the world's accents, upright; a press
    bumps it up a step and it pays out a coin (pixel.js) */
-[data-world="pixel"] h1 .convert,[data-world="pixel"] h1 .convert .w{font-style:normal;color:var(--accent);background:none;-webkit-text-stroke:0;filter:none;}
+[data-world="pixel"] h1 .convert,[data-world="pixel"] h1 .convert .w{font-style:normal;color:var(--px-sky-accent);background:none;-webkit-text-stroke:0;filter:none;}
 [data-world="pixel"] h1 .convert{pointer-events:auto;}
 [data-world="pixel"] h1 .convert.px-hit{animation:px-bump 220ms steps(4,end);}
 [data-world="pixel"] h1 .convert:focus-visible{outline:3px dashed var(--focus);outline-offset:3px;}
@@ -114,7 +120,7 @@
 [data-world="pixel"] :is(.case-link,.contact-actions .primary){background:var(--accent);color:var(--on-accent);border:1px solid var(--line-2);box-shadow:var(--btn-lift);}
 [data-world="pixel"] .contact-actions .ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line-2);box-shadow:var(--btn-lift);}
 @media (hover:hover) and (pointer:fine){[data-world="pixel"] :is(.case-link,.contact-actions .primary):hover{background:var(--accent-hover);}
-  [data-world="pixel"] .contact-actions .ghost:hover{background:var(--px-gold);color:#14183d;}}
+  [data-world="pixel"] .contact-actions .ghost:hover{background:var(--px-gold);color:var(--px-on-gold);}}
 [data-world="pixel"] :is(.case-link,.contact-actions a):active{scale:1;box-shadow:var(--btn-lift-press);}
 [data-world="pixel"] .about-grid p a{border-bottom:2px dotted currentColor;}
 [data-world="pixel"] .magic-note{font-family:"Tiny5",monospace;letter-spacing:.08em;color:var(--ink-2);}
@@ -151,16 +157,19 @@
 
 /* ---------- the label naming the look, and the score: clear of the ground and the bar ---------- */
 [data-world="pixel"] .hr-tag{bottom:calc(var(--px-strip,0px) + 12px);border-radius:0;background:var(--panel);box-shadow:0 0 0 2px var(--line-2),4px 4px 0 var(--line-2);color:var(--ink);font-family:"Tiny5",monospace;}
-[data-world="pixel"] .hr-tag-k{border-radius:0;background:var(--px-gold);color:#14183d;box-shadow:inset 0 0 0 2px var(--line-2),inset -3px -3px 0 var(--px-gold-2),inset 3px 3px 0 #fff3b0;}
+[data-world="pixel"] .hr-tag-k{border-radius:0;background:var(--px-gold);color:var(--px-on-gold);box-shadow:inset 0 0 0 2px var(--line-2),inset -3px -3px 0 var(--px-gold-2),inset 3px 3px 0 #fff3b0;}
 [data-world="pixel"] .hr-tag-b{border-radius:0;}
 [data-world="pixel"] .px-hud{top:auto;bottom:calc(var(--px-strip,0px) + 12px);}
 
 /* ---------- the museum: the drawings in the world's own ink ---------- */
 [data-world="pixel"]:has(#c-title){--mu-line:#14183d;--mu-pane:#ffd23f;--mu-fill:#fff7e1;}
+[data-world="pixel"][data-theme="dark"]:has(#c-title){--mu-line:#f4f1ff;--mu-pane:#ffd23f;--mu-fill:#1a2051;}
 [data-world="pixel"]:has(#c-title) body{color:var(--ink);}
 [data-world="pixel"]:has(#c-title) nav{mix-blend-mode:normal;color:var(--ink);}
 [data-world="pixel"]:has(#c-title) .card :is(h1,h2){text-shadow:3px 3px 0 var(--sel);}
 [data-world="pixel"]:has(#c-title) .card p{color:var(--ink);text-shadow:0 0 2px var(--panel),0 0 6px var(--panel),0 0 12px var(--panel);}
+/* the hint stands on the sky, clear of the ground strip */
+[data-world="pixel"]:has(#c-title) .hint{bottom:calc(var(--px-strip,45px) + 14px);}
 [data-world="pixel"]:has(#c-title) .card .place,[data-world="pixel"]:has(#c-title) .hint{font-family:"Tiny5",monospace;letter-spacing:.08em;color:var(--ink-2);}
 [data-world="pixel"]:has(#c-title) .back{color:var(--on-accent);background:var(--accent);border:1px solid var(--line-2);border-radius:6px;corner-shape:notch;font-family:"Pixelify Sans",monospace;box-shadow:var(--btn-lift);}
 [data-world="pixel"]:has(#c-title) .back:active{translate:0 4px;box-shadow:var(--btn-lift-press);}
