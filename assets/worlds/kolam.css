@@ -85,8 +85,8 @@
 .kl-floor.kl-live .kl-p-lash{animation:kl-flutter 3.6s ease-in-out calc(var(--i) * .11s) infinite;transform-origin:var(--cx) var(--cy);}
 .kl-floor.kl-live .kl-p-pupil{animation:kl-flame 2.4s ease-in-out infinite;}
 .kl-floor.kl-live .kl-p-month{animation:kl-month 7.2s ease-in-out calc(var(--i) * 1.2s) infinite;}
-.kl-floor.kl-live .kl-p-room path{stroke-dasharray:1 1;animation:kl-book 10s cubic-bezier(.45,0,.3,1) calc(var(--i) * -2s) infinite;}
-.kl-floor.kl-live .kl-p-lamp{animation:kl-lamp 10s ease-in-out calc(var(--i) * -2s) infinite;}
+.kl-floor.kl-live .kl-p-room path{stroke-dasharray:1 1;animation:kl-book 25s cubic-bezier(.45,0,.3,1) calc(var(--i) * -5s) infinite;}
+.kl-floor.kl-live .kl-p-lamp{animation:kl-lamp 25s ease-in-out calc(var(--i) * -5s) infinite;}
 .kl-floor.kl-live .kl-p-variant{animation:kl-pop 4.8s cubic-bezier(.22,1,.36,1) calc(1.5s + var(--i) * .45s) infinite;}
 .kl-floor.kl-live .kl-run{animation:kl-run 4.8s cubic-bezier(.45,0,.3,1) infinite;}
 @keyframes kl-turn{to{transform:rotate(1turn);}}
