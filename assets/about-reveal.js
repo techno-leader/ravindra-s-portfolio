@@ -50,6 +50,7 @@
     const im = new Image(); im.decoding = 'async'; im.alt = ''; im.draggable = false;
     im.src = HERE + 'about/me/' + id + '.webp' + V;
     Object.assign(im.style, { left: x / SIZE * 100 + '%', top: y / SIZE * 100 + '%', width: w / SIZE * 100 + '%', height: h / SIZE * 100 + '%' });
+    if (id !== 'me') im.className = 'af-inv';   // the room and the slabs are a sketch: pencil on paper by day, light on dark by night
     photo.append(im); els.push(Object.assign({ im }, L));
     return im.decode ? im.decode().catch(() => {}) : new Promise(r => { im.onload = im.onerror = r; });
   })));
@@ -169,4 +170,12 @@
   fig.addEventListener('click', e => { const [x, y] = e.detail ? at(e) : [.5, .5]; toggle(x, y); });
   fig.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(.5, .5); } });
   addEventListener('resize', () => { if (active) { fit(); draw(); } }, { passive: true });
+
+  /* ---- day and night: the frame's room by moonlight in the dark theme (the photo's layers turn in css) ---- */
+  const root = document.documentElement, DAY = img.getAttribute('src'), NIGHT = HERE + 'about/frame-dark.webp?v=da9821d4af';
+  const dress = () => { const want = root.dataset.theme === 'dark' ? NIGHT : DAY; if (img.getAttribute('src') !== want) { img.src = want; if (active) img.decode().then(draw, () => {}); } };
+  dress();
+  new MutationObserver(dress).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  // the other one is fetched while the page is idle, so a switch never shows an empty frame
+  (window.requestIdleCallback || setTimeout)(() => { const o = new Image(); o.src = root.dataset.theme === 'dark' ? DAY : NIGHT; }, { timeout: 4000 });
 })();
