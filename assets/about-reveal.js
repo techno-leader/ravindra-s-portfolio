@@ -142,16 +142,16 @@
   }
 
   function parallax(t) {
-    const dx = px - .5, dy = py - .5, A = .15 * W, sec = (t || performance.now()) / 1000, q = 1 - play;
+    const dx = px - .5, dy = py - .5, A = .075 * W, sec = (t || performance.now()) / 1000, q = 1 - play;
     // in the live photo the camera eases back as it plays; at rest it holds a touch close
-    const zoom = 1.16 + q * .05;   // room for the pieces to move without baring an edge
+    const zoom = 1.1 + q * .05;   // room for the pieces to move without baring an edge
     photo.style.transform = `scale(${zoom.toFixed(4)})`;
     for (const e of els) {
       const m = e.d - .3;                                      // the far wall drifts against the pointer, the near pieces with it
-      const ph = sec * 2 * Math.PI / e.float[1] + e.float[2], fl = e.float[0] * W * hv;   // the pieces float only while the hand is over them
+      const ph = sec * 2 * Math.PI / e.float[1] + e.float[2], fl = e.float[0] * W * hv * .5;   // the pieces float only while the hand is over them
       const x = -dx * m * A * e.lean[0] + e.from[0] * W * q + Math.sin(ph) * fl;
       const y = -dy * m * A * e.lean[1] + e.from[1] * W * q + Math.cos(ph * .83) * fl;
-      const z = 1 + e.d * .025 * q, r = dx * e.turn + Math.sin(ph * .7) * e.turn * .6 * hv;
+      const z = 1 + e.d * .025 * q, r = (dx * e.turn + Math.sin(ph * .7) * e.turn * .6 * hv) * .5;
       e.im.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${r.toFixed(3)}deg) scale(${z.toFixed(4)})`;
     }
   }

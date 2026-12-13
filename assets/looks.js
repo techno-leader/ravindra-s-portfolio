@@ -55,7 +55,7 @@
   let sysP = null;
   const system = () => sysP || (sysP = Promise.all([
     css(SYS + 'worlds.css' + V, 'hr-worlds-css'),
-    js(SYS + 'js/worlds-data.js' + V).then(() => js(SYS + 'js/worlds.js' + V)).then(() => js(HERE + 'r-fx.js?v=af67d9774e')), // r-fx draws the switch
+    js(SYS + 'js/worlds-data.js' + V).then(() => js(SYS + 'js/worlds.js' + V)).then(() => js(SYS + 'js/r-fx.js' + V)), // the system's r-fx draws the switch: pulli, every time
     js(SYS + 'js/keycap.js' + V),
   ]).then(start));
 
