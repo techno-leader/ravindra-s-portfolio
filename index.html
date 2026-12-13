@@ -1002,7 +1002,7 @@ window.HR_LOOK=l;})();</script>
   /* the work in a world: frames take the world's own edge, corners and lift; the grid rests in
      the world's duotone (assets/looks.js draws #hr-duo) and still shows its true colour on hover */
   [data-world] .fx-wrap,[data-world] .about-frame img{background:transparent;border:var(--bw,1px) var(--bs,solid) var(--line);border-radius:var(--r-lg);box-shadow:var(--lift,none);}
-  [data-world] .tile img{filter:url(#hr-duo) var(--grade,brightness(1));}
+  [data-world] .tile img{filter:grayscale(1) var(--grade,brightness(1)) url(#hr-duo);} /* grade the grey first, as it was fitted, then tone it */
   [data-world] .tile.lit img,[data-world] .tile.hint img{filter:none;}
 </style>
 <!-- Microsoft Clarity - visits, heatmaps and session recordings for heyrav.in -->
@@ -2477,6 +2477,6 @@ tiles.forEach(t => {
 })();
 </script>
 <script src="assets/case-fx.js?v=ffd0714426"></script>
-<script src="assets/looks.js?v=c80c3cde93" defer></script>
+<script src="assets/looks.js?v=7f99bc3594" defer></script>
 </body>
 </html>

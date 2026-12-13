@@ -75,7 +75,7 @@
     const W = window.heyravWorlds; if (!W) return;
     const on = look && look !== 'studio';
     if (!on) { if (tag) { tag.classList.add('hr-tag-out'); const t = tag; tag = null; setTimeout(() => t.remove(), 320); } return; }
-    const L = LIGHTS.find(l => 'light-' + l[0] === look), w = (W.list ? W.list() : []).find(x => x.id === look);
+    const L = LIGHTS.find(l => 'light-' + l[0] === look), w = W.get ? W.get(look) : null;
     const name = L ? L[2] : (w && w.name) || look;
     if (!tag) {
       tag = document.createElement('div'); tag.className = 'hr-tag'; tag.setAttribute('role', 'status');
