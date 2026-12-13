@@ -58,7 +58,6 @@
 [data-world="sunken"] .sec-head h2::after{content:"";display:block;height:22px;margin-top:10px;max-width:520px;background:var(--ink-3);opacity:.55;
   -webkit-mask:var(--sk-contour,linear-gradient(#000 0 0)) 0 50%/auto 100% repeat-x;mask:var(--sk-contour,linear-gradient(#000 0 0)) 0 50%/auto 100% repeat-x;}
 /* on open water the accent is taken partway to the ink, so a small label still clears the mid-tone sea */
-[data-world="sunken"] [data-sk-m]::before{color:color-mix(in srgb,var(--accent) 55%,var(--ink));}
 
 /* ---------- panes of water where words are read ---------- */
 [data-world="sunken"] :is(.case-info,.about-grid > div:first-child){position:relative;padding:34px 36px 30px;border-radius:var(--r-lg);
@@ -105,15 +104,14 @@
 /* words that sit on open water rather than a pane: a pool of the water's own paper, tight at the letter and fading out,
    so they read wherever the water behind them is in its fall from bright top to dark bottom */
 [data-world="sunken"]{--sk-halo:0 0 1px var(--paper),0 0 3px var(--paper),0 0 7px var(--paper),0 0 14px color-mix(in srgb,var(--paper) 85%,transparent),0 0 30px color-mix(in srgb,var(--paper) 55%,transparent);}
-[data-world="sunken"] :is(.hero h1,header.top h1,.co span,.jr-cap,table th,.sec-head h2,.magic-line,.cap h2,.magic-note,.hero-cred,.hero .lede,[data-sk-m],.sec-label,.lead,.hero-meta,.facts,.entry-head,.hint,.ph-stage .shelf){text-shadow:var(--sk-halo);}
-[data-world="sunken"] :is([data-sk-m],.sec-label)::before,[data-world="sunken"] :is([data-sk-m],.sec-label)::after{text-shadow:var(--sk-halo);}
+[data-world="sunken"] :is(.hero h1,header.top h1,.co span,.jr-cap,table th,.sec-head h2,.magic-line,.cap h2,.magic-note,.hero-cred,.hero .lede,.sec-label,.lead,.hero-meta,.facts,.entry-head,.hint,.ph-stage .shelf){text-shadow:var(--sk-halo);}
+[data-world="sunken"] :is(.sec-label)::before,[data-world="sunken"] :is(.sec-label)::after{text-shadow:var(--sk-halo);}
 /* small words that sit on open water ride on a chip of glass, like the depth gauge: a halo cannot hold thin
    letters over a sea that moves (a whale passing behind is darker than any halo is light) */
 /* the site's pages are read straight off the water, not off panes: by day its secondary inks are taken one step darker,
    so a label or caption clears the bright mid-water as well as the glass (the deep palette keeps its own) */
 html[data-world="sunken"]:not([data-sk-deep]):not([data-theme="dark"]) main{--mut:#18424c;--ink-3:#163f49;}
 [data-world="sunken"]{--sk-chip:color-mix(in srgb,var(--paper) 88%,transparent);--sk-chip-edge:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line);}
-[data-world="sunken"] .sec-head h2[data-sk-m]::before{display:table;padding:6px 10px 5px;border-radius:999px;background:var(--sk-chip);box-shadow:var(--sk-chip-edge);
   color:var(--ink-2);text-shadow:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);}
 [data-world="sunken"] :is(.hint,#phCount,.entry-head h2){display:inline-block;padding:.42em .9em .38em;border-radius:999px;background:var(--sk-chip);box-shadow:var(--sk-chip-edge);
   color:var(--ink-2);text-shadow:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);}
@@ -208,10 +206,6 @@ html[data-world="sunken"]:not([data-sk-deep]):not([data-theme="dark"]) main{--mu
 @media (hover:hover) and (pointer:fine){[data-world="sunken"] .vid-btn:hover{background:rgba(140,240,230,.14);}}
 
 /* case pages: the depth is read off the section's own label, on the same line */
-[data-world="sunken"] .sec-label[data-sk-m]::before{content:none;}
-[data-world="sunken"] .sec-label[data-sk-m]::after{content:"\00a0\00a0·\00a0\00a0" attr(data-sk-m);color:inherit;}
-[data-world="sunken"] .sec-label[data-sk-m]{flex-wrap:wrap;row-gap:4px;}
-[data-world="sunken"] .sec-label[data-sk-m]::after{flex:none;white-space:nowrap;}
 /* at night the label takes the full ink: the muted grey sits too close to the twilight water just after the turn */
 [data-world="sunken"]:is([data-sk-deep],[data-theme="dark"]) .sec-label{color:var(--ink);}
 
@@ -227,4 +221,3 @@ html[data-world="sunken"]:not([data-sk-deep]):not([data-theme="dark"]) main{--mu
 [data-world="sunken"] .hero-cred > .wrap{width:fit-content;max-width:calc(100% - 32px);margin-inline:auto;padding:7px 16px 6px;border-radius:22px;background:var(--sk-chip);box-shadow:var(--sk-chip-edge),0 10px 30px -22px rgba(3,40,52,.55);-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2);text-shadow:none;}
 [data-world="sunken"] .hero-cred .claim{text-shadow:none;}
 [data-world="sunken"] .magic-note :is(.keys,.touch){color:var(--ink);}
-@media (max-width:560px){[data-world="sunken"] .sec-label[data-sk-m]::after{content:attr(data-sk-m);flex-basis:100%;}}
