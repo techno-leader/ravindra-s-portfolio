@@ -1,0 +1,7 @@
+/* paper.css - heyrav.in in the Paper Pixel world (with paper.js). The page is already paper:
+   the design system's Paper world gives the type, the colours and the plants' shadows. Here the
+   garden gives up its own layer so each piece stacks with what it stands on: the hero's pieces
+   under the content (which scrolls up over the hero), the rest over the content's paper. */
+[data-world="paper"] .pp-garden{z-index:auto;}
+[data-world="paper"] .pp-item{z-index:26;}
+[data-world="paper"] .pp-item.pp-hero{z-index:11;}
