@@ -18,11 +18,19 @@
   const img = fig.querySelector('img'); if (!img) return;
   const HERE = document.currentScript ? new URL('.', document.currentScript.src).href : 'assets/';
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), fine = matchMedia('(hover: hover) and (pointer: fine)');
-  // the layers, back to front: id, depth (0 the far wall, 1 the glass), box on a 1200 square
+  // the layers, back to front, each its own piece with its own way of moving:
+  // id, box on a 1200 square, depth (how far it follows the pointer; 0 the far wall),
+  // its lean (x and y weights on that follow), how it floats (amplitude in widths, seconds, phase),
+  // where it drifts in from as the photo plays (in widths), and how much it turns with the pointer (degrees)
   const SIZE = 1200, LAYERS = [
-    ['bg', 0, 0, 0, 1200, 1200], ['slab0', .35, 577, 56, 96, 192], ['slab1', .47, 941, 537, 117, 157],
-    ['slab2', .59, 681, 1094, 297, 106], ['me', .7, 0, 0, 721, 1200], ['slab3', .71, 384, 986, 183, 190],
-    ['slab4', .83, 755, 868, 154, 289], ['slab5', .95, 754, 244, 292, 317],
+    { id: 'bg',    box: [0, 0, 1200, 1200],     d: 0,    lean: [1, 1],     float: [0, 1, 0],       from: [0, 0],      turn: 0 },
+    { id: 'slab0', box: [577, 56, 96, 192],     d: .55,  lean: [1.3, .7],  float: [.008, 5.3, .2], from: [-.05, -.08], turn: 2.4 },
+    { id: 'slab1', box: [941, 537, 117, 157],   d: .8,   lean: [.7, 1.3],  float: [.007, 6.1, 1.9], from: [.09, .02],  turn: -3 },
+    { id: 'slab2', box: [681, 1094, 297, 106],  d: .9,   lean: [1.2, .5],  float: [.004, 7.4, 3.1], from: [.02, .07],  turn: 1.2 },
+    { id: 'me',    box: [0, 0, 721, 1200],      d: .5,   lean: [1, 1],     float: [.002, 9, 0],    from: [-.03, 0],   turn: 0 },
+    { id: 'slab3', box: [384, 986, 183, 190],   d: 1.15, lean: [.8, 1.2],  float: [.009, 4.7, 4.4], from: [-.06, .09], turn: -2 },
+    { id: 'slab4', box: [755, 868, 154, 289],   d: 1.35, lean: [1.25, .8], float: [.01, 5.8, 2.6], from: [.08, .07],  turn: 2.8 },
+    { id: 'slab5', box: [754, 244, 292, 317],   d: 1.6,  lean: [.9, 1.15], float: [.008, 6.6, 5.2], from: [.1, -.07],  turn: -1.8 },
   ];
   const V = '?v=7438ecad55';   // sha1 of the layers, in name order
 
@@ -37,14 +45,17 @@
   const g = cv.getContext('2d');
   const els = [];
   let loaded = null;
-  const load = () => loaded || (loaded = Promise.all(LAYERS.map(([id, d, x, y, w, h]) => {
+  const load = () => loaded || (loaded = Promise.all(LAYERS.map(L => {
+    const { id } = L, [x, y, w, h] = L.box;
     const im = new Image(); im.decoding = 'async'; im.alt = ''; im.draggable = false;
     im.src = HERE + 'about/me/' + id + '.webp' + V;
     Object.assign(im.style, { left: x / SIZE * 100 + '%', top: y / SIZE * 100 + '%', width: w / SIZE * 100 + '%', height: h / SIZE * 100 + '%' });
-    photo.append(im); els.push({ im, d });
+    photo.append(im); els.push(Object.assign({ im }, L));
     return im.decode ? im.decode().catch(() => {}) : new Promise(r => { im.onload = im.onerror = r; });
   })));
   new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { load(); io.disconnect(); } }, { rootMargin: '600px' }).observe(fig);
+  let inView = false;
+  new IntersectionObserver(es => { inView = es.some(e => e.isIntersecting); if (inView && open && !calm.matches) wake(); }).observe(fig);
 
   /* ---- fit the stage to the picture inside its border; size the tiles ---- */
   let W = 0, H = 0, dpr = 1, N = 16, tiles = [];
@@ -55,7 +66,7 @@
       borderRadius: `max(0px, calc(${cs.borderTopLeftRadius} - ${bl}px))` });
     W = img.clientWidth; H = img.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    N = Math.max(10, Math.min(22, Math.round(W / 26)));   // a tile about 26px across, whatever the width
+    N = Math.max(20, Math.min(44, Math.round(W / 13)));   // a tile about 13px across, whatever the width
     const old = tiles; tiles = [];
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = old[j * N + i]; tiles.push({ i, j, l: o ? o.l : 0 }); }
   }
@@ -97,9 +108,9 @@
     draw();
     // the photo: settles in as it opens, then each layer follows the pointer by its depth
     const want = open ? 1 : 0; play += (want - play) * (1 - Math.exp(-dt / (open ? .5 : .3)));
-    parallax();
+    parallax(t);
     stage.classList.toggle('shown', any || open);
-    const rest = !moving && !hover && !falling && Math.abs(px - tx) < .001 && Math.abs(py - ty) < .001 && Math.abs(play - want) < .002 && (fine.matches || !open);
+    const rest = !moving && !hover && !falling && Math.abs(px - tx) < .001 && Math.abs(py - ty) < .001 && Math.abs(play - want) < .002 && !(open && inView);   // open and on screen, the pieces keep floating
     if (!any && !open && !moving && !hover && !falling) { raf = 0; sleep(); return; }
     raf = rest ? 0 : requestAnimationFrame(frame);
   }
@@ -116,24 +127,27 @@
     }
     up.sort((a, b) => a.l - b.l);
     for (const T of up) {
-      const l = T.l, s = 1 + .38 * l, lift = l * th * .9;
+      const l = T.l, s = 1 + .7 * l, lift = l * W * .075;   // the dome peaks well above the frame
       const w = tw * s, h = th * s, x = T.i * tw + tw / 2 - w / 2, y = T.j * th + th / 2 - h / 2 - lift;
       const a = 1 - l;                                          // higher on the curve, fainter
-      g.globalAlpha = a * .35; g.fillStyle = '#000'; g.fillRect(x + l * 2, y + lift + l * 3, w, h);  // its shadow on the photo
+      g.globalAlpha = a * .35; g.fillStyle = '#000'; g.fillRect(x + l * 4, y + lift * .5 + l * 6, w, h);  // its shadow on the photo
       g.globalAlpha = a; g.drawImage(img, T.i * sw, T.j * sh, sw, sh, x, y, w, h);
     }
     g.globalAlpha = 1;
   }
 
-  function parallax() {
-    const dx = px - .5, dy = py - .5, A = .07 * W;
+  function parallax(t) {
+    const dx = px - .5, dy = py - .5, A = .075 * W, sec = (t || performance.now()) / 1000, q = 1 - play;
     // in the live photo the camera eases back as it plays; at rest it holds a touch close
-    const zoom = 1.09 + (1 - play) * .05;
+    const zoom = 1.1 + q * .05;
     photo.style.transform = `scale(${zoom.toFixed(4)})`;
     for (const e of els) {
-      const m = e.d - .3;                                      // the far wall drifts against the pointer, the near slabs with it
-      const z = 1 + e.d * .03 * (1 - play);
-      e.im.style.transform = `translate3d(${(-dx * m * A).toFixed(2)}px,${(-dy * m * A).toFixed(2)}px,0) scale(${z.toFixed(4)})`;
+      const m = e.d - .3;                                      // the far wall drifts against the pointer, the near pieces with it
+      const ph = sec * 2 * Math.PI / e.float[1] + e.float[2], fl = e.float[0] * W * play;
+      const x = -dx * m * A * e.lean[0] + e.from[0] * W * q + Math.sin(ph) * fl;
+      const y = -dy * m * A * e.lean[1] + e.from[1] * W * q + Math.cos(ph * .83) * fl;
+      const z = 1 + e.d * .025 * q, r = dx * e.turn + Math.sin(ph * .7) * e.turn * .25 * play;
+      e.im.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${r.toFixed(3)}deg) scale(${z.toFixed(4)})`;
     }
   }
 
