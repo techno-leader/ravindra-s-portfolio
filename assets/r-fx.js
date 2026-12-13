@@ -20,6 +20,10 @@
    tears and code flickers through, in the arriving world's colours (Studio's are the hero's
    own --g-a/b/c). The per-world reveals above are the 'world' set, kept to compare.
 
+   Hybrids: any reveal can be crossed with the glitch (mixGlitch). It runs as itself and is
+   hit by short bursts: in each it stutters back or skips ahead, torn bands of the new world
+   flash in elsewhere, both worlds jolt, and fringes and code flicker along the tears.
+
    Only the first few switches of a visit are shown off (FULL). After that the change is
    quiet: the key's own pulse, rings in the arriving world's colours rippling out from the
    key, with the new world close behind the first ring.
@@ -32,8 +36,8 @@
   const NATIVE = { studio: 'ink', pixel: 'dither', kolam: 'pulli', sunken: 'tide', aurora: 'curtain' };
   const FX_NAMES = ['native', 'world', 'glitch', 'pulse', 'portal', 'ink', 'dither', 'pulli', 'weave', 'tide', 'curtain', 'circle'];
   const FULL = 3; // switches a visit sees in full before they turn quiet
-  let pick = 'native', freeze = null, lastT = null; // freeze, lastT: localhost checks only
-  if (LOCAL) try { pick = new URLSearchParams(location.search).get('fx') || sessionStorage.getItem('hr-fx') || 'native'; } catch {}
+  let pick = 'native', mix = false, freeze = null, lastT = null; // freeze, lastT: localhost checks only
+  if (LOCAL) try { const q = new URLSearchParams(location.search); pick = q.get('fx') || sessionStorage.getItem('hr-fx') || 'native'; mix = q.has('mix') || sessionStorage.getItem('hr-fx-mix') === '1'; } catch {}
 
   /* ---------- small tools ---------- */
   const TAU = Math.PI * 2;
@@ -327,6 +331,47 @@
     },
   };
 
+  /* ---------- hybrids: any reveal, hit by the glitch ---------- */
+  /* any clip this file makes, as path data drawn clockwise, so unions are plain concatenation */
+  function pathOf(clip, W, H) {
+    if (!clip || clip === NONE) return '';
+    if (clip.startsWith('path("')) return clip.slice(6, -2);
+    if (clip.startsWith('inset(')) return `M-40 -40H${W + 40}V${H + 40}H-40Z`;
+    const n = clip.match(/-?[\d.]+/g).map(Number);
+    if (clip.startsWith('polygon(')) { let s = ''; for (let i = 0; i < n.length; i += 2) s += (i ? 'L' : 'M') + n[i] + ' ' + n[i + 1]; return s + 'Z'; }
+    if (clip.startsWith('circle(')) { const [R, cx, cy] = n; if (R <= 0) return ''; let s = ''; for (let i = 0; i < 48; i++) { const a = i / 48 * TAU; s += (i ? 'L' : 'M') + f(cx + Math.cos(a) * R) + ' ' + f(cy + Math.sin(a) * R); } return s + 'Z'; }
+    return '';
+  }
+  function mixGlitch(base, { W, H, rnd, g, mono, tone }) {
+    const k = Math.min(1, W / 1280) * .6 + .4, quiet = base.dur < 800;
+    const BURSTS = quiet ? [[.3, .1]] : [[.08, .06], [.27, .07], [.49, .08], [.71, .06]];
+    const GL = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz0123456789{}[]<>=+-*/&|;:#$%';
+    const plans = BURSTS.map(() => {
+      const bands = []; for (let Y = 0; Y < H;) { const h = 5 + Math.pow(rnd(), 2) * 70; if (rnd() < .16) bands.push([Y, h]); Y += h; }
+      return { bands, dx: [(rnd() < .5 ? -1 : 1) * (8 + rnd() * 10) * k, (rnd() < .5 ? -1 : 1) * (6 + rnd() * 8) * k], lag: (rnd() < .6 ? -1 : 1) * (.04 + rnd() * .05),
+        slivers: Array.from({ length: 3 + ((rnd() * 4) | 0) }, () => [rnd() * W * .6, rnd() * H, W * (.15 + rnd() * .5), 1 + rnd() * 3, g[(rnd() * 3) | 0]]),
+        code: Array.from({ length: 3 + ((rnd() * 5) | 0) }, () => [rnd() * W, rnd() * H, Array.from({ length: 6 + ((rnd() * 18) | 0) }, () => GL[(rnd() * GL.length) | 0]).join('')]) };
+    });
+    const at = p => { const i = BURSTS.findIndex(([s, l]) => p >= s && p < s + l); return i < 0 ? null : { pl: plans[i], flip: (p - BURSTS[i][0]) / BURSTS[i][1] < .5 ? 1 : -.6 }; };
+    return {
+      dur: base.dur,
+      clip(p) { const b = at(p); if (!b) return base.clip(p); let s = pathOf(base.clip(clamp(p + b.pl.lag)), W, H); for (const [Y, h] of b.pl.bands) s += `M-40 ${f(Y)}H${W + 40}v${f(h)}H-40z`; return s ? `path("${s}")` : NONE; },
+      vars(p) { const b = at(p), v = base.vars ? base.vars(p) : {}; if (!b) return Object.assign({ '--w-new-t': 'none', '--w-old-t': 'none' }, v);
+        return Object.assign({}, v, { '--w-new-t': `translateX(${f(b.pl.dx[0] * b.flip)}px)`, '--w-old-t': `translateX(${f(b.pl.dx[1] * b.flip)}px)` }); },
+      draw(c, p, dt, now) {
+        const b = at(p);
+        if (!b) { base.draw && base.draw(c, p, dt, now); return; }
+        const nx = b.pl.dx[0] * b.flip, ox = b.pl.dx[1] * b.flip;
+        c.save(); c.translate(nx, 0); base.draw && base.draw(c, clamp(p + b.pl.lag), dt, now); c.restore();
+        if (ox > 0) { c.fillStyle = g[1]; c.fillRect(0, 0, ox, H); } else if (ox < 0) { c.fillStyle = g[0]; c.fillRect(W + ox, 0, -ox, H); }
+        for (const [Y, h] of b.pl.bands) { c.fillStyle = g[0]; c.fillRect(nx - 4, Y - 1, W + 8, 2); c.fillStyle = g[1]; c.fillRect(nx + 3, Y + h - 1, W, 2); }
+        c.globalAlpha = .75; for (const [sx, sy, sw, sh, col] of b.pl.slivers) { c.fillStyle = col; c.fillRect(sx, sy, sw, sh); }
+        c.globalAlpha = .7; c.fillStyle = tone.ink; c.font = `13px ${mono}`; for (const [cx, cy, t] of b.pl.code) c.fillText(t, cx, cy);
+        c.globalAlpha = 1;
+      },
+    };
+  }
+
   /* ---------- the canvas that rides in the transition ---------- */
   const style = document.createElement('style');
   style.textContent = `::view-transition-group(w-fx){animation:none;}::view-transition-old(w-fx){display:none;}::view-transition-new(w-fx){animation:none;}
@@ -350,7 +395,9 @@ html.w-switching nav,html.w-switching .fx-wrap{view-transition-name:none!importa
     const cs = getComputedStyle(root), tone = tones(to, dark);
     /* the glitch's three colours: the hero's own for Studio, the arriving world's otherwise */
     const g = to === 'studio' ? ['--g-a', '--g-b', '--g-c'].map(v => cs.getPropertyValue(v).trim() || '#2bb673') : [tone.chips[2], tone.accent, tone.chips[1]];
-    const fx = FX[name]({ x, y, r, W, H, tone, g, mono: cs.getPropertyValue('--mono').trim() || 'ui-monospace, monospace', rnd: rng(1 + Math.floor(Math.random() * 2e9)) });
+    const o = { x, y, r, W, H, tone, g, mono: cs.getPropertyValue('--mono').trim() || 'ui-monospace, monospace', rnd: rng(1 + Math.floor(Math.random() * 2e9)) };
+    let fx = FX[name](o);
+    if (mix && name !== 'glitch') fx = mixGlitch(fx, o);
     lastT = t; root.style.setProperty('--w-fx-d', (freeze != null ? 60000 : fx.dur + 120) + 'ms');
     root.style.setProperty('--w-clip', NONE);
     const c = canvas(W, H);
@@ -374,25 +421,30 @@ html.w-switching nav,html.w-switching .fx-wrap{view-transition-name:none!importa
   function bench() {
     if (!LOCAL || document.getElementById('hr-fx-bench')) return;
     const box = document.createElement('div'); box.id = 'hr-fx-bench'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Reveal to try (localhost only)');
-    box.innerHTML = '<span>Reveal</span>' + FX_NAMES.map(n => `<button type="button" data-fx="${n}" aria-pressed="${n === pick}">${n}</button>`).join('');
+    box.innerHTML = '<span>Reveal</span>' + FX_NAMES.map(n => `<button type="button" data-fx="${n}" aria-pressed="${n === pick}">${n}</button>`).join('')
+      + `<button type="button" class="mix" data-mix aria-pressed="${mix}" title="Cross the picked reveal with the glitch">+ glitch</button>`;
     const s = document.createElement('style');
     s.textContent = `#hr-fx-bench{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-wrap:wrap;gap:4px;align-items:center;max-width:min(560px,calc(100vw - 24px));
 padding:6px;border:1px solid var(--line,#ddd);border-radius:var(--r-md,10px);background:var(--panel,#fff);color:var(--ink,#161616);font:12px/1 var(--label-font,system-ui);box-shadow:var(--shadow-pop,0 8px 24px rgba(0,0,0,.12));}
 #hr-fx-bench span{padding:0 6px;opacity:.6;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;}
 #hr-fx-bench button{font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:var(--r-sm,6px);padding:7px 9px;cursor:pointer;}
 #hr-fx-bench button[aria-pressed="true"]{border-color:currentColor;}
+#hr-fx-bench .mix{border-style:dashed;border-color:currentColor;opacity:.7;}#hr-fx-bench .mix[aria-pressed="true"]{border-style:solid;opacity:1;background:var(--ink,#161616);color:var(--paper,#fff);}
 #hr-fx-bench button:focus-visible{outline:2px solid var(--focus,#2563eb);outline-offset:1px;}`;
     document.head.append(s); document.body.append(box);
     box.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-mix')) { mix = !mix; b.setAttribute('aria-pressed', String(mix)); try { sessionStorage.setItem('hr-fx-mix', mix ? '1' : '0'); } catch {} }
+      else {
       pick = b.dataset.fx; try { sessionStorage.setItem('hr-fx', pick); if (pick === 'native' || pick === 'world') sessionStorage.removeItem('hr-fx-n'); } catch {} // native starts the count again
-      box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      box.querySelectorAll('button[data-fx]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      }
       const key = Array.from(document.querySelectorAll('[data-world-random]')).find(k => { const q = k.getBoundingClientRect(); return q.bottom > 0 && q.top < innerHeight; });
       window.heyravWorlds.random(key || b);
     });
   }
 
-  if (LOCAL) window.HRFx = { use: n => { pick = n; }, names: FX_NAMES, freeze: p => { freeze = p; }, skip: () => lastT && lastT.skipTransition() };
+  if (LOCAL) window.HRFx = { use: n => { pick = n; }, mix: on => { mix = !!on; }, names: FX_NAMES, freeze: p => { freeze = p; }, skip: () => lastT && lastT.skipTransition() };
   const hook = () => { if (!window.heyravWorlds || !window.heyravWorlds.reveal) return false; window.heyravWorlds.reveal(reveal); bench(); return true; };
   if (!hook()) { const t = setInterval(() => { if (hook()) clearInterval(t); }, 100); setTimeout(() => clearInterval(t), 10000); }
 })();
