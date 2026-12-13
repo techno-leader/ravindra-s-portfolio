@@ -17,7 +17,7 @@
   const SYS = window.HR_SYS || 'https://system.heyrav.in/', V = window.HR_SYSV || '';
   const HERE = (document.currentScript && document.currentScript.src) ? new URL('.', document.currentScript.src).href : 'assets/';
   const saved = window.HR_LOOK || null;
-  document.documentElement.dataset.wSound = 'off'; // a world's sound waits until a visitor asks for it
+  document.documentElement.dataset.sndDefault = 'on'; // sound and each world's music start on; a visitor's off is kept
   const idle = fn => (window.requestIdleCallback || (f => setTimeout(f, 300)))(fn, { timeout: 2500 });
   const css = (href, id) => new Promise(res => {
     if (document.getElementById(id)) return res();
@@ -60,14 +60,20 @@
   ]).then(start));
 
   /* ---- interface sound: the design system's sound-ui, in each world's voice ----
-     The speaker in the nav turns it on for the device (hr-sound, off by default); until then
-     nothing past sound-ui.js loads. Worlds with no voice of their own (Studio, Paper Pixel,
+     On by default: the speaker in the nav turns it off for the device (hr-sound '0'), and
+     while it is off nothing past sound-ui.js loads. Browsers hold any sound until the first
+     click or key, so the first press is what wakes it. Worlds with no voice of their own (Studio, Paper Pixel,
      the light looks) speak Core. The R switch and the theme are heard here, since the site's
      buttons are its own; everything else is heard through the events components already make. */
   const ROOT = document.documentElement;
   let sndP = null;
   const sound = () => sndP || (sndP = js(SYS + 'js/sound-ui.js' + V).catch(() => { sndP = null; }));
   idle(sound);
+  // the speaker shows its state before sound-ui arrives
+  const sndOn = () => { let v = null; try { v = localStorage.getItem('hr-sound'); } catch (e) {} return v !== '0'; };
+  const sndPaint = () => document.querySelectorAll('[data-snd-toggle]').forEach(b => {
+    b.setAttribute('aria-pressed', String(sndOn())); const tt = document.getElementById(b.getAttribute('aria-describedby') || ''); if (tt) tt.textContent = sndOn() ? 'Sound on' : 'Sound off'; });
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', sndPaint) : sndPaint();
   let handled = 0, acted = -1e9;
   addEventListener('pointerdown', () => { acted = performance.now(); }, true);
   addEventListener('keydown', () => { acted = performance.now(); }, true);
