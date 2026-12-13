@@ -1,0 +1,324 @@
+/* r-fx.js - how one world gives way to the next when R is pressed.
+
+   The design system does the switch as a view transition: the old world is held as a
+   picture and the new one is revealed over it. This file draws that reveal
+   (heyravWorlds.reveal): every frame it reshapes the new world's clip (--w-clip) and
+   paints over the change on a canvas that rides along in the transition (its own
+   view-transition-name, so it stays live and on top).
+
+   Each world arrives in its own way:
+     Studio  - ink: a blot of ink spreads from the key, lobes and drops ahead of it
+     Pixel   - dither: the page flips cell by cell, a wave of coloured pixels at the front
+     Kolam   - pulli: flour dots are laid out from the key, then each opens into a diamond of
+               the lattice and the diamonds join into the new page (weave is the other try)
+     Sunken  - tide: water rises from below, swelling under the key, foam and bubbles
+     Aurora  - curtain: a curtain of light parts from the key
+   and anything else through a portal: a ragged rift with a dark, glittering rim.
+
+   Reduced motion never gets here (the system switches in one frame), and a browser
+   without view transitions switches at once. */
+(() => {
+  const root = document.documentElement;
+  const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const NATIVE = { studio: 'ink', pixel: 'dither', kolam: 'pulli', sunken: 'tide', aurora: 'curtain' };
+  const FX_NAMES = ['native', 'portal', 'ink', 'dither', 'pulli', 'weave', 'tide', 'curtain', 'circle'];
+  let pick = 'native', freeze = null, lastT = null; // freeze, lastT: localhost checks only
+  if (LOCAL) try { pick = new URLSearchParams(location.search).get('fx') || sessionStorage.getItem('hr-fx') || 'native'; } catch {}
+
+  /* ---------- small tools ---------- */
+  const TAU = Math.PI * 2;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const io = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+  const out = p => 1 - Math.pow(1 - p, 3);
+  const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+  /* a ragged edge round a circle: a sum of sines in the angle, roughly -1..1 */
+  const wobble = (rnd, k0, k1, fall) => {
+    const h = []; let n = 0;
+    for (let k = k0; k <= k1; k++) { const a = Math.pow(k, -fall); h.push([k, rnd() * TAU, rnd() * 2 - 1, a]); n += a; }
+    return (a, t = 0) => { let v = 0; for (const [k, ph, w, amp] of h) v += amp * Math.sin(k * a + ph + w * t); return v / n * 1.6; };
+  };
+  const f = v => v.toFixed(1);
+  const NONE = 'circle(0px at 0px 0px)';
+  const poly = pts => 'polygon(' + pts.map(q => f(q[0]) + 'px ' + f(q[1]) + 'px').join(',') + ')';
+  const loop = pts => 'M' + pts.map(q => f(q[0]) + ' ' + f(q[1])).join('L') + 'Z';
+  const trace = (c, pts) => { c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); };
+  const alpha = (hex, a) => { const m = /^#?(..)(..)(..)$/.exec(hex || ''); return m ? `rgba(${parseInt(m[1], 16)},${parseInt(m[2], 16)},${parseInt(m[3], 16)},${a})` : `rgba(255,255,255,${a})`; };
+  /* the arriving world's own colours, in the theme it will be seen in */
+  function tones(id, dark) {
+    const w = (window.heyravWorlds && window.heyravWorlds.get(id)) || {}, c = w.chips || ['#ffffff', '#161616', '#bbfff0'];
+    const t = (w.col && w.col[dark ? 'd' : 'l']) || {}, hex = v => /^#[0-9a-f]{6}$/i.test(v || '') ? v : null;
+    return { chips: c, ink: hex(t.ink) || (dark ? '#f2f2f2' : '#161616'), paper: hex(t.paper) || (dark ? '#111111' : '#ffffff'), accent: hex(t.accent) || c[2] };
+  }
+
+  /* ---------- the reveals: each gives { dur, clip(p), draw(c, p, dt) } ---------- */
+  const FX = {
+    /* a ragged rift from the key: the new world shows through a dark rim full of glitter */
+    portal({ x, y, r, W, H, tone, rnd }) {
+      const R1 = r * 1.42, big = wobble(rnd, 2, 7, 1), fine = wobble(rnd, 9, 46, .55), N = 220;
+      const rad = (a, p) => Math.max(0, R1 * io(p) * (1 + .17 * big(a, p * 3) + .06 * fine(a, p * 5)));
+      const pts = p => { const o = []; for (let i = 0; i < N; i++) { const a = i / N * TAU, d = rad(a, p); o.push([x + Math.cos(a) * d, y + Math.sin(a) * d]); } return o; };
+      const motes = [], cols = ['#ffffff', '#ffffff', '#fff4d6', tone.chips[2], tone.accent];
+      return {
+        dur: 1400,
+        clip: p => p <= 0 ? NONE : poly(pts(p)),
+        draw(c, p, dt) {
+          const R = R1 * io(p), P = pts(p), dim = clamp(1 - (p - .5) / .45);
+          if (dim > 0 && R > 2) { // the rim: a band of night that trails the edge and burns away
+            c.save(); trace(c, P); c.clip();
+            const g = c.createRadialGradient(x, y, R * .4, x, y, R * 1.12);
+            g.addColorStop(0, 'rgba(5,6,12,0)'); g.addColorStop(.6, `rgba(5,6,12,${.9 * dim})`); g.addColorStop(1, `rgba(5,6,12,${.97 * dim})`);
+            c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
+          }
+          c.globalCompositeOperation = 'lighter';
+          const born = p < .9 ? Math.round(Math.min(110, 18 + R * .14) * dt * 60) : 0;
+          for (let i = 0; i < born; i++) {
+            const a = rnd() * TAU, inner = rnd() < .35, d = rad(a, p) * (inner ? .55 + rnd() * .35 : .88 + rnd() * .16);
+            motes.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: Math.cos(a) * (8 + rnd() * 40), vy: Math.sin(a) * (8 + rnd() * 40), age: 0, life: .35 + rnd() * .7,
+              s: .5 + Math.pow(rnd(), 3) * 2.6, col: cols[(rnd() * cols.length) | 0], star: rnd() < .022, tw: 6 + rnd() * 14 });
+          }
+          for (let i = motes.length - 1; i >= 0; i--) {
+            const m = motes[i]; m.age += dt; if (m.age > m.life) { motes.splice(i, 1); continue; }
+            m.x += m.vx * dt; m.y += m.vy * dt;
+            const k = (1 - m.age / m.life) * (.55 + .45 * Math.sin(m.age * m.tw));
+            c.fillStyle = alpha(m.col.length === 7 ? m.col : '#ffffff', k);
+            if (m.star) { // a glint: a bright point with long thin flares
+              const L = 14 + m.s * 16;
+              for (const [dx, dy, l] of [[1, 0, L], [0, 1, L * .8]]) {
+                const g = c.createLinearGradient(m.x - dx * l, m.y - dy * l, m.x + dx * l, m.y + dy * l);
+                g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, `rgba(255,255,255,${k})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+                c.fillStyle = g; c.fillRect(m.x - dx * l - dy * .6, m.y - dy * l - dx * .6, dx * 2 * l + dy * 1.2, dy * 2 * l + dx * 1.2);
+              }
+              c.fillStyle = `rgba(255,255,255,${k})`; c.beginPath(); c.arc(m.x, m.y, m.s * 1.1, 0, TAU); c.fill();
+            } else if (m.s < 1.3) c.fillRect(m.x, m.y, m.s, m.s);
+            else { c.beginPath(); c.arc(m.x, m.y, m.s * .7, 0, TAU); c.fill(); }
+          }
+          if (p < .22) { // the spark that opens it
+            const k = 1 - p / .22, rr = 30 + 260 * p, g = c.createRadialGradient(x, y, 0, x, y, rr);
+            g.addColorStop(0, `rgba(255,255,255,${.95 * k})`); g.addColorStop(.25, `rgba(255,246,220,${.5 * k})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+            c.fillStyle = g; c.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+          }
+          c.globalCompositeOperation = 'source-over';
+        },
+      };
+    },
+
+    /* Studio: a blot of ink. Lobes run at their own pace, drops land ahead of the edge */
+    ink({ x, y, r, tone, rnd }) {
+      const R1 = r * 1.75, lobe = wobble(rnd, 2, 6, .8), finger = wobble(rnd, 7, 30, .5), pace = wobble(rnd, 1, 5, 1), N = 180;
+      const rad = (a, p) => { const sm = p * p * (3 - 2 * p), q = Math.pow(sm, Math.max(.45, 1 + .55 * pace(a))); return R1 * q * (.8 + .16 * lobe(a) + .05 * finger(a, p * 2)); };
+      const pts = p => { const o = []; for (let i = 0; i < N; i++) { const a = i / N * TAU, d = rad(a, p); o.push([x + Math.cos(a) * d, y + Math.sin(a) * d]); } return o; };
+      const drops = Array.from({ length: 14 }, () => ({ a: rnd() * TAU, k: 1.08 + rnd() * .3, at: .05 + rnd() * .45, s: 3 + rnd() * 11 }));
+      const dropPts = (d, p) => { const g = clamp((p - d.at) / .18); if (!g) return null; const c0 = rad(d.a, d.at + .12) * d.k, cx = x + Math.cos(d.a) * c0, cy = y + Math.sin(d.a) * c0, s = d.s * out(g) * (1 + p);
+        return Array.from({ length: 10 }, (_, i) => [cx + Math.cos(i / 10 * TAU) * s, cy + Math.sin(i / 10 * TAU) * s]); };
+      return {
+        dur: 1150,
+        clip: p => { if (p <= 0) return NONE; let s = loop(pts(p)); for (const d of drops) { const q = dropPts(d, p); if (q) s += loop(q); } return `path("${s}")`; },
+        draw(c, p) { // the wet rim, darker where the ink pools at its edge
+          const k = clamp(1 - (p - .7) / .3); if (!k) return;
+          const P = pts(p); trace(c, P);
+          c.lineJoin = 'round'; c.strokeStyle = alpha(tone.ink, .07 * k); c.lineWidth = 12; c.stroke();
+          c.strokeStyle = alpha(tone.ink, .2 * k); c.lineWidth = 2.2; c.stroke();
+          for (const d of drops) { const q = dropPts(d, p); if (q) { trace(c, q); c.strokeStyle = alpha(tone.ink, .25 * k); c.lineWidth = 1.5; c.stroke(); } }
+        },
+      };
+    },
+
+    /* Pixel: the page flips cell by cell outward from the key, in steps, with a wave of
+       the new world's colours at the front */
+    dither({ x, y, r, W, H, tone }) {
+      const S = 16, cols = Math.ceil(W / S), rows = Math.ceil(H / S), BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+      const thr = new Float32Array(cols * rows);
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) thr[j * cols + i] = Math.hypot((i + .5) * S - x, (j + .5) * S - y) / r * .8 + BAY[(j & 3) * 4 + (i & 3)] / 16 * .2;
+      const STEPS = 13, q = p => Math.floor(p * STEPS) / STEPS * 1.03;
+      return {
+        dur: 760,
+        clip(p) {
+          const t = q(p); if (t <= 0) return NONE; let s = '';
+          for (let j = 0; j < rows; j++) for (let i = 0; i < cols;) {
+            if (thr[j * cols + i] < t) { let k = i; while (k < cols && thr[j * cols + k] < t) k++; s += `M${i * S} ${j * S}h${(k - i) * S}v${S}h${(i - k) * S}z`; i = k; } else i++;
+          }
+          return s ? `path("${s}")` : NONE;
+        },
+        draw(c, p) {
+          const t = q(p), band = 1.4 / STEPS, pal = tone.chips;
+          for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+            const v = thr[j * cols + i]; if (v < t && v > t - band) { c.fillStyle = pal[(i * 7 + j * 13) % 3]; c.fillRect(i * S, j * S, S, S); c.fillStyle = 'rgba(20,24,61,.9)'; c.fillRect(i * S, j * S + S - 3, S, 3); }
+          }
+        },
+      };
+    },
+
+    /* Kolam: the dots come first. A lattice of pulli is laid out from the key; behind them each
+       dot opens into a diamond (the kolam's own grid, turned 45°) until the diamonds meet */
+    pulli({ x, y, r, W, H, tone }) {
+      const G = 34, cols = Math.ceil(W / G) + 1, rows = Math.ceil(H / G) + 1, dots = [];
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const px = i * G + (W % G) / 2, py = j * G + (H % G) / 2; dots.push([px, py, Math.hypot(px - x, py - y) / (r + G)]); }
+      const lay = (d, p) => clamp((p - d * .55) / .12), open = (d, p) => io(clamp((p - .14 - d * .55) / .3));
+      const flour = tone.accent;
+      return {
+        dur: 1450,
+        clip(p) {
+          if (p <= .14) return NONE; let s = '';
+          for (const [px, py, d] of dots) { const h = open(d, p) * G * 1.02; if (h < .5) continue; s += `M${f(px)} ${f(py - h)}l${f(h)} ${f(h)}l${f(-h)} ${f(h)}l${f(-h)} ${f(-h)}z`; }
+          return s ? `path("${s}")` : NONE;
+        },
+        draw(c, p) {
+          const k = clamp(1 - (p - .82) / .18); if (!k) return;
+          c.fillStyle = alpha(flour, .95 * k); c.strokeStyle = alpha(flour, .8 * k); c.lineWidth = 1.4; c.beginPath();
+          for (const [px, py, d] of dots) {
+            const l = lay(d, p), o = open(d, p); if (!l || o >= 1) continue;
+            const rr = 2.2 * out(l) * (1 - o * .6); c.moveTo(px + rr, py); c.arc(px, py, rr, 0, TAU);
+          }
+          c.fill(); c.beginPath();
+          for (const [px, py, d] of dots) { // the flour line round each opening diamond, gone once it is open
+            const o = open(d, p); if (o <= 0 || o >= .95) continue; const h = o * G * 1.02;
+            c.moveTo(px, py - h); c.lineTo(px + h, py); c.lineTo(px, py + h); c.lineTo(px - h, py); c.closePath();
+          }
+          c.stroke();
+        },
+      };
+    },
+
+    /* Kolam: the page is woven in, row by row, from either side, starting at the key's row */
+    weave({ y, W, H, tone }) {
+      const B = 30, rows = Math.ceil(H / B), span = .5;
+      const at = j => Math.abs((j + .5) * B - y) / H * .5;
+      const q = (j, p) => io(clamp((p - at(j)) / span));
+      return {
+        dur: 1300,
+        clip(p) {
+          if (p <= 0) return NONE; let s = '';
+          for (let j = 0; j < rows; j++) { const w = q(j, p) * W; if (w <= 0) continue; const x0 = j % 2 ? W - w : 0; s += `M${f(x0)} ${j * B}h${f(w)}v${B}h${f(-w)}z`; }
+          return s ? `path("${s}")` : NONE;
+        },
+        draw(c, p) {
+          for (let j = 0; j < rows; j++) {
+            const k = q(j, p); if (k <= 0 || k >= 1) continue;
+            const left = !(j % 2), lead = left ? k * W : W - k * W, cy = j * B + B / 2, tail = left ? lead - 180 : lead + 180;
+            const g = c.createLinearGradient(tail, 0, lead, 0); g.addColorStop(0, alpha(tone.accent, 0)); g.addColorStop(1, alpha(tone.accent, .95));
+            c.strokeStyle = g; c.lineWidth = 2.4; c.beginPath(); c.moveTo(tail, cy); c.lineTo(lead, cy); c.stroke();
+            c.fillStyle = alpha(tone.accent, 1); c.fillRect(lead - 1, j * B, 2, B);
+            c.fillStyle = tone.paper; c.beginPath(); c.arc(lead, cy, 3.2, 0, TAU); c.fill();
+          }
+        },
+      };
+    },
+
+    /* Sunken: the water rises from below, swelling under the key, with foam and bubbles */
+    tide({ x, W, H, rnd }) {
+      const sea = (X, p) => H + 40 - io(p) * (H + 230) + 16 * Math.sin(X / 95 + p * 7) + 9 * Math.sin(X / 41 - p * 11 + 1.3) + 5 * Math.sin(X / 19 + p * 17)
+        - 140 * Math.sin(Math.PI * Math.min(p * 1.3, 1)) * Math.exp(-Math.pow((X - x) / (W * .22), 2));
+      const line = p => { const o = []; for (let X = -12; X <= W + 12; X += 12) o.push([X, sea(X, p)]); return o; };
+      const bubbles = [];
+      return {
+        dur: 1300,
+        clip: p => p <= 0 ? NONE : poly(line(p).concat([[W + 12, H + 400], [-12, H + 400]])),
+        draw(c, p, dt) {
+          const L = line(p), k = clamp(1 - (p - .8) / .2);
+          c.beginPath(); L.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]));
+          c.strokeStyle = `rgba(255,255,255,${.28 * k})`; c.lineWidth = 7; c.stroke();
+          c.strokeStyle = `rgba(255,255,255,${.85 * k})`; c.lineWidth = 1.8; c.stroke();
+          if (p < .85) for (let i = 0; i < 5; i++) { const X = rnd() * W; bubbles.push({ x: X, y: sea(X, p) + 14 + rnd() * 120, r: 1.5 + rnd() * 4, v: 50 + rnd() * 110, age: 0, life: .5 + rnd() * .7, ph: rnd() * TAU }); }
+          c.lineWidth = 1.2;
+          for (let i = bubbles.length - 1; i >= 0; i--) {
+            const b = bubbles[i]; b.age += dt; if (b.age > b.life) { bubbles.splice(i, 1); continue; }
+            b.y -= b.v * dt; const bx = b.x + Math.sin(b.age * 9 + b.ph) * 3, a = (1 - b.age / b.life) * .7;
+            c.strokeStyle = `rgba(255,255,255,${a})`; c.beginPath(); c.arc(bx, b.y, b.r, 0, TAU); c.stroke();
+          }
+        },
+      };
+    },
+
+    /* Aurora: a curtain of light parts from the key, its two edges glowing */
+    curtain({ x, W, H, tone }) {
+      const D = p => io(p) * (Math.max(x, W - x) + 240);
+      const edge = (Y, p, side) => { const d = D(p), amp = Math.min(1, d / 140);
+        return x + side * d + amp * (34 * Math.sin(Y / 150 + side * p * 4 + (side > 0 ? 1 : 0)) + 15 * Math.sin(Y / 57 - side * p * 6 + 2)); };
+      const col = (Y0, side, p) => { const o = []; for (let Y = -20; Y <= H + 20; Y += 16) o.push([Math.max(side < 0 ? -1e4 : x, Math.min(side < 0 ? x : 1e4, edge(Y, p, side))), Y]); return o; };
+      const lights = [tone.chips[1], tone.chips[2], '#8ff7ff'];
+      return {
+        dur: 1400,
+        clip: p => p <= 0 ? NONE : poly(col(0, 1, p).concat(col(0, -1, p).reverse())),
+        draw(c, p, dt, now) {
+          const k = clamp(1 - (p - .78) / .22); if (!k) return;
+          c.globalCompositeOperation = 'lighter';
+          for (const side of [-1, 1]) {
+            const L = col(0, side, p), g = c.createLinearGradient(0, 0, 0, H);
+            g.addColorStop(0, alpha(lights[2], 1)); g.addColorStop(.45, alpha(lights[0], 1)); g.addColorStop(1, alpha(lights[1], 1));
+            c.strokeStyle = g;
+            for (const [w, a] of [[34, .1], [12, .22], [3, .85]]) { c.globalAlpha = a * k; c.lineWidth = w; c.beginPath(); L.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.stroke(); }
+            for (let n = 1; n <= 6; n++) { // rays that shimmer just outside the edge
+              c.globalAlpha = k * .1 * (.5 + .5 * Math.sin(now / 90 + n * 1.7)); c.lineWidth = 2 + n;
+              c.beginPath(); L.forEach((q, i) => { const X = q[0] + side * n * 9; i ? c.lineTo(X, q[1]) : c.moveTo(X, q[1]); }); c.stroke();
+            }
+          }
+          c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+        },
+      };
+    },
+  };
+
+  /* ---------- the canvas that rides in the transition ---------- */
+  const style = document.createElement('style');
+  style.textContent = `::view-transition-group(w-fx){animation:none;}::view-transition-old(w-fx){display:none;}::view-transition-new(w-fx){animation:none;}
+html.w-switching nav,html.w-switching .fx-wrap{view-transition-name:none!important;}
+#w-fx-canvas{position:fixed;left:0;top:0;pointer-events:none;z-index:2147483647;view-transition-name:w-fx;}`;
+  document.head.append(style);
+  let cv = null;
+  function canvas(W, H) {
+    if (!cv) { cv = document.createElement('canvas'); cv.id = 'w-fx-canvas'; cv.setAttribute('aria-hidden', 'true'); }
+    const d = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(W * d); cv.height = Math.round(H * d); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    document.body.append(cv);
+    const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); return c;
+  }
+
+  function reveal({ t, x, y, r, to }) {
+    const name = pick === 'native' ? (NATIVE[to] || 'portal') : pick;
+    if (!FX[name]) return false; // 'circle': the system's own reveal
+    const W = innerWidth, H = innerHeight, dark = root.dataset.theme === 'dark';
+    const fx = FX[name]({ x, y, r, W, H, tone: tones(to, dark), rnd: rng(1 + Math.floor(Math.random() * 2e9)) });
+    lastT = t; root.style.setProperty('--w-fx-d', (freeze != null ? 60000 : fx.dur + 120) + 'ms');
+    root.style.setProperty('--w-clip', NONE);
+    const c = canvas(W, H);
+    let raf = 0, t0 = 0, last = 0, on = true;
+    const end = () => { if (!on) return; on = false; cancelAnimationFrame(raf); cv && cv.remove(); root.style.removeProperty('--w-clip'); root.style.removeProperty('--w-fx-d'); };
+    const frame = now => {
+      if (!on) return;
+      if (!t0) t0 = now;
+      const p = Math.min(freeze != null ? freeze : 1, clamp((now - t0) / fx.dur)), dt = last ? Math.min(.05, (now - last) / 1000) : 1 / 60; last = now;
+      root.style.setProperty('--w-clip', fx.clip(p));
+      c.clearRect(0, 0, W, H); fx.draw && fx.draw(c, p, dt, now);
+      if (p < 1 || freeze != null) raf = requestAnimationFrame(frame); else c.clearRect(0, 0, W, H);
+    };
+    t.ready.then(() => { raf = requestAnimationFrame(frame); }, end);
+    t.finished.catch(() => {}).finally(end);
+    return true;
+  }
+
+  /* ---------- on localhost: try each reveal on the real site ---------- */
+  function bench() {
+    if (!LOCAL || document.getElementById('hr-fx-bench')) return;
+    const box = document.createElement('div'); box.id = 'hr-fx-bench'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Reveal to try (localhost only)');
+    box.innerHTML = '<span>Reveal</span>' + FX_NAMES.map(n => `<button type="button" data-fx="${n}" aria-pressed="${n === pick}">${n}</button>`).join('');
+    const s = document.createElement('style');
+    s.textContent = `#hr-fx-bench{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-wrap:wrap;gap:4px;align-items:center;max-width:min(560px,calc(100vw - 24px));
+padding:6px;border:1px solid var(--line,#ddd);border-radius:var(--r-md,10px);background:var(--panel,#fff);color:var(--ink,#161616);font:12px/1 var(--label-font,system-ui);box-shadow:var(--shadow-pop,0 8px 24px rgba(0,0,0,.12));}
+#hr-fx-bench span{padding:0 6px;opacity:.6;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;}
+#hr-fx-bench button{font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:var(--r-sm,6px);padding:7px 9px;cursor:pointer;}
+#hr-fx-bench button[aria-pressed="true"]{border-color:currentColor;}
+#hr-fx-bench button:focus-visible{outline:2px solid var(--focus,#2563eb);outline-offset:1px;}`;
+    document.head.append(s); document.body.append(box);
+    box.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      pick = b.dataset.fx; try { sessionStorage.setItem('hr-fx', pick); } catch {}
+      box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      const key = Array.from(document.querySelectorAll('[data-world-random]')).find(k => { const q = k.getBoundingClientRect(); return q.bottom > 0 && q.top < innerHeight; });
+      window.heyravWorlds.random(key || b);
+    });
+  }
+
+  if (LOCAL) window.HRFx = { use: n => { pick = n; }, names: FX_NAMES, freeze: p => { freeze = p; }, skip: () => lastT && lastT.skipTransition() };
+  const hook = () => { if (!window.heyravWorlds || !window.heyravWorlds.reveal) return false; window.heyravWorlds.reveal(reveal); bench(); return true; };
+  if (!hook()) { const t = setInterval(() => { if (hook()) clearInterval(t); }, 100); setTimeout(() => clearInterval(t), 10000); }
+})();
