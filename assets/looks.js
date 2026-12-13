@@ -59,6 +59,32 @@
     js(SYS + 'js/keycap.js' + V),
   ]).then(start));
 
+  /* ---- interface sound: the design system's sound-ui, in each world's voice ----
+     The speaker in the nav turns it on for the device (hr-sound, off by default); until then
+     nothing past sound-ui.js loads. Worlds with no voice of their own (Studio, Paper Pixel,
+     the light looks) speak Core. The R switch and the theme are heard here, since the site's
+     buttons are its own; everything else is heard through the events components already make. */
+  const ROOT = document.documentElement;
+  let sndP = null;
+  const sound = () => sndP || (sndP = js(SYS + 'js/sound-ui.js' + V).catch(() => { sndP = null; }));
+  idle(sound);
+  let handled = 0, acted = -1e9;
+  addEventListener('pointerdown', () => { acted = performance.now(); }, true);
+  addEventListener('keydown', () => { acted = performance.now(); }, true);
+  const byHand = () => performance.now() - acted < 2500;
+  // a press on the speaker before sound-ui has arrived is held, then handed over
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-snd-toggle]');
+    if (!b || window.HRSoundUI || handled) return;
+    e.stopImmediatePropagation(); handled = 1;
+    sound().then(() => { handled = 0; b.click(); });
+  }, true);
+  const cue = (id, o) => window.HRSoundUI && HRSoundUI.cue(id, o);
+  addEventListener('lookchange', e => { if (byHand()) cue('world', { world: (e.detail && e.detail.world) || ROOT.dataset.world || 'studio' }); });
+  // the theme changes inside a view transition, after the click: heard when it lands
+  let theme = ROOT.dataset.theme;
+  new MutationObserver(() => { const t = ROOT.dataset.theme; if (t !== theme) { theme = t; if (byHand()) cue(t === 'dark' ? 'dark' : 'light'); } }).observe(ROOT, { attributes: true, attributeFilter: ['data-theme'] });
+
   /* ---- skins: the site's own sections made natively for a world ----
      assets/worlds/<id>.css + .js. The css is also linked from the head when a page opens
      already in that world, so nothing shows in Studio first; the js registers HR_SKINS[id].

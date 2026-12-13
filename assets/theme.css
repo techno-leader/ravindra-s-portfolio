@@ -61,3 +61,11 @@ html.th-switching::view-transition-old(root){animation:none;}
 html.th-switching::view-transition-new(root){animation:th-reveal 600ms cubic-bezier(.65,0,.15,1) both;mix-blend-mode:normal;}
 html.th-switching *,html.th-switching *::before,html.th-switching *::after{transition:none !important;}
 @keyframes th-reveal{from{clip-path:circle(0 at var(--thx,100%) var(--thy,0));}to{clip-path:circle(var(--thr,150vmax) at var(--thx,100%) var(--thy,0));}}
+
+/* ---- the speaker beside it: the design system's interface sound, off until a visitor turns it on.
+   Same button, same tooltip; the icon shows the state you are in ---- */
+.snd-tip{margin-right:-22px;}
+.snd-tip .snd-t{margin-right:0;}
+.snd-t .snd-on{opacity:0;transform:scale(.6);}
+.snd-t[aria-pressed="true"] .snd-off{opacity:0;transform:scale(.6);}
+.snd-t[aria-pressed="true"] .snd-on{opacity:1;transform:none;}
