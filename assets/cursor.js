@@ -1,8 +1,8 @@
 /* cursor.js - the pointer, with a little weight to it.
 
    An arrow in the page's own ink, edged in its paper, rides a spring behind the
-   real pointer and turns to point where it is going; when the hand rests it eases
-   back upright. Over anything you can press it stands up, grows a touch and takes
+   real pointer and turns to point where it is going, and keeps that heading when the
+   hand rests. Over anything you can press it grows a touch and takes
    the accent; a press squeezes it.
 
    It turns in every world. A world with a pointer of its own lends it: in Pixel the
@@ -76,7 +76,7 @@
   }
 
   /* the spring: position follows on a short exponential; heading follows the travel */
-  let tx = -100, ty = -100, x = tx, y = ty, vx = 0, vy = 0, ang = 0, aim = 0, still = 0, last = 0, raf = 0, seen = false, lastMove = 0;
+  let tx = -100, ty = -100, x = tx, y = ty, vx = 0, vy = 0, ang = 0, aim = 0, last = 0, raf = 0, seen = false, lastMove = 0;
   const TAU = 0.045;          // seconds for the arrow to close most of the gap
   const AXIS = -116;          // the way the drawn arrow points (body to tip), in degrees from +x
   const frame = t => {
@@ -85,8 +85,7 @@
     const nx = x + (tx - x) * k, ny = y + (ty - y) * k;
     vx = (nx - x) / dt; vy = (ny - y) / dt; x = nx; y = ny;
     const speed = Math.hypot(vx, vy);
-    if (speed > 260 && !el.classList.contains('over')) { aim = Math.atan2(vy, vx) * 180 / Math.PI - AXIS; still = 0; }
-    else if ((still += dt) > 0.35) aim = 0;   // resting, or over something to press: back upright
+    if (speed > 260) aim = Math.atan2(vy, vx) * 180 / Math.PI - AXIS;   // at rest it keeps the way it last went
     // turn the short way round
     let d = ((aim - ang) % 360 + 540) % 360 - 180;
     ang += d * (1 - Math.exp(-dt / 0.09));

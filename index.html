@@ -764,13 +764,6 @@ window.HR_LOOK=l;})();</script>
   .af-photo img{position:absolute;display:block;max-width:none;will-change:transform;user-select:none;}
   /* forced: the worlds style the frame's picture (.about-frame img); the photo's layers are not it */
   :root .about-frame .af-photo img{border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;filter:none!important;corner-shape:round!important;}
-  /* day: the sketch as drawn, pencil on paper; the person stays the photograph */
-  .af-photo{transition:background-color .4s ease;}
-  :root:not([data-theme="dark"]) .about-frame .af-photo{background:#efeeeb;}
-  :root:not([data-theme="dark"]) .about-frame .af-photo img.af-inv{filter:invert(1) sepia(.08)!important;}
-  /* and the person as a day print: shadows opened up, the same warm paper */
-  :root:not([data-theme="dark"]) .about-frame .af-photo img.af-me{filter:brightness(1.16) contrast(.84) sepia(.12)!important;}
-  .about-frame .af-photo img:is(.af-inv,.af-me){transition:filter .4s ease;}
   .af-tiles{position:absolute;inset:0;width:100%;height:100%;}
   .af-stage.still .af-photo{animation:af-in .35s ease both;}
   @keyframes af-in{from{opacity:0;}}
@@ -2550,8 +2543,8 @@ tiles.forEach(t => {
 </script>
 <script src="assets/case-fx.js?v=bfd92d8ae8"></script>
 <script src="assets/theme.js?v=a8e31108d1" defer></script>
-<script src="assets/cursor.js?v=93d1d08bba" defer></script>
-<script src="assets/about-reveal.js?v=dd8b19670b" defer></script>
-<script src="assets/looks.js?v=bc9c703107" defer></script>
+<script src="assets/cursor.js?v=03b984590f" defer></script>
+<script src="assets/about-reveal.js?v=ec61e41f72" defer></script>
+<script src="assets/looks.js?v=3fee9f5a2c" defer></script>
 </body>
 </html>

@@ -17,7 +17,7 @@
   const fig = document.querySelector('.about-frame'); if (!fig) return;
   const img = fig.querySelector('img'); if (!img) return;
   const HERE = document.currentScript ? new URL('.', document.currentScript.src).href : 'assets/';
-  const calm = matchMedia('(prefers-reduced-motion: reduce)'), fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
   // the layers, back to front, each its own piece with its own way of moving:
   // id, box on a 1200 square, depth (how far it follows the pointer; 0 the far wall),
   // its lean (x and y weights on that follow), how it floats (amplitude in widths, seconds, phase),
@@ -50,7 +50,6 @@
     const im = new Image(); im.decoding = 'async'; im.alt = ''; im.draggable = false;
     im.src = HERE + 'about/me/' + id + '.webp' + V;
     Object.assign(im.style, { left: x / SIZE * 100 + '%', top: y / SIZE * 100 + '%', width: w / SIZE * 100 + '%', height: h / SIZE * 100 + '%' });
-    im.className = id === 'me' ? 'af-me' : 'af-inv';   // the room and the slabs are a sketch: pencil on paper by day, light on dark by night
     photo.append(im); els.push(Object.assign({ im }, L));
     return im.decode ? im.decode().catch(() => {}) : new Promise(r => { im.onload = im.onerror = r; });
   })));
@@ -75,7 +74,7 @@
   /* ---- state ---- */
   let hover = false, open = false, t0 = 0, ox = .5, oy = .5;   // where the last press landed, 0..1
   let px = .5, py = .5, tx = .5, ty = .5;                      // the pointer over the picture, eased
-  let play = 0, raf = 0, last = 0, active = false, falling = false;
+  let play = 0, hv = 0, raf = 0, last = 0, active = false, falling = false;
   const R = .3;                                                // the lift's reach, in widths
 
   function wake() {
@@ -87,9 +86,8 @@
   function frame(t) {
     const dt = Math.min(.05, (t - (last || t)) / 1000) || .016; last = t;
     const k = 1 - Math.exp(-dt / .085);
-    // the pointer: on a touch screen, a slow drift stands in for it while the photo is out
-    if (open && !hover && !fine.matches) { const s = t / 1000; tx = .5 + Math.sin(s * .55) * .32; ty = .5 + Math.cos(s * .41) * .26; }
-    else if (!hover) { tx = .5; ty = .5; }
+    if (!hover) { tx = .5; ty = .5; }
+    hv += ((hover ? 1 : 0) - hv) * (1 - Math.exp(-dt / .4));   // the pieces float only under the hand
     px += (tx - px) * (1 - Math.exp(-dt / .12)); py += (ty - py) * (1 - Math.exp(-dt / .12));
     // the tiles
     const since = (t - t0) / 1000; if (falling && since > 2) falling = false;
@@ -111,7 +109,7 @@
     const want = open ? 1 : 0; play += (want - play) * (1 - Math.exp(-dt / (open ? .5 : .3)));
     parallax(t);
     stage.classList.toggle('shown', any || open);
-    const rest = !moving && !hover && !falling && Math.abs(px - tx) < .001 && Math.abs(py - ty) < .001 && Math.abs(play - want) < .002 && !(open && inView);   // open and on screen, the pieces keep floating
+    const rest = !moving && !hover && !falling && Math.abs(px - tx) < .001 && Math.abs(py - ty) < .001 && Math.abs(play - want) < .002 && hv < .002;
     if (!any && !open && !moving && !hover && !falling) { raf = 0; sleep(); return; }
     raf = rest ? 0 : requestAnimationFrame(frame);
   }
@@ -150,10 +148,10 @@
     photo.style.transform = `scale(${zoom.toFixed(4)})`;
     for (const e of els) {
       const m = e.d - .3;                                      // the far wall drifts against the pointer, the near pieces with it
-      const ph = sec * 2 * Math.PI / e.float[1] + e.float[2], fl = e.float[0] * W;   // the pieces float on their own, whenever the photo shows
+      const ph = sec * 2 * Math.PI / e.float[1] + e.float[2], fl = e.float[0] * W * hv;   // the pieces float only while the hand is over them
       const x = -dx * m * A * e.lean[0] + e.from[0] * W * q + Math.sin(ph) * fl;
       const y = -dy * m * A * e.lean[1] + e.from[1] * W * q + Math.cos(ph * .83) * fl;
-      const z = 1 + e.d * .025 * q, r = dx * e.turn + Math.sin(ph * .7) * e.turn * .6;
+      const z = 1 + e.d * .025 * q, r = dx * e.turn + Math.sin(ph * .7) * e.turn * .6 * hv;
       e.im.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${r.toFixed(3)}deg) scale(${z.toFixed(4)})`;
     }
   }

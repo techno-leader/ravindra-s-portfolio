@@ -86,7 +86,7 @@
     sound().then(() => { handled = 0; b.click(); });
   }, true);
   const cue = (id, o) => window.HRSoundUI && HRSoundUI.cue(id, o);
-  addEventListener('lookchange', e => { if (byHand()) cue('world', { world: (e.detail && e.detail.world) || ROOT.dataset.world || 'studio' }); });
+  // the R switch is silent: the new world's own sound is the answer
   // the theme changes inside a view transition, after the click: heard when it lands
   let theme = ROOT.dataset.theme;
   new MutationObserver(() => { const t = ROOT.dataset.theme; if (t !== theme) { theme = t; if (byHand()) cue(t === 'dark' ? 'dark' : 'light'); } }).observe(ROOT, { attributes: true, attributeFilter: ['data-theme'] });
