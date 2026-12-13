@@ -15,7 +15,8 @@
      Aurora  - curtain: a curtain of light parts from the key
    and anything else through a portal: a ragged rift with a dark, glittering rim.
 
-   The first switches of a visit glitch, the way the hero's word does: the page tears into
+   The first switches of a visit lay pulli (Kolam's dots, opening into the lattice) in the
+   arriving world's colours. The glitch below is the hero word's, kept to compare: the page tears into
    bands of the new world, the two worlds jolt apart in steps, colour fringes run along the
    tears and code flickers through, in the arriving world's colours (Studio's are the hero's
    own --g-a/b/c). The per-world reveals above are the 'world' set, kept to compare.
@@ -57,6 +58,9 @@
   const loop = pts => 'M' + pts.map(q => f(q[0]) + ' ' + f(q[1])).join('L') + 'Z';
   const trace = (c, pts) => { c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); };
   const alpha = (hex, a) => { const m = /^#?(..)(..)(..)$/.exec(hex || ''); return m ? `rgba(${parseInt(m[1], 16)},${parseInt(m[2], 16)},${parseInt(m[3], 16)},${a})` : `rgba(255,255,255,${a})`; };
+  /* WCAG contrast of two #rrggbb colours (1 if either is not one) */
+  const lum = h => { const m = /^#?(..)(..)(..)$/.exec(h || ''); if (!m) return null; return [1, 2, 3].map(i => { const v = parseInt(m[i], 16) / 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0); };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); if (x == null || y == null) return 1; return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   /* the arriving world's own colours, in the theme it will be seen in */
   function tones(id, dark) {
     const w = (window.heyravWorlds && window.heyravWorlds.get(id)) || {}, c = w.chips || ['#ffffff', '#161616', '#bbfff0'];
@@ -257,15 +261,25 @@
 
     /* Kolam: the dots come first. A lattice of pulli is laid out from the key; behind them each
        dot opens into a diamond (the kolam's own grid, turned 45°) until the diamonds meet */
-    pulli({ x, y, r, W, H, tone }) {
+    pulli({ x, y, r, W, H, tone, rnd, under }) {
+      /* when each dot is reached: its distance from the key, bent by a mix of sines (two round
+         the key, one across the page) so the front undulates, then eased in, so the wave leaves
+         the key slowly and gathers pace as it spreads */
       const G = 34, cols = Math.ceil(W / G) + 1, rows = Math.ceil(H / G) + 1, dots = [];
-      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const px = i * G + (W % G) / 2, py = j * G + (H % G) / 2; dots.push([px, py, Math.hypot(px - x, py - y) / (r + G)]); }
-      const lay = (d, p) => clamp((p - d * .55) / .12), open = (d, p) => io(clamp((p - .14 - d * .55) / .3));
-      const flour = tone.accent;
+      const ph = [rnd() * TAU, rnd() * TAU, rnd() * TAU], A = .12;
+      const reach = (px, py) => {
+        const d = Math.hypot(px - x, py - y) / (r + G), a = Math.atan2(py - y, px - x);
+        const w = .5 * Math.sin(3 * a + d * 7 + ph[0]) + .3 * Math.sin(5 * a - d * 11 + ph[1]) + .2 * Math.sin(px / W * 9 + py / H * 6 + ph[2]);
+        const b = clamp(d * (1 - A) + A * (.5 + .5 * w) * Math.min(1, d * 4));   // no bend at the key itself
+        return Math.acos(1 - b) / (Math.PI / 2);                                  // inverse of ease-in sine
+      };
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const px = i * G + (W % G) / 2, py = j * G + (H % G) / 2; dots.push([px, py, reach(px, py)]); }
+      const lay = (d, p) => clamp((p - d * .6) / .12), open = (d, p) => io(clamp((p - .12 - d * .6) / .28));
+      const flour = contrast(tone.accent, under) >= 2.2 ? tone.accent : contrast(tone.ink, under) >= 2.2 ? tone.ink : tone.paper; // dots that show on the page they are laid over
       return {
-        dur: 1450,
+        dur: 1500,
         clip(p) {
-          if (p <= .14) return NONE; let s = '';
+          if (p <= .12) return NONE; let s = '';
           for (const [px, py, d] of dots) { const h = open(d, p) * G * 1.02; if (h < .5) continue; s += `M${f(px)} ${f(py - h)}l${f(h)} ${f(h)}l${f(-h)} ${f(h)}l${f(-h)} ${f(-h)}z`; }
           return s ? `path("${s}")` : NONE;
         },
@@ -424,13 +438,14 @@ html.w-switching nav,html.w-switching .fx-wrap{view-transition-name:none!importa
 
   function reveal({ t, x, y, r, to }) {
     let n = 0; try { n = +(sessionStorage.getItem('hr-fx-n') || 0) + 1; sessionStorage.setItem('hr-fx-n', n); } catch {}
-    const name = pick === 'native' ? (n > FULL ? 'pulse' : 'glitch') : pick === 'world' ? (n > FULL ? 'pulse' : NATIVE[to] || 'portal') : pick;
+    const name = pick === 'native' ? (n > FULL ? 'pulse' : 'pulli') : pick === 'world' ? (n > FULL ? 'pulse' : NATIVE[to] || 'portal') : pick;
     if (!FX[name]) return false; // 'circle': the system's own reveal
     const W = innerWidth, H = innerHeight, dark = root.dataset.theme === 'dark';
     const cs = getComputedStyle(root), tone = tones(to, dark);
     /* the glitch's three colours: the hero's own for Studio, the arriving world's otherwise */
     const g = to === 'studio' ? ['--g-a', '--g-b', '--g-c'].map(v => cs.getPropertyValue(v).trim() || '#2bb673') : [tone.chips[2], tone.accent, tone.chips[1]];
-    const o = { x, y, r, W, H, tone, g, mono: cs.getPropertyValue('--mono').trim() || 'ui-monospace, monospace', rnd: rng(1 + Math.floor(Math.random() * 2e9)) };
+    const under = (() => { const v = cs.getPropertyValue('--paper').trim(); return /^#[0-9a-f]{6}$/i.test(v) ? v : (dark ? '#111111' : '#ffffff'); })(); // the page the switch starts from
+    const o = { x, y, r, W, H, tone, g, under, mono: cs.getPropertyValue('--mono').trim() || 'ui-monospace, monospace', rnd: rng(1 + Math.floor(Math.random() * 2e9)) };
     let fx = FX[name](o);
     if (mix && name !== 'glitch') fx = mixGlitch(fx, o, name === 'dither' ? 4 : 0);
     lastT = t; root.style.setProperty('--w-fx-d', (freeze != null ? 60000 : fx.dur + 120) + 'ms');
