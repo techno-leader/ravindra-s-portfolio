@@ -18,7 +18,7 @@
     /* ---------- the closing grid: each picture fitted to its own shape ---------- */
     const fitted = new Set();
     function fit(img) {
-      if (!img.naturalWidth) return;
+      if (!img.naturalWidth || doc.documentElement.dataset.world !== 'aurora') return; // a lazy image can finish loading after the world has gone
       const box = img.parentElement.getBoundingClientRect(), cs = getComputedStyle(img.parentElement);
       const pw = box.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), ph = box.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       if (pw < 4 || ph < 4) return;
