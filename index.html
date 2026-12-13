@@ -810,10 +810,13 @@ window.HR_LOOK=l;})();</script>
      around all fifteen tiles. Measured: 0 pixels that were pure paper change
      when the grain is on. Background image is emitted from JS (see FILM). */
   .tile::after{
-    content:"";position:absolute;inset:calc(var(--gap) / 2);pointer-events:none;
+    content:"";position:absolute;pointer-events:none;
+    /* on the picture only: --lx/--ly are the letterbox, measured in buildGrid. Overlay keeps
+       pure white paper white, but lifts any other paper (dark, a world's) into a grey plate */
+    inset:calc(var(--gap) / 2 + var(--ly,0px)) calc(var(--gap) / 2 + var(--lx,0px));
     mix-blend-mode:overlay;opacity:1;transition:opacity .45s ease;
   }
-  .tile.lit::after,.tile.hint::after{opacity:0;}
+  .tile.lit::after,.tile.hint::after,.tile:not(.fit)::after{opacity:0;}
 
   /* The void holds the contact pitch at rest and the group's line on hover, the
      two stacked in one grid cell so they cross-fade in place. Padded to the
@@ -2260,6 +2263,22 @@ document.head.insertAdjacentHTML('beforeend',
 const now   = sec.querySelector('.now');
 const field = sec.querySelector('.field');
 const tiles = [...sec.querySelectorAll('.tile')];
+
+/* Grain on the picture, not the tile: each contain-fitted asset is letterboxed, and the
+   grain waits for this measure (.fit) so it never shows as a box while images load. */
+const fitGrain = t => {
+  const im = t.querySelector('img'), nw = im.naturalWidth, nh = im.naturalHeight, bw = im.clientWidth, bh = im.clientHeight;
+  if (!nw || !nh || !bw || !bh) return;
+  const k = Math.min(bw / nw, bh / nh);
+  t.style.setProperty('--lx', ((bw - nw * k) / 2).toFixed(1) + 'px');
+  t.style.setProperty('--ly', ((bh - nh * k) / 2).toFixed(1) + 'px');
+  t.classList.add('fit');
+};
+const fitRO = new ResizeObserver(es => es.forEach(e => fitGrain(e.target.closest('.tile'))));
+tiles.forEach(t => {
+  const im = t.querySelector('img'); fitRO.observe(im);
+  if (im.complete) fitGrain(t); else im.addEventListener('load', () => fitGrain(t), { once: true });
+});
 
 let held = null;   /* the group a tap has latched, null when nothing is latched */
 
