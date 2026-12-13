@@ -192,7 +192,6 @@
         for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + TAU / 16; p.dot(C[0] + Math.cos(a) * (r1 + 10) * Z, C[1] + Math.sin(a) * (r1 + 10) * Z, 2.4 * Z, ink); }
         [-1, 1].forEach(sd => {
           const a = X(480 + sd * (r1 + 18), 160), b = X(480 + sd * (far - 10), 160); M.grain(p, a[0], a[1], b[0], b[1], 12, ink, 1.4 * Z);
-          run(p, `M${pt(a)}L${pt(b)}`, 3.2 * Z);   // the brief travels out along the vine to every market
           [70, 250, 70].forEach((y, k) => {
             const q = X(480 + sd * (near + (far - near) * k / 2), y), shape = (sd < 0 ? ['diamond', 'plus', 'octagon'] : ['star', 'stepped', 'cross'])[k];
             part(p, 'variant', () => A.piece(p, A.gen({ shape, n: shape === 'star' || shape === 'stepped' ? 7 : 5, sym: 'C4', density: .3, seed: 141 + k + (sd > 0 ? 3 : 0), rings: false }), q[0], q[1], 96 * Z, { color: ink, lw: 1.5 * Z, dotR: 1.1 * Z, food: o.food }), { i: k, c: q });
