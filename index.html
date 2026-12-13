@@ -801,6 +801,9 @@ window.HR_LOOK=l;})();</script>
      grade comes off with the grayscale: it exists to reconcile ten greys, and
      the images in colour are already the artist's own grade. */
   .tile.lit img,.tile.hint img{filter:none;}
+  /* once measured, the picture is its own size (no letterbox) and its corners are continuous
+     like iOS's: a 60%-smoothed curve, radius --r-lg or 22% of the short side, drawn per size as --pic-clip in buildGrid */
+  .tile.fit img{width:var(--pw);height:var(--ph);margin:var(--ly) var(--lx);clip-path:var(--pic-clip,none);}
   .tile:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;z-index:3;}
 
   /* Film grain, rest state only. Overlay blend, deliberately: overlay against a
@@ -813,7 +816,8 @@ window.HR_LOOK=l;})();</script>
     content:"";position:absolute;pointer-events:none;
     /* on the picture only: --lx/--ly are the letterbox, measured in buildGrid. Overlay keeps
        pure white paper white, but lifts any other paper (dark, a world's) into a grey plate */
-    inset:calc(var(--gap) / 2 + var(--ly,0px)) calc(var(--gap) / 2 + var(--lx,0px));
+    left:calc(var(--gap) / 2 + var(--lx,0px));top:calc(var(--gap) / 2 + var(--ly,0px));
+    width:var(--pw,0px);height:var(--ph,0px);clip-path:var(--pic-clip,none);
     mix-blend-mode:overlay;opacity:1;transition:opacity .45s ease;
   }
   .tile.lit::after,.tile.hint::after,.tile:not(.fit)::after{opacity:0;}
@@ -1019,7 +1023,7 @@ window.HR_LOOK=l;})();</script>
 <!-- owner-only copy editor: loads only on a device that has unlocked it, or with #edit -->
 <script>(function(){try{if(localStorage.getItem('hr-edit')||/(^|[#&?])edit($|[&=])/.test(location.hash+location.search)){var E=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8125/':'https://system.heyrav.in/';window.HR_EDIT={repo:'ravindra-s-portfolio',site:'heyrav.in',scope:'#hero, main',src:'index.html',slug:'index',root:'/',css:E+'heyrav.css'};var s=document.createElement('script');s.src=E+'js/edit.bundle.js'+(E.indexOf('localhost')>0?'?t='+Date.now():'');document.head.appendChild(s)}}catch(e){}})();</script>
 <!-- the look's world, after the page's own styles so its tokens win -->
-<script>(function(){var l=window.HR_LOOK;if(l&&l.world&&l.world!=='studio'){document.write('<link rel="stylesheet" crossorigin="anonymous" id="hr-worlds-css" href="'+window.HR_SYS+'worlds.css'+window.HR_SYSV+'">');if(['sunken','kolam','aurora','pixel'].indexOf(l.world)>-1)document.write('<link rel="stylesheet" id="hr-skin-'+l.world+'" href="/assets/worlds/'+l.world+'.css'+(window.HR_SYSV||'?v=7b4d40ba41')+'">');}})();</script>
+<script>(function(){var l=window.HR_LOOK;if(l&&l.world&&l.world!=='studio'){document.write('<link rel="stylesheet" crossorigin="anonymous" id="hr-worlds-css" href="'+window.HR_SYS+'worlds.css'+window.HR_SYSV+'">');if(['sunken','kolam','aurora','pixel'].indexOf(l.world)>-1)document.write('<link rel="stylesheet" id="hr-skin-'+l.world+'" href="/assets/worlds/'+l.world+'.css'+(window.HR_SYSV||'?v=a36e6ca9e2')+'">');}})();</script>
 </head>
 <body>
 
@@ -2264,21 +2268,40 @@ const now   = sec.querySelector('.now');
 const field = sec.querySelector('.field');
 const tiles = [...sec.querySelectorAll('.tile')];
 
-/* Grain on the picture, not the tile: each contain-fitted asset is letterboxed, and the
-   grain waits for this measure (.fit) so it never shows as a box while images load. */
-const fitGrain = t => {
-  const im = t.querySelector('img'), nw = im.naturalWidth, nh = im.naturalHeight, bw = im.clientWidth, bh = im.clientHeight;
-  if (!nw || !nh || !bw || !bh) return;
-  const k = Math.min(bw / nw, bh / nh);
-  t.style.setProperty('--lx', ((bw - nw * k) / 2).toFixed(1) + 'px');
-  t.style.setProperty('--ly', ((bh - nh * k) / 2).toFixed(1) + 'px');
+/* Each picture is measured against its tile and sized to itself (contain, without the
+   letterbox), so the grain and the rounded corners sit on the picture, never on a box
+   around it. The grain waits for the measure (.fit), so it never flashes as a plate. */
+const squircle = (w, h, r, sm = .6) => {
+  /* iOS-style continuous corner: a circular arc eased in by two cubic curves (Figma's
+     corner smoothing, 60% being iOS); r is clamped so short sides stay smooth */
+  const R = Math.min(r, w / 2, h / 2), f = n => +n.toFixed(2);
+  if (R <= 0) return `path('M0 0H${f(w)}V${f(h)}H0Z')`;
+  const budget = Math.min(w, h) / 2, k = Math.min(sm, budget / R - 1), p = Math.min((1 + sm) * R, budget);
+  const rad = d => d * Math.PI / 180, arcM = 90 * (1 - k), arc = Math.sin(rad(arcM / 2)) * R * Math.SQRT2;
+  const alpha = (90 - arcM) / 2, p34 = R * Math.tan(rad(alpha / 2)), beta = 45 * k;
+  const c = p34 * Math.cos(rad(beta)), d = c * Math.tan(rad(beta)), bb = (p - arc - c - d) / 3, aa = 2 * bb;
+  const [A, B, C, D, ARC, abc, bc] = [aa, aa + bb, aa + bb + c, d, arc, aa + bb + c, bb + c].map(f);
+  return `path('M${f(w - p)} 0c${A} 0 ${B} 0 ${C} ${D}a${f(R)} ${f(R)} 0 0 1 ${ARC} ${ARC}c${D} ${f(c)} ${D} ${bc} ${D} ${abc}`
+    + `L${f(w)} ${f(h - p)}c0 ${A} 0 ${B} ${-D} ${C}a${f(R)} ${f(R)} 0 0 1 ${-ARC} ${ARC}c${f(-c)} ${D} ${-bc} ${D} ${-abc} ${D}`
+    + `L${f(p)} ${f(h)}c${-A} 0 ${-B} 0 ${-C} ${-D}a${f(R)} ${f(R)} 0 0 1 ${-ARC} ${-ARC}c${-D} ${f(-c)} ${-D} ${-bc} ${-D} ${-abc}`
+    + `L0 ${f(p)}c0 ${-A} 0 ${-B} ${D} ${-C}a${f(R)} ${f(R)} 0 0 1 ${ARC} ${-ARC}c${f(c)} ${-D} ${bc} ${-D} ${abc} ${-D}Z')`;
+};
+const fitPic = t => {
+  const im = t.querySelector('img'), nw = im.naturalWidth, nh = im.naturalHeight, cs = getComputedStyle(t);
+  const bw = t.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), bh = t.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  if (!nw || !nh || bw < 4 || bh < 4) return;
+  const k = Math.min(bw / nw, bh / nh), w = Math.floor(nw * k), h = Math.floor(nh * k);
+  const r = Math.min(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--r-lg')) || 20, Math.min(w, h) * .22);
+  const v = { '--pw': w + 'px', '--ph': h + 'px', '--lx': Math.floor((bw - w) / 2) + 'px', '--ly': Math.floor((bh - h) / 2) + 'px', '--pic-clip': squircle(w, h, r) };
+  for (const n in v) t.style.setProperty(n, v[n]);
   t.classList.add('fit');
 };
-const fitRO = new ResizeObserver(es => es.forEach(e => fitGrain(e.target.closest('.tile'))));
+const fitRO = new ResizeObserver(es => es.forEach(e => fitPic(e.target)));
 tiles.forEach(t => {
-  const im = t.querySelector('img'); fitRO.observe(im);
-  if (im.complete) fitGrain(t); else im.addEventListener('load', () => fitGrain(t), { once: true });
+  const im = t.querySelector('img'); fitRO.observe(t);
+  if (im.complete) fitPic(t); else im.addEventListener('load', () => fitPic(t), { once: true });
 });
+addEventListener('worldchange', () => requestAnimationFrame(() => tiles.forEach(fitPic))); // a world may bring its own radius
 
 let held = null;   /* the group a tap has latched, null when nothing is latched */
 
@@ -2496,6 +2519,6 @@ tiles.forEach(t => {
 })();
 </script>
 <script src="assets/case-fx.js?v=ffd0714426"></script>
-<script src="assets/looks.js?v=7f99bc3594" defer></script>
+<script src="assets/looks.js?v=ea6d940dd7" defer></script>
 </body>
 </html>

@@ -104,7 +104,8 @@
 [data-world="aurora"] .gridsec .tile::after{content:none;}
 [data-world="aurora"] .gridsec .tile img{transition:filter .6s ease,box-shadow .6s ease;}
 [data-world="aurora"]:is([data-au-night],[data-theme="dark"]) .gridsec .tile:not(.lit):not(.hint) img{filter:brightness(.62) saturate(.8) !important;}
-[data-world="aurora"] .gridsec .tile img.au-fit{border-radius:calc(var(--r-md) + 2px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 0 0 1px var(--line),0 18px 40px -26px rgba(2,6,20,.7);}
+[data-world="aurora"] .gridsec .tile img.au-fit{border-radius:calc(var(--r-md) + 2px);}
+[data-world="aurora"] .gridsec .tile.fit{filter:drop-shadow(0 0 .6px var(--line)) drop-shadow(0 12px 12px rgba(2,6,20,.4));} /* the picture is clipped to a continuous curve; its rim and shadow follow it */
 [data-world="aurora"] .gridsec :is(.tile.lit,.tile.hint) img{filter:none !important;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 0 46px -8px var(--au-g),0 22px 50px -26px rgba(2,6,20,.7);}
 [data-world="aurora"] .gridsec .tile:focus-visible{outline:none;}
 [data-world="aurora"] .gridsec .tile:focus-visible img{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--focus);}

@@ -123,7 +123,7 @@
 /* ---------- the closing grid: the work hung in the sky ---------- */
 [data-world="pixel"] .gridsec .tile::after{content:none;}
 [data-world="pixel"] .gridsec .tile img{filter:var(--grade,brightness(1)) url(#px-print);transition:filter 160ms steps(2,end);}
-[data-world="pixel"] .gridsec .tile img.px-fit{border:2px solid var(--line);border-radius:9px;corner-shape:notch;background:var(--panel);}
+[data-world="pixel"] .gridsec .tile img.px-fit{border:2px solid var(--line);border-radius:9px;corner-shape:notch;background:var(--panel);clip-path:none;} /* Pixel keeps its notched cartridge corner */
 [data-world="pixel"] .gridsec :is(.tile.lit,.tile.hint) img{filter:none;border-color:var(--line-2);translate:-2px -2px;box-shadow:4px 4px 0 var(--line-2);}
 [data-world="pixel"] .gridsec .tile:focus-visible{outline:none;}
 [data-world="pixel"] .gridsec .tile:focus-visible img{outline:3px dashed var(--focus);outline-offset:3px;}

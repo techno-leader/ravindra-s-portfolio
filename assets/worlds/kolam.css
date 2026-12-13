@@ -99,7 +99,8 @@
 
 /* ---------- the closing grid: pictures laid on the floor ---------- */
 [data-world="kolam"] .gridsec .tile::after{content:none;}
-[data-world="kolam"] .gridsec .tile img.kl-fit{border-radius:var(--r-sm);box-shadow:0 0 0 1px var(--line-2),0 14px 30px -22px rgba(60,35,18,.55);}
+[data-world="kolam"] .gridsec .tile img.kl-fit{border-radius:var(--r-sm);}
+[data-world="kolam"] .gridsec .tile.fit{filter:drop-shadow(0 0 .6px var(--line-2)) drop-shadow(0 9px 9px rgba(60,35,18,.3));} /* the picture is clipped to a continuous curve; its rim and shadow follow it */
 [data-world="kolam"] .gridsec .tile:focus-visible{outline:none;}
 [data-world="kolam"] .gridsec .tile:focus-visible img{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--focus);}
 [data-world="kolam"] .cap h2{font-weight:400;letter-spacing:-.01em;}
