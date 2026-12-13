@@ -15,13 +15,18 @@
      Aurora  - curtain: a curtain of light parts from the key
    and anything else through a portal: a ragged rift with a dark, glittering rim.
 
+   Only the first few switches of a visit are shown off (FULL). After that the change is
+   quiet: the key's own pulse, rings in the arriving world's colours rippling out from the
+   key, with the new world close behind the first ring.
+
    Reduced motion never gets here (the system switches in one frame), and a browser
    without view transitions switches at once. */
 (() => {
   const root = document.documentElement;
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const NATIVE = { studio: 'ink', pixel: 'dither', kolam: 'pulli', sunken: 'tide', aurora: 'curtain' };
-  const FX_NAMES = ['native', 'portal', 'ink', 'dither', 'pulli', 'weave', 'tide', 'curtain', 'circle'];
+  const FX_NAMES = ['native', 'pulse', 'portal', 'ink', 'dither', 'pulli', 'weave', 'tide', 'curtain', 'circle'];
+  const FULL = 3; // switches a visit sees in full before they turn quiet
   let pick = 'native', freeze = null, lastT = null; // freeze, lastT: localhost checks only
   if (LOCAL) try { pick = new URLSearchParams(location.search).get('fx') || sessionStorage.getItem('hr-fx') || 'native'; } catch {}
 
@@ -52,6 +57,24 @@
 
   /* ---------- the reveals: each gives { dur, clip(p), draw(c, p, dt) } ---------- */
   const FX = {
+    /* the quiet one: the key's pulse. Rings in the arriving world's colours ripple out and
+       the new world follows the first of them */
+    pulse({ x, y, r, tone }) {
+      const R = p => r * 1.04 * out(p), cols = tone.chips;
+      return {
+        dur: 620,
+        clip: p => p <= 0 ? NONE : `circle(${f(R(p))}px at ${f(x)}px ${f(y)}px)`,
+        draw(c, p) {
+          for (let i = 0; i < 3; i++) {
+            const q = clamp((p - i * .1) / .9); if (!q || q >= 1) continue;
+            const rr = r * 1.04 * out(q) * (1 + i * .035), a = (1 - q) * .75;
+            c.strokeStyle = alpha(/^#[0-9a-f]{6}$/i.test(cols[i]) ? cols[i] : tone.accent, a); c.lineWidth = 2.5 * (1 - q) + .5;
+            c.beginPath(); c.arc(x, y, rr, 0, TAU); c.stroke();
+          }
+        },
+      };
+    },
+
     /* a ragged rift from the key: the new world shows through a dark rim full of glitter */
     portal({ x, y, r, W, H, tone, rnd }) {
       const R1 = r * 1.42, big = wobble(rnd, 2, 7, 1), fine = wobble(rnd, 9, 46, .55), N = 220;
@@ -274,7 +297,8 @@ html.w-switching nav,html.w-switching .fx-wrap{view-transition-name:none!importa
   }
 
   function reveal({ t, x, y, r, to }) {
-    const name = pick === 'native' ? (NATIVE[to] || 'portal') : pick;
+    let n = 0; try { n = +(sessionStorage.getItem('hr-fx-n') || 0) + 1; sessionStorage.setItem('hr-fx-n', n); } catch {}
+    const name = pick === 'native' ? (n > FULL ? 'pulse' : NATIVE[to] || 'portal') : pick;
     if (!FX[name]) return false; // 'circle': the system's own reveal
     const W = innerWidth, H = innerHeight, dark = root.dataset.theme === 'dark';
     const fx = FX[name]({ x, y, r, W, H, tone: tones(to, dark), rnd: rng(1 + Math.floor(Math.random() * 2e9)) });
@@ -311,7 +335,7 @@ padding:6px;border:1px solid var(--line,#ddd);border-radius:var(--r-md,10px);bac
     document.head.append(s); document.body.append(box);
     box.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
-      pick = b.dataset.fx; try { sessionStorage.setItem('hr-fx', pick); } catch {}
+      pick = b.dataset.fx; try { sessionStorage.setItem('hr-fx', pick); if (pick === 'native') sessionStorage.removeItem('hr-fx-n'); } catch {} // native starts the count again
       box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       const key = Array.from(document.querySelectorAll('[data-world-random]')).find(k => { const q = k.getBoundingClientRect(); return q.bottom > 0 && q.top < innerHeight; });
       window.heyravWorlds.random(key || b);
