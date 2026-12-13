@@ -34,7 +34,7 @@
   const root = document.documentElement;
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const NATIVE = { studio: 'ink', pixel: 'dither', kolam: 'pulli', sunken: 'tide', aurora: 'curtain' };
-  const FX_NAMES = ['native', 'world', 'glitch', 'pulse', 'portal', 'ink', 'dither', 'pulli', 'weave', 'tide', 'curtain', 'circle'];
+  const FX_NAMES = ['native', 'world', 'glitch', 'ripple', 'pulse', 'portal', 'ink', 'dither', 'pulli', 'weave', 'tide', 'curtain', 'circle'];
   const FULL = 3; // switches a visit sees in full before they turn quiet
   let pick = 'native', mix = false, freeze = null, lastT = null; // freeze, lastT: localhost checks only
   if (LOCAL) try { const q = new URLSearchParams(location.search); pick = q.get('fx') || sessionStorage.getItem('hr-fx') || 'native'; mix = q.has('mix') || sessionStorage.getItem('hr-fx-mix') === '1'; } catch {}
@@ -66,6 +66,40 @@
 
   /* ---------- the reveals: each gives { dur, clip(p), draw(c, p, dt), vars(p)? } ---------- */
   const FX = {
+    /* the hero's ripple (tools: hero-2026-09-11-monochrome): a train of crests leaves the key
+       behind one bright contact ring; the aurora's green, cyan and magenta wash through the
+       wake and die out, and the new world comes in under a soft edge, pushed a touch outward */
+    ripple({ x, y, r, W, H }) {
+      const far = r * 1.12, SOFT = Math.max(60, r * .16), K = 26 / r, TRAIL = 2.4 / r;
+      const AUR = ['rgba(141,232,172,', 'rgba(150,236,240,', 'rgba(236,170,250,'];
+      const front = p => far * io(p) + SOFT;
+      return {
+        dur: 1400,
+        clip: p => p <= 0 ? NONE : 'inset(-40px)',
+        vars(p) {
+          const F = front(p), e = Math.max(0, F - SOFT);
+          return { '--w-mask': `radial-gradient(circle at ${f(x)}px ${f(y)}px, #000 ${f(e)}px, transparent ${f(F)}px)`,
+            '--w-new-t': `scale(${(1 + .012 * (1 - io(p))).toFixed(4)})`, '--w-old-t': `scale(${(1 - .006 * Math.sin(Math.PI * p)).toFixed(4)})` };
+        },
+        draw(c, p) {
+          const F = front(p) - SOFT * .5, fade = clamp(1 - (p - .75) / .25); if (F <= 0 || !fade) return;
+          // the wash: the aurora's three stops in a band trailing the front
+          const w0 = Math.max(0, F - r * .45), g = c.createRadialGradient(x, y, w0, x, y, F + SOFT * .4);
+          g.addColorStop(0, AUR[2] + '0)'); g.addColorStop(.45, AUR[2] + (.22 * fade) + ')'); g.addColorStop(.75, AUR[1] + (.3 * fade) + ')'); g.addColorStop(.92, AUR[0] + (.34 * fade) + ')'); g.addColorStop(1, AUR[0] + '0)');
+          c.fillStyle = g; c.fillRect(0, 0, W, H);
+          // the crests: emitted while the front moves, slower than it, dying behind it
+          const sp = TAU / K * .5; // crests leave the front and travel at 0.65 of its speed, so they fall behind
+          for (let rr = F - (F * .35) % sp - sp * .3; rr > 0 && F - rr < r * .95; rr -= sp) {
+            const a = Math.exp(-(F - rr) * TRAIL) * .55 * fade;
+            c.strokeStyle = `rgba(255,255,255,${a})`; c.lineWidth = 2; c.beginPath(); c.arc(x, y, rr, 0, TAU); c.stroke();
+            c.strokeStyle = `rgba(20,40,50,${a * .25})`; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, rr + 3, 0, TAU); c.stroke();
+          }
+          // the contact ring: the one the eye follows
+          c.strokeStyle = `rgba(255,255,255,${.9 * fade})`; c.lineWidth = 3; c.beginPath(); c.arc(x, y, F, 0, TAU); c.stroke();
+          c.strokeStyle = AUR[1] + (.6 * fade) + ')'; c.lineWidth = 9; c.beginPath(); c.arc(x, y, F + 5, 0, TAU); c.stroke();
+        },
+      };
+    },
     /* the hero word's glitch, page wide: bands of the new world tear in and out in steps
        (a cursor-like steps(1), never eased), the worlds jolt apart, fringes and code */
     glitch({ y, W, H, tone, rnd, g, mono }) {
@@ -342,13 +376,14 @@
     if (clip.startsWith('circle(')) { const [R, cx, cy] = n; if (R <= 0) return ''; let s = ''; for (let i = 0; i < 48; i++) { const a = i / 48 * TAU; s += (i ? 'L' : 'M') + f(cx + Math.cos(a) * R) + ' ' + f(cy + Math.sin(a) * R); } return s + 'Z'; }
     return '';
   }
-  function mixGlitch(base, { W, H, rnd, g, mono, tone }) {
+  function mixGlitch(base, { W, H, rnd, g, mono, tone }, grid = 0) {
     const k = Math.min(1, W / 1280) * .6 + .4, quiet = base.dur < 800;
     const BURSTS = quiet ? [[.3, .1]] : [[.08, .06], [.27, .07], [.49, .08], [.71, .06]];
     const GL = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz0123456789{}[]<>=+-*/&|;:#$%';
     const plans = BURSTS.map(() => {
       const bands = []; for (let Y = 0; Y < H;) { const h = 5 + Math.pow(rnd(), 2) * 70; if (rnd() < .16) bands.push([Y, h]); Y += h; }
-      return { bands, dx: [(rnd() < .5 ? -1 : 1) * (8 + rnd() * 10) * k, (rnd() < .5 ? -1 : 1) * (6 + rnd() * 8) * k], lag: (rnd() < .6 ? -1 : 1) * (.04 + rnd() * .05),
+      const jolt = a => { const v = (rnd() < .5 ? -1 : 1) * (a + rnd() * a) * k; return grid ? Math.round(v / grid) * grid || grid : v; };
+      return { bands, dx: [jolt(3), jolt(2.5)], lag: (rnd() < .6 ? -1 : 1) * (.04 + rnd() * .05),
         slivers: Array.from({ length: 3 + ((rnd() * 4) | 0) }, () => [rnd() * W * .6, rnd() * H, W * (.15 + rnd() * .5), 1 + rnd() * 3, g[(rnd() * 3) | 0]]),
         code: Array.from({ length: 3 + ((rnd() * 5) | 0) }, () => [rnd() * W, rnd() * H, Array.from({ length: 6 + ((rnd() * 18) | 0) }, () => GL[(rnd() * GL.length) | 0]).join('')]) };
     });
@@ -397,12 +432,12 @@ html.w-switching nav,html.w-switching .fx-wrap{view-transition-name:none!importa
     const g = to === 'studio' ? ['--g-a', '--g-b', '--g-c'].map(v => cs.getPropertyValue(v).trim() || '#2bb673') : [tone.chips[2], tone.accent, tone.chips[1]];
     const o = { x, y, r, W, H, tone, g, mono: cs.getPropertyValue('--mono').trim() || 'ui-monospace, monospace', rnd: rng(1 + Math.floor(Math.random() * 2e9)) };
     let fx = FX[name](o);
-    if (mix && name !== 'glitch') fx = mixGlitch(fx, o);
+    if (mix && name !== 'glitch') fx = mixGlitch(fx, o, name === 'dither' ? 4 : 0);
     lastT = t; root.style.setProperty('--w-fx-d', (freeze != null ? 60000 : fx.dur + 120) + 'ms');
     root.style.setProperty('--w-clip', NONE);
     const c = canvas(W, H);
     let raf = 0, t0 = 0, last = 0, on = true;
-    const end = () => { if (!on) return; on = false; cancelAnimationFrame(raf); cv && cv.remove(); root.style.removeProperty('--w-clip'); root.style.removeProperty('--w-fx-d'); root.style.removeProperty('--w-new-t'); root.style.removeProperty('--w-old-t'); };
+    const end = () => { if (!on) return; on = false; cancelAnimationFrame(raf); cv && cv.remove(); root.style.removeProperty('--w-clip'); root.style.removeProperty('--w-fx-d'); root.style.removeProperty('--w-new-t'); root.style.removeProperty('--w-old-t'); root.style.removeProperty('--w-mask'); };
     const frame = now => {
       if (!on) return;
       if (!t0) t0 = now;
@@ -410,7 +445,7 @@ html.w-switching nav,html.w-switching .fx-wrap{view-transition-name:none!importa
       root.style.setProperty('--w-clip', fx.clip(p));
       if (fx.vars) for (const [k, v] of Object.entries(fx.vars(p))) root.style.setProperty(k, v);
       c.clearRect(0, 0, W, H); fx.draw && fx.draw(c, p, dt, now);
-      if (p < 1 || freeze != null) raf = requestAnimationFrame(frame); else { c.clearRect(0, 0, W, H); root.style.removeProperty('--w-new-t'); root.style.removeProperty('--w-old-t'); }
+      if (p < 1 || freeze != null) raf = requestAnimationFrame(frame); else { c.clearRect(0, 0, W, H); ['--w-new-t', '--w-old-t', '--w-mask'].forEach(v => root.style.removeProperty(v)); }
     };
     t.ready.then(() => { raf = requestAnimationFrame(frame); }, end);
     t.finished.catch(() => {}).finally(end);
