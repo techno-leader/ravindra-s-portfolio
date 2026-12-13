@@ -23,8 +23,12 @@
    a chain of white flour - on turmeric the kolam is white - over a line of kaavi */
 [data-world="kolam"] nav{--kl-bar:#e9b44d;--kl-bar-ink:#2b241e;background-color:var(--kl-bar);background-image:var(--tex);background-size:360px 360px;background-blend-mode:multiply;border-bottom:0;
   color:var(--kl-bar-ink);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 -2px 0 #a5281e;}
-[data-world="kolam"] nav::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:14px;pointer-events:none;
-  background:var(--kl-chain-w,linear-gradient(#f2ece1,#f2ece1)) 0 50%/auto 14px repeat-x;opacity:.92;}
+/* the chain gets its own strip under the links: clear of the mark and the links above, a hair above the kaavi line,
+   centred so both ends finish on a whole link */
+[data-world="kolam"]:not(:has(#c-title)) nav{padding-bottom:30px;}
+@media (max-width:640px){[data-world="kolam"]:not(:has(#c-title)) nav{padding-bottom:20px;}}
+[data-world="kolam"] nav::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:12px;pointer-events:none;
+  background:var(--kl-chain-w,linear-gradient(#f2ece1,#f2ece1)) 50% 50%/auto 12px repeat-x;opacity:.9;}
 [data-world="kolam"] nav a{font-family:var(--label-font);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--kl-bar-ink);opacity:.86;}
 [data-world="kolam"] nav :is(button,.theme-tip button,svg){color:var(--kl-bar-ink);}
 @media (hover:hover) and (pointer:fine){[data-world="kolam"] nav a:hover{opacity:1;}}
