@@ -85,7 +85,7 @@
         A.piece(p, A.gen({ shape, n: 5, sym: 'C4', density: .15 + rnd() * .2, seed: (rnd() * 1e9) | 0, rings: rnd() < .4 }), x, y, sz, { color: ink, lw, dotR, food: true });
       });
       food = p.food.slice(); eaten = new Float32Array(food.length); geo = { W, H };
-      yard.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${p.svg(W, H, { inner: true, flour: 1.3 })}</svg>`;
+      yard.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${p.svg(W, H, { inner: true })}</svg>`;
       if (animate) handDraw(yard.firstChild, cx, cy, 7000);
     }
     if (hero) {
@@ -166,21 +166,20 @@
          room are a kolam with no walls; the queue is one chain along the foot */
       rooms(p, W, H, o) {
         const { Z, X } = floor(W, H), ink = o.ink || A.INKS.flour, kv = o.kaavi || A.INKS.kaavi, u = 24;
+        // a room is booked when its kolam is drawn; while it is, a lamp burns at its door
         let rn = 0;
-        const room = (x, y, cols, rows, seed, door) => part(p, 'room', () => {
-          const q = X(x, y), sym = cols === rows ? 'C4' : 'D2';
-          A.piece(p, A.gen({ ascii: grid(cols, rows), sym, density: .3, seed, rings: cols * rows > 12 }), q[0], q[1], u * (Math.max(cols, rows) + .6) * Z, { tips: 'round', color: ink, lw: 1.5 * Z, dotR: 1.1 * Z, food: o.food });
-          if (door === undefined) return;
+        const room = (x, y, cols, rows, seed, door) => {
+          const q = X(x, y), sym = cols === rows ? 'C4' : 'D2', i = rn++;
+          part(p, 'room', () => A.piece(p, A.gen({ ascii: grid(cols, rows), sym, density: .3, seed, rings: cols * rows > 12 }), q[0], q[1], u * (Math.max(cols, rows) + .6) * Z, { tips: 'round', color: ink, lw: 1.5 * Z, dotR: 1.1 * Z, food: o.food }), { i, c: q });
           const hw = cols * u / 2 + 5, hh = rows * u / 2 + 5, d = u * 1.1, L = (...ps) => 'M' + ps.map(v => pt(X(x + v[0], y + v[1]))).join('L');
           p.stroke(door === 'down' ? L([-d, hh], [-hw, hh], [-hw, -hh], [hw, -hh], [hw, hh], [d, hh]) : L([d, -hh], [hw, -hh], [hw, hh], [-hw, hh], [-hw, -hh], [-d, -hh]), 3.4 * Z, kv, { cap: 'square', join: 'miter' });
-        }, { i: rn++, c: X(x, y) });
+          const dq = X(x, y + (door === 'down' ? hh : -hh)); part(p, 'lamp', () => { p.dot(dq[0], dq[1], 5 * Z, o.flame || '#f0932b'); p.dot(dq[0], dq[1], 2.2 * Z, '#fde08a'); }, { i, c: dq });
+        };
         [155, 245, 335].forEach((x, i) => room(x, 105, 3, 3, 81 + i * 7, 'down'));
         room(461, 105, 5, 4, 95, 'down');
         room(245, 255, 9, 4, 103, 'up');
         const q = X(443, 255); A.piece(p, A.gen({ shape: 'plus', n: 5, sym: 'C4', density: .25, seed: 111, rings: false }), q[0], q[1], 118 * Z, { color: ink, lw: 1.5 * Z, dotR: 1.1 * Z, food: o.food });
         const r = X(320, 366); A.piece(p, A.gen({ ascii: ['ooooooooooooooooooo'], sym: 'mirror', density: 0, seed: 120, rings: false }), r[0], r[1], 19.6 * u * Z, { color: ink, lw: 1.5 * Z, dotR: 1.1 * Z, food: o.food });
-        // the queue moves: a light walks the line from one end of the corridor to the other
-        const qa = X(92, 366), qb = X(548, 366); run(p, `M${pt(qa)}L${pt(qb)}`, 3 * Z);
       },
       /* TAE Ad Studio, one brief to every market: a wide film, so the brief is the play
          button itself inside a ring of feedback; vines carry it out both ways to six
@@ -231,10 +230,11 @@
       else if (w.layout) A.LAYOUTS[w.layout](p, W, H, K.rng(11), Object.assign({ ink: col || A.INKS.flour }, o));
       else A.SET[w.set].draw(p, W, H, o);
       // behind a title the piece is a drawing on the page's own floor: one ink, no ground
-      let svg = grouped(p, W, H, bg ? 0 : .9);
+      let svg = grouped(p, W, H, 0);
       if (bg) svg = svg.replace(new RegExp(`stroke="${GAP}"`, 'g'), 'stroke="currentColor" class="kl-gap"').replace(/(fill|stroke)="(?!none)(?!currentColor)[^"]*"/g, '$1="currentColor"');
       box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid ${bg ? 'meet' : 'slice'}" aria-hidden="true">${svg}</svg>`;
       box.querySelectorAll('.kl-run').forEach(r => r.style.setProperty('--L', r.getTotalLength().toFixed(0)));
+      if (!bg) box.querySelectorAll('.kl-p-room path').forEach(l => l.setAttribute('pathLength', '1'));   // so a room's line can be drawn and wiped whatever its length
       if (animate) handDraw(box.firstChild, W / 2, H / 2, bg ? 5200 : 4200);
     }
     doc.querySelectorAll('canvas.fx').forEach(fx => {
@@ -270,7 +270,7 @@
       const p = A.pen();
       A.band(p, 1, cols, per, A.daySeed('about', new Date()) % 1e9, A.frameMap(cols, 1, A.rrect(bw / 2 + 1, bw / 2 + 1, w - bw - 2, h - bw - 2, rad), bw), { density: .2, color: 'currentColor', lw: 1.3, dotR: 1.05 });
       border.style.cssText = `left:${fimg.offsetLeft - pad}px;top:${fimg.offsetTop - pad}px;width:${w}px;height:${h}px`;
-      border.innerHTML = `<svg viewBox="0 0 ${w} ${h}">${p.svg(w, h, { inner: true, flour: .8 })}</svg>`;
+      border.innerHTML = `<svg viewBox="0 0 ${w} ${h}">${p.svg(w, h, { inner: true })}</svg>`;
     }
     if (fimg) {
       const go = () => drawBorder();

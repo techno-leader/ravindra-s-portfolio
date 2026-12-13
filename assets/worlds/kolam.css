@@ -74,7 +74,8 @@
 /* each floor moves while it is on screen, and what moves says what the project did:
    ViewRyt - the iris turns and the lashes flutter round a lit pupil;
    Dentomate - the recall ring turns and the months light one by one, round to the next cleaning;
-   IRBS - the rooms fill in turn while a light walks the queue along the corridor;
+   IRBS - rooms are booked: one at a time a room frees (its kolam wiped, its door lamp out)
+          and is booked again (the kolam drawn back in, the lamp lit);
    TAE - the brief's ring turns and a light carries it out along both vines to every market */
 .kl-floor .kl-p{transform-box:view-box;transform-origin:var(--cx) var(--cy);}
 .kl-floor .kl-run{fill:none;stroke:#f5c869;stroke-linecap:round;stroke-dasharray:0 calc(var(--L,600) * 1px);opacity:0;}
@@ -84,14 +85,16 @@
 .kl-floor.kl-live .kl-p-lash{animation:kl-flutter 3.6s ease-in-out calc(var(--i) * .11s) infinite;transform-origin:var(--cx) var(--cy);}
 .kl-floor.kl-live .kl-p-pupil{animation:kl-flame 2.4s ease-in-out infinite;}
 .kl-floor.kl-live .kl-p-month{animation:kl-month 7.2s ease-in-out calc(var(--i) * 1.2s) infinite;}
-.kl-floor.kl-live .kl-p-room{animation:kl-fill 7.5s ease-in-out calc(var(--i) * 1.25s) infinite;}
+.kl-floor.kl-live .kl-p-room path{stroke-dasharray:1 1;animation:kl-book 10s cubic-bezier(.45,0,.3,1) calc(var(--i) * -2s) infinite;}
+.kl-floor.kl-live .kl-p-lamp{animation:kl-lamp 10s ease-in-out calc(var(--i) * -2s) infinite;}
 .kl-floor.kl-live .kl-p-variant{animation:kl-pop 4.8s cubic-bezier(.22,1,.36,1) calc(1.5s + var(--i) * .45s) infinite;}
 .kl-floor.kl-live .kl-run{animation:kl-run 4.8s cubic-bezier(.45,0,.3,1) infinite;}
 @keyframes kl-turn{to{transform:rotate(1turn);}}
 @keyframes kl-flutter{0%,70%,100%{opacity:1;}80%{opacity:.35;}}
 @keyframes kl-flame{0%,100%{transform:scale(1);}45%{transform:scale(1.22);}60%{transform:scale(.94);}}
 @keyframes kl-month{0%,100%{opacity:.4;}8%,22%{opacity:1;}}
-@keyframes kl-fill{0%,100%{opacity:.45;}10%,40%{opacity:1;}}
+@keyframes kl-book{0%,62%{stroke-dashoffset:0;}70%,76%{stroke-dashoffset:-1;}76.01%{stroke-dashoffset:1;}94%,100%{stroke-dashoffset:0;}}
+@keyframes kl-lamp{0%,61%{opacity:1;transform:scale(1);}66%,92%{opacity:0;transform:scale(.4);}95%{opacity:1;transform:scale(1.3);}100%{opacity:1;transform:scale(1);}}
 @keyframes kl-pop{0%,40%,100%{transform:scale(1);opacity:.75;}8%{transform:scale(1.09);opacity:1;}20%{transform:scale(1);opacity:1;}}
 @keyframes kl-run{0%{stroke-dasharray:0 calc(var(--L,600) * 1px);stroke-dashoffset:0;opacity:0;}8%{opacity:1;}
   45%{stroke-dasharray:calc(var(--L,600) * .3px) calc(var(--L,600) * 1px);stroke-dashoffset:calc(var(--L,600) * -.3px);opacity:1;}
