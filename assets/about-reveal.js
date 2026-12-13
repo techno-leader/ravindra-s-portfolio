@@ -24,13 +24,13 @@
   // where it drifts in from as the photo plays (in widths), and how much it turns with the pointer (degrees)
   const SIZE = 1200, LAYERS = [
     { id: 'bg',    box: [0, 0, 1200, 1200],     d: 0,    lean: [1, 1],     float: [0, 1, 0],       from: [0, 0],      turn: 0 },
-    { id: 'slab0', box: [577, 56, 96, 192],     d: .55,  lean: [1.3, .7],  float: [.008, 5.3, .2], from: [-.05, -.08], turn: 2.4 },
-    { id: 'slab1', box: [941, 537, 117, 157],   d: .8,   lean: [.7, 1.3],  float: [.007, 6.1, 1.9], from: [.09, .02],  turn: -3 },
-    { id: 'slab2', box: [681, 1094, 297, 106],  d: .9,   lean: [1.2, .5],  float: [.004, 7.4, 3.1], from: [.02, .07],  turn: 1.2 },
-    { id: 'me',    box: [0, 0, 721, 1200],      d: .5,   lean: [1, 1],     float: [.002, 9, 0],    from: [-.03, 0],   turn: 0 },
-    { id: 'slab3', box: [384, 986, 183, 190],   d: 1.15, lean: [.8, 1.2],  float: [.009, 4.7, 4.4], from: [-.06, .09], turn: -2 },
-    { id: 'slab4', box: [755, 868, 154, 289],   d: 1.35, lean: [1.25, .8], float: [.01, 5.8, 2.6], from: [.08, .07],  turn: 2.8 },
-    { id: 'slab5', box: [754, 244, 292, 317],   d: 1.6,  lean: [.9, 1.15], float: [.008, 6.6, 5.2], from: [.1, -.07],  turn: -1.8 },
+    { id: 'slab0', box: [577, 56, 96, 192],     d: .55,  lean: [1.3, .7],  float: [.026, 4.1, .2], from: [-.05, -.08], turn: 5 },
+    { id: 'slab1', box: [941, 537, 117, 157],   d: .8,   lean: [.7, 1.3],  float: [.03, 4.9, 1.9], from: [.09, .02],  turn: -6 },
+    { id: 'slab2', box: [681, 1094, 297, 106],  d: .9,   lean: [1.2, .5],  float: [.012, 6.2, 3.1], from: [.02, .07],  turn: 2 },
+    { id: 'me',    box: [0, 0, 721, 1200],      d: .5,   lean: [1, 1],     float: [.006, 7.5, 0],  from: [-.03, 0],   turn: 0 },
+    { id: 'slab3', box: [384, 986, 183, 190],   d: 1.15, lean: [.8, 1.2],  float: [.03, 3.7, 4.4], from: [-.06, .09], turn: -5 },
+    { id: 'slab4', box: [755, 868, 154, 289],   d: 1.35, lean: [1.25, .8], float: [.028, 4.4, 2.6], from: [.08, .07],  turn: 6 },
+    { id: 'slab5', box: [754, 244, 292, 317],   d: 1.6,  lean: [.9, 1.15], float: [.024, 5.2, 5.2], from: [.1, -.07],  turn: -4 },
   ];
   const V = '?v=7438ecad55';   // sha1 of the layers, in name order
 
@@ -50,7 +50,7 @@
     const im = new Image(); im.decoding = 'async'; im.alt = ''; im.draggable = false;
     im.src = HERE + 'about/me/' + id + '.webp' + V;
     Object.assign(im.style, { left: x / SIZE * 100 + '%', top: y / SIZE * 100 + '%', width: w / SIZE * 100 + '%', height: h / SIZE * 100 + '%' });
-    if (id !== 'me') im.className = 'af-inv';   // the room and the slabs are a sketch: pencil on paper by day, light on dark by night
+    im.className = id === 'me' ? 'af-me' : 'af-inv';   // the room and the slabs are a sketch: pencil on paper by day, light on dark by night
     photo.append(im); els.push(Object.assign({ im }, L));
     return im.decode ? im.decode().catch(() => {}) : new Promise(r => { im.onload = im.onerror = r; });
   })));
@@ -126,28 +126,34 @@
       if (T.l <= .001) g.drawImage(img, T.i * sw, T.j * sh, sw, sh, T.i * tw, T.j * th, tw + .5, th + .5);
       else if (T.l < .999) up.push(T);
     }
-    up.sort((a, b) => a.l - b.l);
+    // each lifted tile is a facet of the dome: it tilts to face the peak, so it narrows along the line
+    // to the peak, hinged on its edge nearest it, and never leaves its own cell. Steepest halfway up.
+    const wave = open || falling, PX = (wave ? ox : px) * W, PY = (wave ? oy : py) * H;
     for (const T of up) {
-      const l = T.l, s = 1 + .7 * l, lift = l * W * .075;   // the dome peaks well above the frame
-      const w = tw * s, h = th * s, x = T.i * tw + tw / 2 - w / 2, y = T.j * th + th / 2 - h / 2 - lift;
+      const l = T.l, cx = (T.i + .5) * tw, cy = (T.j + .5) * th;
+      let ux = PX - cx, uy = PY - cy; const dd = Math.hypot(ux, uy); if (dd > .5) { ux /= dd; uy /= dd; } else { ux = 0; uy = 0; }
+      const tilt = 4 * l * (1 - l) * 1.2, c = Math.cos(tilt), f = Math.atan2(uy, ux);
+      const hx = ux * (1 - c) * tw / 2, hy = uy * (1 - c) * th / 2;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.translate(cx + hx, cy + hy); g.rotate(f); g.scale(c, 1); g.rotate(-f);
       const a = 1 - l;                                          // higher on the curve, fainter
-      g.globalAlpha = a * .35; g.fillStyle = '#000'; g.fillRect(x + l * 4, y + lift * .5 + l * 6, w, h);  // its shadow on the photo
-      g.globalAlpha = a; g.drawImage(img, T.i * sw, T.j * sh, sw, sh, x, y, w, h);
+      g.globalAlpha = a; g.drawImage(img, T.i * sw, T.j * sh, sw, sh, -tw / 2, -th / 2, tw + .5, th + .5);
+      g.globalAlpha = a * .45 * Math.sin(tilt); g.fillStyle = '#000'; g.fillRect(-tw / 2, -th / 2, tw + .5, th + .5);   // the turned face is in shade
     }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.globalAlpha = 1;
   }
 
   function parallax(t) {
-    const dx = px - .5, dy = py - .5, A = .075 * W, sec = (t || performance.now()) / 1000, q = 1 - play;
+    const dx = px - .5, dy = py - .5, A = .15 * W, sec = (t || performance.now()) / 1000, q = 1 - play;
     // in the live photo the camera eases back as it plays; at rest it holds a touch close
-    const zoom = 1.1 + q * .05;
+    const zoom = 1.16 + q * .05;   // room for the pieces to move without baring an edge
     photo.style.transform = `scale(${zoom.toFixed(4)})`;
     for (const e of els) {
       const m = e.d - .3;                                      // the far wall drifts against the pointer, the near pieces with it
-      const ph = sec * 2 * Math.PI / e.float[1] + e.float[2], fl = e.float[0] * W * play;
+      const ph = sec * 2 * Math.PI / e.float[1] + e.float[2], fl = e.float[0] * W;   // the pieces float on their own, whenever the photo shows
       const x = -dx * m * A * e.lean[0] + e.from[0] * W * q + Math.sin(ph) * fl;
       const y = -dy * m * A * e.lean[1] + e.from[1] * W * q + Math.cos(ph * .83) * fl;
-      const z = 1 + e.d * .025 * q, r = dx * e.turn + Math.sin(ph * .7) * e.turn * .25 * play;
+      const z = 1 + e.d * .025 * q, r = dx * e.turn + Math.sin(ph * .7) * e.turn * .6;
       e.im.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${r.toFixed(3)}deg) scale(${z.toFixed(4)})`;
     }
   }

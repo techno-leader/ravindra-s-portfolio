@@ -5,10 +5,14 @@
    back upright. Over anything you can press it stands up, grows a touch and takes
    the accent; a press squeezes it.
 
+   It turns in every world. A world with a pointer of its own lends it: in Pixel the
+   arrow is Pixel's pixel arrow (its hand over anything you can press), turning in
+   eighth-turns as everything there moves in frames. In Paper Pixel the cat's
+   feather toy still hangs from it.
+
    Only for a mouse (hover + fine pointer) and never under reduced motion. It steps
-   aside where something else is the pointer: fields you type in, the Pixel world
-   (its own pixel arrow), Paper Pixel while the cat's feather toy is out, and a
-   world or theme switch in flight (the page is a still picture for that moment). */
+   aside for fields you type in and for a world or theme switch in flight (the page
+   is a still picture for that moment). */
 (() => {
   const root = document.documentElement;
   const fine = matchMedia('(hover: hover) and (pointer: fine)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -26,21 +30,39 @@
     .hr-cursor.over svg{transform:scale(1.14);}
     .hr-cursor.over.press svg{transform:scale(.96);}
     .hr-cursor.over path{fill:var(--accent,var(--ink,#161616));}
+    .hr-cursor img{display:none;position:absolute;image-rendering:pixelated;transform-origin:var(--hx) var(--hy);left:calc(var(--hx) * -1);top:calc(var(--hy) * -1);transition:transform .2s steps(3,end);}
+    .hr-cursor.own svg{display:none;}
+    .hr-cursor.own img.arrow{display:block;}
+    .hr-cursor.own.over img.arrow{display:none;}
+    .hr-cursor.own.over img.hand{display:block;}
+    .hr-cursor.own.press img{transform:scale(.88);}
     @media print{.hr-cursor{display:none;}}`;
   document.head.append(st);
 
   const el = document.createElement('div'); el.className = 'hr-cursor'; el.setAttribute('aria-hidden', 'true');
   // the tip is the hot spot, at the element's origin; the body hangs down and to the right
-  el.innerHTML = '<svg viewBox="0 0 22 26"><path d="M1.5 1.5 L1.5 20 L6.4 15.6 L9.9 23.4 L13.1 22 L9.7 14.4 L16.4 14.2 Z"/></svg>';
+  el.innerHTML = '<svg viewBox="0 0 22 26"><path d="M1.5 1.5 L1.5 20 L6.4 15.6 L9.9 23.4 L13.1 22 L9.7 14.4 L16.4 14.2 Z"/></svg><img class="arrow" alt=""><img class="hand" alt="">';
   const add = () => document.body.append(el);
   document.body ? add() : document.addEventListener('DOMContentLoaded', add);
 
   /* who is the pointer right now */
   const PRESS = 'a[href],button,[role="button"],[role="tab"],[role="menuitem"],[role="switch"],summary,label,select,input[type=range],input[type=checkbox],input[type=radio],.keycap,[data-snd-toggle]';
   const TYPE = 'input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,select,[contenteditable]';
-  let vt = false;
-  const yields = () => vt || root.dataset.world === 'pixel' || (root.dataset.world === 'paper' && root.classList.contains('pp-toy'));
-  const sync = () => { const y = yields(); root.classList.toggle('hr-cur', !y); if (y) el.classList.remove('on'); };
+  let vt = false, step = 0, worldNow = null;
+  const yields = () => vt;
+  /* a world's own pointer (a css cursor token: url(...) x y), worn by the arrow */
+  const token = (v, im) => { const m = v && v.match(/url\((["']?)(.*?)\1\)\s*(\d+)?\s*(\d+)?/); if (!m) return false;
+    im.src = m[2]; im.style.setProperty('--hx', (m[3] || 0) + 'px'); im.style.setProperty('--hy', (m[4] || 0) + 'px'); return true; };
+  const dress = () => {
+    const w = root.dataset.world || 'studio'; if (w === worldNow) return; worldNow = w;
+    const cs = getComputedStyle(root), [a, h] = el.querySelectorAll('img');
+    const own = token(cs.getPropertyValue('--cursor').trim(), a);
+    if (own && !token(cs.getPropertyValue('--px-hand').trim(), h)) h.src = a.src;
+    el.classList.toggle('own', own);
+    step = w === 'pixel' ? 45 : 0;                 // Pixel turns in frames
+    if (!own && w !== 'studio' && w !== 'paper' && w !== 'sunken' && w !== 'kolam' && w !== 'aurora') worldNow = null;   // its styles may still be on the way
+  };
+  const sync = () => { const y = yields(); root.classList.toggle('hr-cur', !y); if (y) el.classList.remove('on'); requestAnimationFrame(dress); };
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-world', 'class'] });
   sync();
   // a switch draws the page as a still picture: the real pointer stands in until it lands
@@ -68,7 +90,8 @@
     // turn the short way round
     let d = ((aim - ang) % 360 + 540) % 360 - 180;
     ang += d * (1 - Math.exp(-dt / 0.09));
-    el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${ang.toFixed(2)}deg)`;
+    const shown = step ? Math.round(ang / step) * step : ang;
+    el.style.transform = `translate3d(${(step ? Math.round(x) : x).toFixed(2)}px,${(step ? Math.round(y) : y).toFixed(2)}px,0) rotate(${shown.toFixed(2)}deg)`;
     const settled = Math.abs(tx - x) < 0.1 && Math.abs(ty - y) < 0.1 && Math.abs(d) < 0.1 && t - lastMove > 400;
     raf = settled ? 0 : requestAnimationFrame(frame);
   };
@@ -76,7 +99,7 @@
 
   addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') { el.classList.remove('on'); return; }
-    tx = e.clientX; ty = e.clientY; lastMove = performance.now();
+    tx = e.clientX; ty = e.clientY; lastMove = performance.now(); if (worldNow !== (root.dataset.world || 'studio')) dress();
     if (!seen) { seen = true; x = tx; y = ty; }
     const t = e.target, over = !!(t && t.closest && t.closest(PRESS)), typing = !!(t && t.closest && t.closest(TYPE));
     el.classList.toggle('over', over && !typing);
