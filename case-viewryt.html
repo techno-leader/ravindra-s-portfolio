@@ -35,6 +35,10 @@ window.HR_LOOK=l;})();</script>
     src:url(https://cdn.jsdelivr.net/fontsource/fonts/redaction-35@latest/latin-400-italic.woff2) format("woff2"),
         url(https://cdn.jsdelivr.net/fontsource/fonts/redaction-35@latest/latin-400-italic.woff) format("woff");
   }
+  /* Fallback only. css/tokens.css (from heyrav-system/tokens/tokens.json) is linked above and
+     always wins over this layer: change a token there, not here. These copies keep the page
+     styled if system.heyrav.in cannot be reached. Page-only tokens (no system name) still apply. */
+  @layer fallback{
   :root{
     /* Monochrome ramp. Every step is a true neutral - colour on this site is
        spent only where it carries meaning: the aurora hero and the pointer
@@ -96,6 +100,7 @@ window.HR_LOOK=l;})();</script>
     --sans:"Onest",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
     --serif:"Redaction 35",Georgia,serif;
     --mono:ui-monospace,"SF Mono",Menlo,monospace;
+  }
   }
   *{margin:0;padding:0;box-sizing:border-box;}
   html{scroll-behavior:smooth;scroll-snap-type:y proximity;}
@@ -521,7 +526,6 @@ window.HR_LOOK=l;})();</script>
 
   /* scrollbars - the design system rule: a thin rounded thumb on no track,
      no border, firmer on hover. -webkit- rules only for Safari. */
-  :root{--scroll-thumb:color-mix(in srgb,var(--ink,#161616) 14%,transparent);--scroll-thumb-hover:color-mix(in srgb,var(--ink,#161616) 32%,transparent);}
   *{scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent;}
   @media (hover:hover) and (pointer:fine){*:hover{scrollbar-color:var(--scroll-thumb-hover) transparent;}}
   @supports not (scrollbar-color:auto){
