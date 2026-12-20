@@ -11,6 +11,8 @@
    file can be linked anywhere in the head, and a world's own [data-theme="dark"]
    tokens (worlds.css, loaded later) still win over these. components.html and
    museum.html keep palettes of their own and set their dark values inline. */
+/* Fallback only: css/tokens.css carries the same dark values from tokens.json and wins over this layer. */
+@layer fallback{
 :root[data-theme="dark"]{
   --ink:#ededed;
   --ink-hover:#ffffff;
@@ -28,6 +30,7 @@
   --sel:#0c473e;
   --shadow-pop:0 18px 40px -18px rgba(0,0,0,.7);
   color-scheme:dark;
+}
 }
 :root[data-theme="light"]{color-scheme:light;}
 
