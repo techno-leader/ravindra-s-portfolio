@@ -1,0 +1,28 @@
+# Checks heyrav.in against the design system on every pull request and every push to main.
+# The rules come from the system itself (tokens/tokens.json, components/*.json), so the check
+# runs from a checkout of heyrav-system. It fails on findings that are not in ds-baseline.json,
+# and when ds-baseline.json still lists findings that have been fixed.
+name: site check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: site
+      - uses: actions/checkout@v4
+        with:
+          repository: techno-leader/heyrav-system
+          path: heyrav-system
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check the site against the system
+        working-directory: site
+        run: node ../heyrav-system/scripts/site-check.mjs --ci

@@ -1,5 +1,6 @@
-# local tooling, not part of the site
-.claude/
+# local tooling, not part of the site; the project hook settings are shared
+.claude/*
+!.claude/settings.json
 lab-evidence.html
 lab-design-review.html
 
